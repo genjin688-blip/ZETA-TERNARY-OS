@@ -50,10 +50,9 @@ jobs:
       - name: Pasang Ikon Aplikasi ZETA
         run: |
           mkdir -p assets
-          convert icon.jpg -resize 1024x1024! assets/icon-only.png
-          convert icon.jpg -resize 1024x1024! assets/icon-foreground.png
-          convert -size 1024x1024 xc:#03180c assets/icon-background.png
+          python3 -c "from PIL import Image; img = Image.open('icon.jpg').convert('RGBA').resize((1024, 1024)); img.save('assets/icon-only.png'); img.save('assets/icon-foreground.png'); Image.new('RGBA', (1024, 1024), '#03180c').save('assets/icon-background.png')" || (pip install pillow && python3 -c "from PIL import Image; img = Image.open('icon.jpg').convert('RGBA').resize((1024, 1024)); img.save('assets/icon-only.png'); img.save('assets/icon-foreground.png'); Image.new('RGBA', (1024, 1024), '#03180c').save('assets/icon-background.png')")
           npx @capacitor/assets generate --android
+
 
       - name: Kompilasi File APK
         run: |
