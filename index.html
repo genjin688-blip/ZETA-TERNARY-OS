@@ -5726,6 +5726,80 @@ window.addEventListener('load', () => {
   }, 3300);
 });
 </script>
+<!-- PENGHUBUNG PERINTAH BAHASA + HITUNGAN DALAM SATU KALIMAT TERPADU -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const inputKalimat = document.getElementById('inputKalimatZeta');
+    const hasilKataBox = document.getElementById('hasilKosakata');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    const btnHitung = document.getElementById('btnHitungRumus');
+    const outTindakan = document.getElementById('outputTindakanHW');
+    if (!inputKalimat || !hasilKataBox || !inputRumus || !btnHitung || !outTindakan) return;
+
+    // 1. Pemecah Kalimat Gabungan: Memisahkan bagian Perintah Aksi dan bagian Hitungan
+    window.ekstrakBagianHitungDariPerintah = (kalimatAsli) => {
+      const kalimatAngka = window.terbilangKeAngka ? window.terbilangKeAngka(kalimatAsli) : kalimatAsli;
+
+      // Cari klausa yang mengandung operasi hitung setelah kata penghubung (dengan, sebesar, senilai, kecepatan, sudut, daya, dll)
+      const polaKlausa = /(?:dengan\s+(?:kecepatan|sudut|daya|nilai|kekuatan|intensitas|jarak|suhu|frekuensi|tegangan|arus)|sebesar|senilai|sebanyak|hasil\s+dari|hitung)\s+(.+)$/i;
+      const cocokKlausa = kalimatAngka.match(polaKlausa);
+
+      const kandidatBagian = cocokKlausa ? cocokKlausa[1] : kalimatAngka;
+
+      // Pastikan bagian tersebut memang berisi operasi hitung (bukan sekadar satu angka tunggal)
+      const adaOperatorKata = /\b(di\s*tambah|tambah|di\s*kurang|kurang|di\s*kali|kali|di\s*bagi|bagi|pangkat|kuadrat|kubik|akar|faktorial|fibonacci|prima|ternary|setengah|seperempat|sin|cos|tan|log)\b/i.test(kandidatBagian);
+      const adaOperatorSimbol = /\d+\s*[\+\-\*\/x×÷:\^]\s*\d+/.test(kandidatBagian);
+
+      if (!adaOperatorKata && !adaOperatorSimbol) return null;
+
+      return window.konversiKalimatKeRumus ? window.konversiKalimatKeRumus(kandidatBagian, '') : null;
+    };
+    // 2. Pantau analisis Kartu 1 dan gabungkan target objek dengan hasil hitungan Kartu 2
+    const hybridObserver = new MutationObserver(() => {
+      const isiKata = hasilKataBox.innerHTML || '';
+      if (!isiKata.includes('Pemahaman Niat') || hasilKataBox.dataset.hybridDone) return;
+
+      const teksAsli = inputKalimat.value.trim();
+      const rumusTerekstrak = window.ekstrakBagianHitungDariPerintah(teksAsli);
+
+      if (rumusTerekstrak) {
+        hasilKataBox.dataset.hybridDone = '1';
+        setTimeout(() => { delete hasilKataBox.dataset.hybridDone; }, 700);
+
+        // Simpan target objek & niat Ternary dari Kartu 1 sebelum Kartu 2 menghitung
+        const targetMatch = isiKata.match(/Target &amp; Daya\s*:\s*<b[^>]*>([^|<]+)/) || isiKata.match(/Target & Daya\s*:\s*<b[^>]*>([^|<]+)/);
+        const targetDariKartu1 = targetMatch ? targetMatch[1].trim() : 'QYU_GENERAL_BUS';
+        const ternaryDariKartu1 = isiKata.includes('-1 —') ? '-1' : (isiKata.includes('+1 —') ? '+1' : '0');
+
+        // Kirim bagian rumus ke Kartu 2 dan picu perhitungan
+        inputRumus.value = rumusTerekstrak;
+        hasilKataBox.innerHTML += `<br><span style="color:#fbbf24;">🔗 Kalimat Terpadu: Menghitung "${rumusTerekstrak}" untuk ${targetDariKartu1}...</span>`;
+
+        setTimeout(() => {
+          btnHitung.click();
+
+          // Pastikan target objek dari Kartu 1 tetap terpasang bersama hasil hitungan Kartu 2 di Kartu 3
+          setTimeout(() => {
+            if (window.zetaOtakTerpadu) {
+              window.zetaOtakTerpadu.target = targetDariKartu1;
+              window.zetaOtakTerpadu.ternary = ternaryDariKartu1;
+              if (window.perbaruiKartuTindakan) window.perbaruiKartuTindakan();
+            }
+
+            const hasilAngka = document.getElementById('hasilRumus')?.querySelector('b')?.textContent;
+            if (hasilAngka && window.zetaBicara) {
+              window.zetaBicara(`Perintah ${targetDariKartu1} diatur ke nilai ${hasilAngka}`);
+            }
+          }, 150);
+        }, 120);
+      }
+    });
+
+    hybridObserver.observe(hasilKataBox, { childList: true });
+  }, 3600);
+});
+</script>
 
 </body>
 </html>
