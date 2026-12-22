@@ -3429,103 +3429,68 @@ window.bukaZoomBlueprint = function(src) {
     accent-color: #f59e0b !important;
   }
 
-  /* 2. Kunci navBar menempel penuh di dasar layar (tidak melayang di tengah) */
+  html, body {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    height: auto !important;
+    min-height: 100% !important;
+    padding-bottom: 100px !important;
+    position: relative !important;
+  }
+  .header-box {
+    width: 100% !important;
+    display: block !important;
+  }
   .zeta-nav-fixed {
     position: fixed !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    border-radius: 0 !important;
-    border-left: none !important;
-    border-right: none !important;
-    border-bottom: none !important;
-    border-top: 1.5px solid #f59e0b !important;
-    background-color: #121417 !important;
-    padding: 8px 6px !important;
+    bottom: 8px !important;
+    left: 8px !important;
+    right: 8px !important;
+    width: calc(100% - 16px) !important;
+    z-index: 9999 !important;
     display: flex !important;
-    justify-content: space-between !important;
-    align-items: center !important;
     gap: 4px !important;
-    z-index: 99999 !important;
-    box-sizing: border-box !important;
+    background: #121417 !important;
+    border-top: 1.5px solid #f59e0b !important;
+    padding: 6px !important;
+    border-radius: 12px !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85) !important;
   }
-
-  /* 3. Rapikan 6 tombol tab agar muat satu baris penuh dan tidak terpotong */
   .zeta-nav-fixed button {
     flex: 1 !important;
     font-size: 10px !important;
     padding: 8px 2px !important;
-    margin: 0 !important;
     white-space: nowrap !important;
-    text-align: center !important;
-    border-radius: 8px !important;
   }
-
-  /* 4. Class otomatis untuk menyembunyikan navigasi saat mengetik */
   .zeta-nav-hidden {
     display: none !important;
   }
-      /* 5. Buka kunci scroll untuk SEMUA pembungkus halaman */
-  html, body, main, section, #app, .app, .container, .main-content, [id*="ruang"], [id*="tab"], [class*="ruang"], [class*="tab"], [class*="page"], [class*="view"] {
-    position: static !important;
-    overflow-y: visible !important;
-    overflow-x: hidden !important;
-    height: auto !important;
-    max-height: none !important;
-  }
-
-  body {
-    overflow-y: auto !important;
-    padding-bottom: 110px !important;
-    -webkit-overflow-scrolling: touch !important;
-  }
-
-
 </style>
+
 <script>
-    window.addEventListener('load', () => {
-        // 1. Cari tab LAB dan pindahkan kartu Uji Kecepatan ke dalamnya
-    const tombolLabTab = Array.from(document.querySelectorAll('button, a, div')).find(b => b.textContent.trim().includes('LAB') && b.offsetHeight < 80);
-    let ruangLab = document.querySelector('#lab, #ruang-lab, [data-room="lab"], [data-tab="lab"]');
-    if (!ruangLab && tombolLabTab && tombolLabTab.getAttribute('onclick')) {
-      const matchId = tombolLabTab.getAttribute('onclick').match(/['"]([^'"]+)['"]/);
-      if (matchId) ruangLab = document.getElementById(matchId[1]);
-    }
-
-    const kartuUji = Array.from(document.querySelectorAll('.card, .panel, .box, div')).find(el => 
-      el.textContent.includes('Perkalian Biasa') && el.textContent.includes('UJI') && el.offsetHeight < 600
+  window.addEventListener('load', () => {
+    const kartuUji = Array.from(document.querySelectorAll('.card')).find(c =>
+      c.textContent.includes('UJI KECEPATAN')
     );
-    if (kartuUji && ruangLab) {
-      ruangLab.insertBefore(kartuUji, ruangLab.firstChild);
-    }
-
-
-    // 2. Perbaiki kotak header ZETA agar melebar penuh di atas (tidak terhimpit di kiri)
-    const teksHeader = Array.from(document.querySelectorAll('div, header')).find(el => 
-      el.textContent.includes('TERNARY CORE OS') && el.offsetHeight < 250
+    const tombolLab = Array.from(document.querySelectorAll('button')).find(b =>
+      b.textContent.includes('LAB')
     );
-    if (teksHeader) {
-      teksHeader.style.width = '100%';
-      teksHeader.style.maxWidth = '100%';
-      teksHeader.style.flex = 'none';
-      if (teksHeader.parentElement) {
-        teksHeader.parentElement.style.display = 'flex';
-        teksHeader.parentElement.style.flexDirection = 'column';
+
+    if (kartuUji && tombolLab) {
+      const klikAttr = tombolLab.getAttribute('onclick') || '';
+      const cocokId = klikAttr.match(/['"]([^'"]+)['"]/);
+      const ruangLab = cocokId ? document.getElementById(cocokId[1]) : null;
+      if (ruangLab) {
+        ruangLab.insertBefore(kartuUji, ruangLab.firstChild);
       }
     }
 
-    // 3. Perbaiki teks dropdown Multi-Core yang terpotong
-    const opsiWorker = Array.from(document.querySelectorAll('option')).find(o => o.textContent.includes('MULTI-CORE'));
+    const opsiWorker = Array.from(document.querySelectorAll('option')).find(o =>
+      o.textContent.includes('MULTI-CORE')
+    );
     if (opsiWorker) {
       opsiWorker.textContent = '🔥 MULTI-CORE (Web Worker)';
     }
-
-    // 4. Kunci bilah navigasi bawah & sembunyikan saat mengetik
-    const semuaTombol = Array.from(document.querySelectorAll('button, a, div'));
-    const tombolLab = semuaTombol.find(b => b.textContent.trim().includes('LAB') && b.offsetHeight < 80);
 
     if (tombolLab && tombolLab.parentElement) {
       const wadahNav = tombolLab.parentElement;
@@ -3555,19 +3520,9 @@ window.bukaZoomBlueprint = function(src) {
         }, 150);
       });
     }
-  
-      // 5. Buka paksa kunci scroll & lepaskan penahan sentuhan layar (touchmove)
-    document.documentElement.style.setProperty('overflow-y', 'auto', 'important');
-    document.body.style.setProperty('overflow-y', 'auto', 'important');
-    document.documentElement.style.setProperty('height', 'auto', 'important');
-    document.body.style.setProperty('height', 'auto', 'important');
-
-    // Hapus blokir sentuhan jari jika ada
-    window.addEventListener('touchmove', (e) => {
-      e.stopPropagation();
-    }, { capture: true, passive: true });
   });
 </script>
+
 
 </body>
 </html>
