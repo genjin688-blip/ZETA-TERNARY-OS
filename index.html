@@ -3244,13 +3244,11 @@ window.bukaZoomBlueprint = function(src) {
   modal.style.display = 'flex';
 };
 </script>
-<!-- OTAK TERNARY CERDAS ZETA-QYU: LOGIKA +1 (MAJU) / 0 (STOP) / -1 (MUNDUR) / BELOK -->
+  <!-- OTAK TERNARY CERDAS ZETA-QYU: LOGIKA +1 (MAJU) / 0 (STOP) / -1 (MUNDUR) / BELOK -->
 <script>
 (function() {
   const KUNCI_MEMORI = 'ZETA_AI_TERNARY_MEMORI_V2';
 
-  // 1. Peta Logika Ternary Bawaan untuk 7 Blok Inti:
-  // [B1:Motor Kiri, B2:Motor Kanan, B3:Kemudi, B4:Kecepatan, B5:Sensor Depan, B6:Sensor Belakang, B7:Status Rem]
   const OTAK_BAWAAN = {
     'mobil maju':     [+1, +1,  0, +1, +1,  0, -1],
     'mobil jalan':    [+1, +1,  0, +1, +1,  0, -1],
@@ -3274,7 +3272,6 @@ window.bukaZoomBlueprint = function(src) {
 
     if (!btnPrediksi) return;
 
-    // Muat otak bawaan jika memori masih kosong
     function ambilMemori() {
       try {
         const tersimpan = localStorage.getItem(KUNCI_MEMORI);
@@ -3293,13 +3290,11 @@ window.bukaZoomBlueprint = function(src) {
       renderSemua();
     }
 
-    // Buat Wadah Kotak Otak + 7 Sakelar Ternary Langsung yang Pasti Berfungsi
     const kotakOtak = document.createElement('div');
     kotakOtak.id = 'kotak-otak-ai-zeta';
     kotakOtak.style.cssText = 'margin-top:14px; padding:12px; background:#14151a; border:1px solid #8b2f5a; border-radius:10px; font-family:monospace; font-size:12px; color:#e5e7eb;';
     btnPrediksi.parentNode.insertBefore(kotakOtak, btnPrediksi.nextSibling);
 
-    // Sinkronkan juga ke sakelar asli di halaman (jika ada)
     function sinkronKeSakelarAsli(pola) {
       const semuaSelect = Array.from(document.querySelectorAll('select')).filter(s =>
         Array.from(s.options).some(o => o.value === '1' || o.value === '+1' || o.value === '-1')
@@ -3313,22 +3308,21 @@ window.bukaZoomBlueprint = function(src) {
       });
     }
 
-    // Terjemahkan pola 7 trit menjadi keputusan aksi nyata
     function terjemahkanAksiTernary(pola) {
       const [mKiri, mKanan, kemudi, gas, sDepan, sBelakang, rem] = pola;
       if (rem === 1 || (mKiri === 0 && mKanan === 0 && gas === 0)) {
         return '🛑 BERHENTI TOTAL (Rem Aktif, Motor Netral 0)';
       }
-      if (mKiri === 1 && mKanan === -1 || kemudi === 1) {
+      if ((mKiri === 1 && mKanan === -1) || kemudi === 1) {
         return '↪️ BELOK KANAN (Kiri +1, Kanan -1, Kemudi +1)';
       }
-      if (mKiri === -1 && mKanan === 1 || kemudi === -1) {
+      if ((mKiri === -1 && mKanan === 1) || kemudi === -1) {
         return '↩️ BELOK KIRI (Kiri -1, Kanan +1, Kemudi -1)';
       }
-      if (mKiri === -1 && mKanan === -1 || gas === -1) {
+      if ((mKiri === -1 && mKanan === -1) || gas === -1) {
         return '⬇️ MUNDUR (Motor -1, Sensor Belakang +1)';
       }
-      if (mKiri === 1 && mKanan === 1 || gas === 1) {
+      if ((mKiri === 1 && mKanan === 1) || gas === 1) {
         return '⬆️ JALAN MAJU (Motor +1, Gas +1, Rem -1)';
       }
       return '⚙️ POLA KUSTOM TERNARY AKTIF';
@@ -3342,12 +3336,11 @@ window.bukaZoomBlueprint = function(src) {
       const statusAksi = terjemahkanAksiTernary(pola);
       const teksPola = pola.map(n => (n > 0 ? '+1' : String(n))).join(', ');
 
-      // Tulis hasil ke kotak log sistem di atas jika ada
       const logBox = Array.from(document.querySelectorAll('div, pre, textarea')).find(el =>
         el.textContent && el.textContent.includes('[SYSTEM]') && el.children.length <= 2
       );
       if (logBox) {
-        logBox.textContent = `[AI TERNARY] Perintah: "${namaPerintah.toUpperCase()}"\nPola 7-Blok: [${teksPola}]\nEksekusi: ${statusAksi}`;
+        logBox.textContent = '[AI TERNARY] Perintah: "' + namaPerintah.toUpperCase() + '"\nPola 7-Blok: [' + teksPola + ']\nEksekusi: ' + statusAksi;
       }
 
       if (btnEksekusi) {
@@ -3390,47 +3383,39 @@ window.bukaZoomBlueprint = function(src) {
       const daftarKunci = Object.keys(data);
       const labelBlok = ['B1:Kiri', 'B2:Kanan', 'B3:Belok', 'B4:Gas', 'B5:Depan', 'B6:Blkg', 'B7:Rem'];
 
-      let html = `
-        <div style="color:#facc15; font-weight:bold; margin-bottom:6px;">🎛️ SAKELAR 7 BLOK TERNARY (+1 / 0 / -1):</div>
-        <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; margin-bottom:10px; text-align:center;">
-      `;
+      let html = '<div style="color:#facc15; font-weight:bold; margin-bottom:6px;">🎛️ SAKELAR 7 BLOK TERNARY (+1 / 0 / -1):</div>' +
+                 '<div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; margin-bottom:10px; text-align:center;">';
 
       status7Blok.forEach((val, i) => {
-        const warna = val === 1 ? '#16a34a' : (val === -1 ? '#dc2626' : '#374151');
-        html += `
-          <div style="background:#1e2028; padding:4px 2px; border-radius:6px; border:1px solid #333;">
-            <div style="font-size:9px; color:#9ca3af; margin-bottom:3px;">${labelBlok[i]}</div>
-            <button type="button" onclick="ubahSatuSakelarZeta(${i}, 1)" style="width:100%; background:${val===1?'#16a34a':'#272a34'}; color:#fff; border:none; border-radius:3px; font-size:10px; margin-bottom:2px; cursor:pointer;">+1</button>
-            <button type="button" onclick="ubahSatuSakelarZeta(${i}, 0)" style="width:100%; background:${val===0?'#ca8a04':'#272a34'}; color:#fff; border:none; border-radius:3px; font-size:10px; margin-bottom:2px; cursor:pointer;">0</button>
-            <button type="button" onclick="ubahSatuSakelarZeta(${i}, -1)" style="width:100%; background:${val===-1?'#dc2626':'#272a34'}; color:#fff; border:none; border-radius:3px; font-size:10px; cursor:pointer;">-1</button>
-          </div>
-        `;
+        html += '<div style="background:#1e2028; padding:4px 2px; border-radius:6px; border:1px solid #333;">' +
+                '<div style="font-size:9px; color:#9ca3af; margin-bottom:3px;">' + labelBlok[i] + '</div>' +
+                '<button type="button" onclick="ubahSatuSakelarZeta(' + i + ', 1)" style="width:100%; background:' + (val===1?'#16a34a':'#272a34') + '; color:#fff; border:none; border-radius:3px; font-size:10px; margin-bottom:2px; cursor:pointer;">+1</button>' +
+                '<button type="button" onclick="ubahSatuSakelarZeta(' + i + ', 0)" style="width:100%; background:' + (val===0?'#ca8a04':'#272a34') + '; color:#fff; border:none; border-radius:3px; font-size:10px; margin-bottom:2px; cursor:pointer;">0</button>' +
+                '<button type="button" onclick="ubahSatuSakelarZeta(' + i + ', -1)" style="width:100%; background:' + (val===-1?'#dc2626':'#272a34') + '; color:#fff; border:none; border-radius:3px; font-size:10px; cursor:pointer;">-1</button>' +
+                '</div>';
       });
 
-      html += `</div>
-        <div style="background:#0f172a; border-left:3px solid #38bdf8; padding:6px 8px; margin-bottom:10px; color:#7dd3fc; font-size:11px;">
-          ${terjemahkanAksiTernary(status7Blok)}
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span style="color:#f472b6; font-weight:bold;">🧠 INGATAN AI TERSIMPAN (${daftarKunci.length}):</span>
-          <button type="button" onclick="resetOtakBawaanZeta()" style="background:#1e3a8a; color:#93c5fd; border:none; border-radius:4px; padding:2px 6px; font-size:10px; cursor:pointer;">Reset Bawaan</button>
-        </div>
-      `;
+      html += '</div>' +
+              '<div style="background:#0f172a; border-left:3px solid #38bdf8; padding:6px 8px; margin-bottom:10px; color:#7dd3fc; font-size:11px;">' +
+              terjemahkanAksiTernary(status7Blok) +
+              '</div>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
+              '<span style="color:#f472b6; font-weight:bold;">🧠 INGATAN AI TERSIMPAN (' + daftarKunci.length + '):</span>' +
+              '<button type="button" onclick="resetOtakBawaanZeta()" style="background:#1e3a8a; color:#93c5fd; border:none; border-radius:4px; padding:2px 6px; font-size:10px; cursor:pointer;">Reset Bawaan</button>' +
+              '</div>';
 
       daftarKunci.forEach(kunci => {
         const teksPola = data[kunci].map(n => (n > 0 ? '+1' : String(n))).join(', ');
-        html += `
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid #262932;">
-            <span onclick="pilihPerintahZeta('${kunci.replace(/'/g, "\\'")}')" style="cursor:pointer;">• "${kunci}" ➔ <b style="color:#facc15;">[${teksPola}]</b></span>
-            <button type="button" onclick="hapusIngatanZeta('${kunci.replace(/'/g, "\\'")}')" style="background:#7f1d1d; color:#fca5a5; border:none; border-radius:4px; padding:2px 6px; font-size:10px; cursor:pointer;">Hapus</button>
-          </div>
-        `;
+        const kunciAman = kunci.replace(/'/g, "\\'");
+        html += '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid #262932;">' +
+                '<span onclick="pilihPerintahZeta(\'' + kunciAman + '\')" style="cursor:pointer;">• "' + kunci + '" ➔ <b style="color:#facc15;">[' + teksPola + ']</b></span>' +
+                '<button type="button" onclick="hapusIngatanZeta(\'' + kunciAman + '\')" style="background:#7f1d1d; color:#fca5a5; border:none; border-radius:4px; padding:2px 6px; font-size:10px; cursor:pointer;">Hapus</button>' +
+                '</div>';
       });
 
       kotakOtak.innerHTML = html;
     }
 
-    // Tombol LATIH AI: menyimpan kombinasi sakelar kustom baru kamu
     if (btnLatih) {
       btnLatih.onclick = function() {
         const inp = cariInputTeksAI();
@@ -3442,7 +3427,6 @@ window.bukaZoomBlueprint = function(src) {
       };
     }
 
-    // Tombol PREDIKSI & ATUR BLOK: mengenali kata kunci (termasuk kata mirip seperti "maju", "mundur", "belok", "stop")
     btnPrediksi.onclick = function() {
       const inp = cariInputTeksAI();
       const teks = inp ? inp.value.trim().toLowerCase() : '';
@@ -3453,7 +3437,6 @@ window.bukaZoomBlueprint = function(src) {
         return;
       }
 
-      // Prediksi cerdas jika user mengetik variasi kalimat (misal: "jalan terus", "rem", "putar balik")
       if (teks.includes('maju') || teks.includes('jalan')) {
         jalankanPerintahTernary(teks, data['mobil maju'] || OTAK_BAWAAN['mobil maju']);
       } else if (teks.includes('mundur') || teks.includes('balik')) {
@@ -3461,7 +3444,24 @@ window.bukaZoomBlueprint = function(src) {
       } else if (teks.includes('kiri')) {
         jalankanPerintahTernary(teks, data['belok kiri'] || OTAK_BAWAAN['belok kiri']);
       } else if (teks.includes('belok') || teks.includes('kanan')) {
+        jalankanPerintahTernary(teks, data['belok kanan'] || OTAK_BAWAAN['belok kanan']);
+      } else if (teks.includes('berhenti') || teks.includes('stop') || teks.includes('rem')) {
+        jalankanPerintahTernary(teks, data['mobil berhenti'] || OTAK_BAWAAN['mobil berhenti']);
+      } else {
+        alert('Perintah "' + teks + '" belum ada. Atur 7 sakelar di bawah lalu tekan LATIH AI.');
+      }
+    };
 
+    renderSemua();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', pasangOtakTernaryZeta);
+  } else {
+    pasangOtakTernaryZeta();
+  }
+})();
+</script>
 
 </body>
 </html>
