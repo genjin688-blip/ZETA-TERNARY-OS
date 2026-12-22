@@ -4967,6 +4967,181 @@ window.addEventListener('load', () => {
   }, 2000);
 });
 </script>
+<!-- ENSIKLOPEDIA FISIKA KLASIK HINGGA MODERN & FISIKA ZETA -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const presetSelect = document.getElementById('pilihPresetRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    if (!presetSelect || !inputRumus) return;
+
+    // Konstanta Fisika Universal (SI)
+    window.ZetaPhysicsConst = {
+      c: 299792458,          // Kecepatan cahaya (m/s)
+      G: 6.67430e-11,        // Konstanta Gravitasi Universal
+      h: 6.62607015e-34,     // Konstanta Planck (J.s)
+      g: 9.80665,            // Gravitasi Bumi (m/s^2)
+      k: 8.9875517923e9,     // Konstanta Coulomb
+      e: 1.602176634e-19,    // Muatan elementer (C)
+      R: 8.314462618         // Konstanta gas ideal
+    };
+
+    // Tambahkan Kategori Fisika Lengkap ke Dropdown Kartu 2
+    presetSelect.innerHTML = `
+      <option value="CUSTOM">-- Pilih Rumus Fisika (Lama s/d Modern) & Ilmu Hitung --</option>
+      <optgroup label="⚡ FISIKA MILENIAL & ZETA CORE">
+        <option value="ZETA_Z">Zat Awal ZETA: Z = H * V^2 (W)</option>
+        <option value="ZETA_QYU">Resonansi QYU 38-Pin: (H * V^2) / 38</option>
+      </optgroup>
+      <optgroup label="🏛️ FISIKA KLASIK (MEKANIKA NEWTON)">
+        <option value="NEWTON_F">Hukum II Newton (F = m * a)</option>
+        <option value="EKINETIK">Energi Kinetik (Ek = 0.5 * m * v^2)</option>
+        <option value="EPOTENSIAL">Energi Potensial (Ep = m * g * h)</option>
+        <option value="MOMENTUM">Momentum Linear (p = m * v)</option>
+        <option value="GRAVITASI_U">Gravitasi Universal Newton (G * m1 * m2 / r^2)</option>
+        <option value="SENTRIPETAL">Gaya Sentripetal (Fs = m * v^2 / r)</option>
+      </optgroup>
+      <optgroup label="🔥 TERMODINAMIKA & FLUIDA">
+        <option value="KALOR">Kalor Jenis (Q = m * c * dT)</option>
+        <option value="HIDROSTATIS">Tekanan Hidrostatis (P = rho * g * h)</option>
+        <option value="CARNOT">Efisiensi Mesin Carnot (1 - T_dingin / T_panas)</option>
+      </optgroup>
+      <optgroup label="🧲 ELEKTROMAGNETISME & GELOMBANG">
+        <option value="COULOMB">Hukum Coulomb (k * q1 * q2 / r^2)</option>
+        <option value="LORENTZ">Gaya Lorentz Magnetik (B * I * L)</option>
+        <option value="OHM">Hukum Ohm (V = I * R)</option>
+        <option value="DAYA">Daya Listrik (P = V * I)</option>
+        <option value="GELOMBANG">Panjang Gelombang (lambda = v / f)</option>
+      </optgroup>
+      <optgroup label="🌌 FISIKA MODERN (RELATIVITAS & KUANTUM)">
+        <option value="EINSTEIN_E">Energi Relativistik Einstein (E = m * c^2)</option>
+        <option value="LORENTZ_G">Faktor Lorentz Relativistik (v = 0.8c)</option>
+        <option value="DILATASI_T">Dilatasi Waktu Relativistik (t0 = 10 thn, v = 0.8c)</option>
+        <option value="SCHWARZSCHILD">Radius Schwarzschild Lubang Hitam (2*G*M / c^2)</option>
+        <option value="PLANCK_E">Energi Foton Kuantum Planck (E = h * f)</option>
+        <option value="DEBROGLIE">Panjang Gelombang de Broglie (lambda = h / (m*v))</option>
+      </optgroup>
+      <optgroup label="📐 MATEMATIKA, 🧪 KIMIA & 💻 ALGORITMA">
+        <option value="PYTHAGORAS">Pythagoras: akar(3^2 + 4^2)</option>
+        <option value="PH_ASAM">Kimia pH Asam: -log10(0.001)</option>
+        <option value="PWM">Hardware PWM 80%: round(80 * 255 / 100)</option>
+        <option value="TERNARY">Algoritma Balanced Ternary: ternary(25)</option>
+        <option value="FIBONACCI">Deret Fibonacci ke-12: fibonacci(12)</option>
+      </optgroup>
+    `;
+
+    const RUMUS_FISIKA_MAP = {
+      ZETA_Z: '12.5 * (4^2)',
+      ZETA_QYU: '(12.5 * (4^2)) / 38',
+      NEWTON_F: '15 * 9.81',
+      EKINETIK: '0.5 * 5 * (20^2)',
+      EPOTENSIAL: '10 * 9.80665 * 25',
+      MOMENTUM: '8 * 12.5',
+      GRAVITASI_U: '(6.6743e-11 * 5.972e24 * 70) / (6371000^2)',
+      SENTRIPETAL: '(1200 * (15^2)) / 50',
+      KALOR: '2 * 4200 * (100 - 25)',
+      HIDROSTATIS: '1000 * 9.80665 * 10',
+      CARNOT: '(1 - (300 / 600)) * 100',
+      COULOMB: '(8.98755e9 * 1e-6 * 2e-6) / (0.5^2)',
+      LORENTZ: '0.5 * 4 * 1.2',
+      OHM: '2.5 * 120',
+      DAYA: '220 * 2.5',
+      GELOMBANG: '340 / 440',
+      EINSTEIN_E: '0.001 * (299792458^2)',
+      LORENTZ_G: '1 / akar(1 - (0.8^2))',
+      DILATASI_T: '10 / akar(1 - (0.8^2))',
+      SCHWARZSCHILD: '(2 * 6.6743e-11 * 1.989e30) / (299792458^2)',
+      PLANCK_E: '6.62607e-34 * 5e14',
+      DEBROGLIE: '6.62607e-34 / (9.109e-31 * 1e6)',
+      PYTHAGORAS: 'akar(3^2 + 4^2)',
+      PH_ASAM: '-log10(0.001)',
+      PWM: 'round(80 * 255 / 100)',
+      TERNARY: 'ternary(25)',
+      FIBONACCI: 'fibonacci(12)'
+    };
+
+    presetSelect.addEventListener('change', () => {
+      if (RUMUS_FISIKA_MAP[presetSelect.value]) {
+        inputRumus.value = RUMUS_FISIKA_MAP[presetSelect.value];
+      }
+    });
+    // Perluas parser Kartu 2 agar mengenali simbol konstanta fisika (c, G, h, g, k) & notasi ilmiah
+    const btnHitung = document.getElementById('btnHitungRumus');
+    const hasilRumusBox = document.getElementById('hasilRumus');
+    if (!btnHitung || !hasilRumusBox) return;
+
+    const btnFisikaBaru = btnHitung.cloneNode(true);
+    btnHitung.parentNode.replaceChild(btnFisikaBaru, btnHitung);
+
+    btnFisikaBaru.addEventListener('click', () => {
+      const mentah = inputRumus.value.trim();
+      if (!mentah) return;
+
+      try {
+        // Ganti simbol konstanta fisika & fungsi ilmiah
+        let expr = mentah
+          .replace(/\^/g, '**')
+          .replace(/\bpi\b/gi, 'Math.PI')
+          .replace(/\bc\b/g, '299792458')
+          .replace(/\bG\b/g, '6.6743e-11')
+          .replace(/\bh\b/g, '6.62607e-34')
+          .replace(/\bg\b/g, '9.80665')
+          .replace(/\bakar\s*\(/gi, 'Math.sqrt(')
+          .replace(/\bsqrt\s*\(/gi, 'Math.sqrt(')
+          .replace(/\blog10\s*\(/gi, 'Math.log10(')
+          .replace(/\bln\s*\(/gi, 'Math.log(')
+          .replace(/\bround\s*\(/gi, 'Math.round(')
+          .replace(/\babs\s*\(/gi, 'Math.abs(')
+          .replace(/\bsin\s*\(([^)]+)\)/gi, (_, d) => `Math.sin((${d}) * Math.PI / 180)`)
+          .replace(/\bcos\s*\(([^)]+)\)/gi, (_, d) => `Math.cos((${d}) * Math.PI / 180)`)
+          .replace(/\btan\s*\(([^)]+)\)/gi, (_, d) => `Math.tan((${d}) * Math.PI / 180)`)
+          .replace(/\bfaktorial\s*\(/gi, 'window.ZetaMathLib.faktorial(')
+          .replace(/\bfibonacci\s*\(/gi, 'window.ZetaMathLib.fibonacci(')
+          .replace(/\bprima\s*\(/gi, 'window.ZetaMathLib.prima(')
+          .replace(/\bternary\s*\(/gi, 'window.ZetaMathLib.ternary(');
+
+        const hasilMentah = Function('"use strict"; return (' + expr + ')')();
+
+        let nilaiAngka = 0;
+        let tampilanHasil = '';
+
+        if (typeof hasilMentah === 'string') {
+          tampilanHasil = hasilMentah;
+          nilaiAngka = hasilMentah.split('').filter(c => c === '1').length;
+        } else if (typeof hasilMentah === 'number' && !isNaN(hasilMentah)) {
+          nilaiAngka = hasilMentah;
+          // Format notasi ilmiah otomatis untuk angka kuantum sangat kecil (<0.0001) atau relativistik sangat besar (>1e9)
+          if (Math.abs(hasilMentah) > 0 && (Math.abs(hasilMentah) < 1e-4 || Math.abs(hasilMentah) >= 1e9)) {
+            tampilanHasil = hasilMentah.toExponential(5);
+          } else {
+            tampilanHasil = String(Number.isInteger(hasilMentah) ? hasilMentah : Number(hasilMentah.toFixed(6)));
+          }
+        } else {
+          throw new Error('Format rumus tidak valid');
+        }
+
+        const evalTernary = nilaiAngka > 0 ? '+1 (VALID / POSITIF)' : (nilaiAngka < 0 ? '-1 (INVERSI / NEGATIF)' : '0 (NOL / NETRAL)');
+
+        hasilRumusBox.innerHTML =
+          `Hasil Fisika/Hitung : <b style="color:#fbbf24; font-size:13px;">${tampilanHasil}</b><br>` +
+          `Status Logika ZETA  : <b style="color:#10b981;">${evalTernary}</b>`;
+
+        // Sambungkan otomatis ke Kartu 3 (Tindakan Otomatis ke Hardware)
+        if (window.zetaOtakTerpadu) {
+          window.zetaOtakTerpadu.hasilRumus = Number(nilaiAngka.toPrecision(6));
+          window.zetaOtakTerpadu.ekspresiRumus = mentah;
+          window.zetaOtakTerpadu.pakaiHasilRumus = true;
+          window.zetaOtakTerpadu.ternary = nilaiAngka > 0 ? '+1' : (nilaiAngka < 0 ? '-1' : '0');
+          if (window.perbaruiKartuTindakan) window.perbaruiKartuTindakan();
+          hasilRumusBox.innerHTML += `<br><span style="color:#38bdf8;">🔗 Tersambung ke Kartu 3 (VAL: ${tampilanHasil})</span>`;
+        }
+      } catch (err) {
+        hasilRumusBox.innerHTML = `<span style="color:#f87171;">⚠️ Error Fisika/Hitung: ${err.message}</span>`;
+      }
+    });
+  }, 2200);
+});
+</script>
 
 </body>
 </html>
