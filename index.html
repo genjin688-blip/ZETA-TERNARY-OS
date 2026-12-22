@@ -4682,6 +4682,107 @@ window.addEventListener('load', () => {
   }, 1600);
 });
 </script>
+<!-- PENYAMBUNG OTOMATIS KARTU 1 & KARTU 2 (RUMUS) KE KARTU 3 (HARDWARE) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const btnHitung = document.getElementById('btnHitungRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    const hasilRumusBox = document.getElementById('hasilRumus');
+    const hasilKataBox = document.getElementById('hasilKosakata');
+    const outTindakan = document.getElementById('outputTindakanHW');
+    if (!btnHitung || !outTindakan) return;
+
+    // Memori terpadu lintas kartu di ruang OTAK
+    window.zetaOtakTerpadu = {
+      lang: 'ID',
+      ternary: '+1',
+      target: 'QYU_GENERAL_BUS',
+      valKata: 180,
+      meaning: 'DIRECT_EXEC',
+      hasilRumus: null,
+      ekspresiRumus: '',
+      pakaiHasilRumus: false
+    };
+
+    // Fungsi menyusun perintah gabungan Kartu 1 + Kartu 2 ke Kartu 3
+    window.perbaruiKartuTindakan = () => {
+      const s = window.zetaOtakTerpadu;
+      const nilaiFinal = (s.pakaiHasilRumus && s.hasilRumus !== null) ? s.hasilRumus : s.valKata;
+      const infoRumus = (s.pakaiHasilRumus && s.hasilRumus !== null) ? `, CALC_EXPR: "${s.ekspresiRumus}", CALC_RES: ${s.hasilRumus}` : '';
+
+      const instruksiGabungan = `EXEC_ZETA { LANG: "${s.lang}", TERNARY: ${s.ternary}, TARGET: "${s.target}", VAL: ${nilaiFinal}${infoRumus}, MEANING: "${s.meaning}" };`;
+      outTindakan.value = instruksiGabungan;
+      return instruksiGabungan;
+    };
+
+    // Pantau pembaruan dari Kartu 1 (Kosakata) agar otomatis tersimpan ke memori terpadu
+    if (hasilKataBox) {
+      const obsKata = new MutationObserver(() => {
+        const teksOut = outTindakan.value || '';
+        const mLang = teksOut.match(/LANG:\s*"([^"]+)"/);
+        const mTern = teksOut.match(/TERNARY:\s*([+-]?\d+)/);
+        const mTarg = teksOut.match(/TARGET:\s*"([^"]+)"/);
+        const mVal = teksOut.match(/VAL:\s*(-?\d+(\.\d+)?)/);
+        const mMean = teksOut.match(/MEANING:\s*"([^"]+)"/);
+
+        if (mLang) window.zetaOtakTerpadu.lang = mLang[1];
+        if (mTern) window.zetaOtakTerpadu.ternary = mTern[1];
+        if (mTarg) window.zetaOtakTerpadu.target = mTarg[1];
+        if (mVal) window.zetaOtakTerpadu.valKata = parseFloat(mVal[1]);
+        if (mMean) window.zetaOtakTerpadu.meaning = mMean[1];
+        window.zetaOtakTerpadu.pakaiHasilRumus = false;
+      });
+      obsKata.observe(hasilKataBox, { childList: true });
+    }
+    // Sambungkan tombol Proses Rumus (Kartu 2) langsung ke Kartu 3
+    btnHitung.addEventListener('click', () => {
+      setTimeout(() => {
+        const teksHasil = hasilRumusBox?.textContent || '';
+        const angkaMatch = teksHasil.match(/Hasil Kalkulasi:\s*(-?\d+(\.\d+)?)/);
+        if (angkaMatch) {
+          const angka = parseFloat(angkaMatch[1]);
+          window.zetaOtakTerpadu.hasilRumus = angka;
+          window.zetaOtakTerpadu.ekspresiRumus = (inputRumus?.value || '').trim();
+          window.zetaOtakTerpadu.pakaiHasilRumus = true;
+          window.zetaOtakTerpadu.ternary = angka > 0 ? '+1' : (angka < 0 ? '-1' : '0');
+
+          window.perbaruiKartuTindakan();
+          hasilRumusBox.innerHTML += `<br><span style="color:#38bdf8;">🔗 Tersambung otomatis ke Kartu 3 (VAL: ${angka})</span>`;
+        }
+      }, 60);
+    });
+
+    // Perbarui fungsi tombol Rakit Perintah & Kirim Langsung di Kartu 3
+    const btnRakit = document.getElementById('btnRakitTindakan');
+    const btnKirim = document.getElementById('btnKirimLangsungHW');
+
+    if (btnRakit) {
+      const btnRakitBaru = btnRakit.cloneNode(true);
+      btnRakit.parentNode.replaceChild(btnRakitBaru, btnRakit);
+      btnRakitBaru.addEventListener('click', () => {
+        window.perbaruiKartuTindakan();
+        if (window.zetaBicara) window.zetaBicara('Perintah gabungan kosakata dan rumus siap dikirim.');
+      });
+    }
+
+    if (btnKirim) {
+      const btnKirimBaru = btnKirim.cloneNode(true);
+      btnKirim.parentNode.replaceChild(btnKirimBaru, btnKirim);
+      btnKirimBaru.addEventListener('click', () => {
+        const skripFinal = window.perbaruiKartuTindakan();
+        const editorUtama = document.getElementById('inputProyekHW');
+        const tombolKirimUtama = document.getElementById('btnKirimProyekHW');
+
+        if (editorUtama) editorUtama.value = skripFinal;
+        if (typeof bukaRuangan === 'function') bukaRuangan('UTAMA');
+        if (window.zetaBicara) window.zetaBicara('Mengirim perintah otak terpadu ke hardware.');
+        if (tombolKirimUtama) tombolKirimUtama.click();
+      });
+    }
+  }, 1800);
+});
+</script>
 
 </body>
 </html>
