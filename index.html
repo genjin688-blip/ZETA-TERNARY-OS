@@ -4087,6 +4087,194 @@ window.addEventListener('load', () => {
   }, 950);
 });
 </script>
+<!-- KECERDASAN MULTI-BAHASA UNIVERSAL & PEMAHAMAN SEMANTIK DUNIA -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const kartuKosakata = document.getElementById('inputKalimatZeta')?.closest('.card');
+    const inputKalimat = document.getElementById('inputKalimatZeta');
+    const hasilBox = document.getElementById('hasilKosakata');
+    const btnLama = document.getElementById('btnPahamiKalimat');
+    if (!kartuKosakata || !inputKalimat || !btnLama || document.getElementById('barisBahasaZeta')) return;
+
+    // Tambahkan pilihan bahasa target terjemahan & status bahasa di atas input
+    const barisBahasa = document.createElement('div');
+    barisBahasa.id = 'barisBahasaZeta';
+    barisBahasa.style.cssText = 'display:flex; gap:6px; margin-bottom:6px;';
+    barisBahasa.innerHTML = `
+      <select id="pilihBahasaAsal" style="flex:1; padding:8px; background:#0b0d10; color:#38bdf8; border:1px solid #334155; border-radius:8px; font-size:11px;">
+        <option value="auto">🌍 Deteksi Otomatis (Semua Bahasa)</option>
+        <option value="id">🇮🇩 Indonesia</option>
+        <option value="en">🇬🇧 Inggris (English)</option>
+        <option value="ar">🇸🇦 Arab (العربية)</option>
+        <option value="ja">🇯🇵 Jepang (日本語)</option>
+        <option value="zh-CN">🇨🇳 Mandarin (中文)</option>
+        <option value="ko">🇰🇷 Korea (한국어)</option>
+        <option value="ru">🇷🇺 Rusia (Русский)</option>
+        <option value="es">🇪🇸 Spanyol (Español)</option>
+        <option value="de">🇩🇪 Jerman (Deutsch)</option>
+        <option value="fr">🇫🇷 Prancis (Français)</option>
+      </select>
+      <select id="pilihBahasaTerjemah" style="flex:1; padding:8px; background:#0b0d10; color:#fbbf24; border:1px solid #334155; border-radius:8px; font-size:11px;">
+        <option value="id">➡️ Terjemahkan ke: Indonesia</option>
+        <option value="en">➡️ Translate to: English</option>
+        <option value="ar">➡️ ترجمة إلى: العربية</option>
+        <option value="ja">➡️ 翻訳先: 日本語</option>
+        <option value="zh-CN">➡️ 翻译成: 中文</option>
+      </select>
+    `;
+    inputKalimat.parentNode.insertBefore(barisBahasa, inputKalimat);
+    inputKalimat.placeholder = 'Ketik bahasa apa saja (ID, EN, 日本語, العربية, 中文, RU, dll)...';
+
+    // Kamus Inti Multi-Bahasa Offline (Akar Kata Lintas Bahasa Dunia)
+    const KAMUS_GLOBAL = {
+      positif: [
+        'nyalakan','hidupkan','aktifkan','buka','maju','jalan','jalankan','gas','naikkan','tambah','putar','kirim','mulai',
+        'turn on','switch on','start','run','open','activate','enable','forward','up','boost','move','spin','execute',
+        'شغل','افتح','ابدا','تقدم','ارفع','حرك',
+        'つけて','オン','開始','開け','進め','回せ','起動',
+        '打开','开启','启动','前进','运行','转',
+        '켜','시작','열어','전진','작동',
+        'включи','запусти','открой','вперед',
+        'enciende','abre','inicia','avanza','activa',
+        'einschalten','öffnen','starten','vorwärts',
+        'allume','ouvre','démarre','avance'
+      ],
+      negatif: [
+        'matikan','hentikan','tutup','mundur','stop','turunkan','kurangi','lepas','cabut','putus','reset','batal','rem',
+        'turn off','switch off','stop','close','deactivate','disable','back','reverse','down','halt','kill','cancel',
+        'اطفئ','اغلق','توقف','ارجع','اخفض','الغاء',
+        '消して','オフ','停止','閉め','戻れ','止め',
+        '关闭','关掉','停止','后退','断开',
+        '꺼','중지','닫아','후진','멈춰',
+        'выключи','останови','закрой','назад',
+        'apaga','cierra','deten','retrocede','para',
+        'ausschalten','schließen','stopp','zurück',
+        'éteins','ferme','arrête','recule'
+      ],
+      netral: [
+        'tahan','diam','tunggu','baca','cek','pantau','ukur','scan','pindai','periksa','siaga','status',
+        'hold','wait','read','check','monitor','measure','scan','inspect','standby','status','sense',
+        'اقرا','افحص','انتظر','حالة','قيس',
+        '読んで','確認','測定','待機','状態','スキャン',
+        '读取','检查','测量','等待','状态','扫描',
+        '읽어','확인','측정','대기','상태',
+        'прочитай','проверь','измерь','жди',
+        'lee','revisa','mide','espera','estado',
+        'lesen','prüfen','messen','warten',
+        'lis','vérifie','mesure','attends'
+      ],
+      objek: {
+        'motor': 'PIN_MOTOR_1', 'engine': 'PIN_MOTOR_1', 'محرك': 'PIN_MOTOR_1', 'モーター': 'PIN_MOTOR_1', '电机': 'PIN_MOTOR_1', '모터': 'PIN_MOTOR_1', 'мотор': 'PIN_MOTOR_1',
+        'lampu': 'PIN_LED_2', 'led': 'PIN_LED_2', 'light': 'PIN_LED_2', 'lamp': 'PIN_LED_2', 'مصباح': 'PIN_LED_2', 'ضوء': 'PIN_LED_2', 'ライト': 'PIN_LED_2', 'ランプ': 'PIN_LED_2', '灯': 'PIN_LED_2', '조명': 'PIN_LED_2', 'лампа': 'PIN_LED_2', 'luz': 'PIN_LED_2',
+        'servo': 'PIN_SERVO_4', 'lengan': 'PIN_ARM_SERVO', 'arm': 'PIN_ARM_SERVO', 'ذراع': 'PIN_ARM_SERVO', 'アーム': 'PIN_ARM_SERVO', '机械臂': 'PIN_ARM_SERVO',
+        'pintu': 'PIN_DOOR_SERVO', 'door': 'PIN_DOOR_SERVO', 'باب': 'PIN_DOOR_SERVO', 'ドア': 'PIN_DOOR_SERVO', '门': 'PIN_DOOR_SERVO', '문': 'PIN_DOOR_SERVO', 'дверь': 'PIN_DOOR_SERVO', 'puerta': 'PIN_DOOR_SERVO',
+        'kipas': 'PIN_FAN_5', 'fan': 'PIN_FAN_5', 'مروحة': 'PIN_FAN_5', 'ファン': 'PIN_FAN_5', '风扇': 'PIN_FAN_5', '선풍기': 'PIN_FAN_5', 'вентилятор': 'PIN_FAN_5',
+        'pompa': 'PIN_PUMP_6', 'pump': 'PIN_PUMP_6', 'مضخة': 'PIN_PUMP_6', 'ポンプ': 'PIN_PUMP_6', '水泵': 'PIN_PUMP_6', '펌프': 'PIN_PUMP_6', 'насос': 'PIN_PUMP_6',
+        'sensor': 'SENSOR_ADC_A0', 'suhu': 'SENSOR_TEMP_A0', 'temperature': 'SENSOR_TEMP_A0', 'حرارة': 'SENSOR_TEMP_A0', '温度': 'SENSOR_TEMP_A0', '온도': 'SENSOR_TEMP_A0', 'температура': 'SENSOR_TEMP_A0',
+        'jarak': 'SENSOR_DIST_A1', 'distance': 'SENSOR_DIST_A1', 'مسافة': 'SENSOR_DIST_A1', '距離': 'SENSOR_DIST_A1', '距离': 'SENSOR_DIST_A1',
+        'kamera': 'CAM_MODULE_0', 'camera': 'CAM_MODULE_0', 'كاميرا': 'CAM_MODULE_0', 'カメラ': 'CAM_MODULE_0', '相机': 'CAM_MODULE_0', 'камера': 'CAM_MODULE_0',
+        'robot': 'QYU_CORE_ALL', 'روبوت': 'QYU_CORE_ALL', 'ロボット': 'QYU_CORE_ALL', '机器人': 'QYU_CORE_ALL', '로봇': 'QYU_CORE_ALL', 'робот': 'QYU_CORE_ALL',
+        'semua': 'ALL_GPIO_BUS', 'all': 'ALL_GPIO_BUS', 'الكل': 'ALL_GPIO_BUS', 'すべて': 'ALL_GPIO_BUS', '全部': 'ALL_GPIO_BUS', '모든': 'ALL_GPIO_BUS', 'все': 'ALL_GPIO_BUS', 'todo': 'ALL_GPIO_BUS'
+      }
+    };
+    // Fungsi Penerjemah Semua Bahasa Dunia (Online + Fallback Offline)
+    const terjemahkanUniversal = async (teks, sl, tl) => {
+      try {
+        const url = `https://googleapis.com{encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(teks)}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Offline');
+        const data = await res.json();
+        const hasilTeks = data[0].map(item => item[0]).join('');
+        const bahasaTerdeteksi = data[2] || sl;
+        return { teks: hasilTeks, lang: bahasaTerdeteksi, online: true };
+      } catch (e) {
+        return { teks: teks, lang: sl === 'auto' ? 'OFFLINE-MULTI' : sl, online: false };
+      }
+    };
+
+    const btnBaru = btnLama.cloneNode(true);
+    btnLama.parentNode.replaceChild(btnBaru, btnLama);
+
+    btnBaru.addEventListener('click', async () => {
+      const teksAsli = inputKalimat.value.trim();
+      if (!teksAsli) return;
+
+      const sl = document.getElementById('pilihBahasaAsal').value;
+      const tl = document.getElementById('pilihBahasaTerjemah').value;
+
+      hasilBox.innerHTML = '🌐 Mendeteksi bahasa & menerjemahkan semantik dunia...';
+
+      // 1. Terjemahkan ke bahasa pilihan pengguna & juga ke Indonesia/Inggris untuk pemetaan semantik
+      const hasilUser = await terjemahkanUniversal(teksAsli, sl, tl);
+      const hasilUntukAnalisis = tl === 'id' ? hasilUser : await terjemahkanUniversal(teksAsli, sl, 'id');
+
+      // Gabungkan teks asli + teks terjemahan agar kamus menangkap dari sisi mana pun
+      const gabunganTeks = (teksAsli + ' ' + hasilUntukAnalisis.teks).toLowerCase();
+
+      // Gabungkan juga kosakata kustom buatan pengguna
+      const kustom = JSON.parse(localStorage.getItem('ZETA_KAMUS_KUSTOM') || '{"positif":[],"negatif":[],"netral":[],"objek":{}}');
+      const semuaPos = [...KAMUS_GLOBAL.positif, ...(kustom.positif || [])];
+      const semuaNeg = [...KAMUS_GLOBAL.negatif, ...(kustom.negatif || [])];
+      const semuaNet = [...KAMUS_GLOBAL.netral, ...(kustom.netral || [])];
+      const semuaObj = { ...KAMUS_GLOBAL.objek, ...(kustom.objek || {}) };
+
+      // 2. Analisis Logika Ternary (+1 / 0 / -1)
+      let ternary = 0;
+      let kataKunci = 'observasi';
+      let labelNiat = 'NETRAL / OBSERVASI (0)';
+
+      const hitNeg = semuaNeg.find(w => gabunganTeks.includes(w));
+      const hitPos = semuaPos.find(w => gabunganTeks.includes(w));
+      const hitNet = semuaNet.find(w => gabunganTeks.includes(w));
+
+      if (hitNeg) {
+        ternary = -1;
+        kataKunci = hitNeg;
+        labelNiat = 'INVERSI / MATIKAN (-1)';
+      } else if (hitPos) {
+        ternary = 1;
+        kataKunci = hitPos;
+        labelNiat = 'EKSEKUSI AKTIF (+1)';
+      } else if (hitNet) {
+        ternary = 0;
+        kataKunci = hitNet;
+        labelNiat = 'NETRAL / SIAGA (0)';
+      }
+
+      // 3. Analisis Objek Perangkat Keras
+      const daftarPin = [];
+      for (const [k, pin] of Object.entries(semuaObj)) {
+        if (gabunganTeks.includes(k) && !daftarPin.includes(pin)) {
+          daftarPin.push(pin);
+        }
+      }
+      const targetFinal = daftarPin.length > 0 ? daftarPin.join('+') : 'QYU_GENERAL_BUS';
+
+      // 4. Analisis Intensitas / Angka
+      let val = ternary === 1 ? 1 : 0;
+      const angka = gabunganTeks.match(/-?\d+(\.\d+)?/);
+      if (angka) val = parseFloat(angka[0]);
+      else if (/penuh|maksimal|full|kencang|max|全開|最大|كامل/.test(gabunganTeks)) val = 255;
+      else if (/setengah|sedang|half|medium|半分|نصف/.test(gabunganTeks)) val = 128;
+      else if (/pelan|lambat|low|slow|低速|بطيء/.test(gabunganTeks)) val = 64;
+
+      const tStr = ternary > 0 ? '+1' : String(ternary);
+
+      hasilBox.innerHTML =
+        `Bahasa Asal    : <b style="color:#38bdf8;">${hasilUser.lang.toUpperCase()}</b> ${hasilUser.online ? '(Universal Online)' : '(Kamus Offline)'}<br>` +
+        `Terjemahan     : <b style="color:#f8fafc;">"${hasilUser.teks}"</b><br>` +
+        `Niat Ternary   : <b style="color:#fbbf24;">${tStr} (${labelNiat})</b><br>` +
+        `Target & Nilai : <b style="color:#10b981;">${targetFinal} | VAL: ${val}</b>`;
+
+      const outTindakan = document.getElementById('outputTindakanHW');
+      if (outTindakan) {
+        outTindakan.value = `EXEC_ZETA { LANG: "${hasilUser.lang.toUpperCase()}", TERNARY: ${tStr}, TARGET: "${targetFinal}", VAL: ${val}, TRANS: "${hasilUser.teks}" };`;
+      }
+    });
+  }, 1100);
+});
+</script>
 
 </body>
 </html>
