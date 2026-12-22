@@ -3468,20 +3468,34 @@ window.bukaZoomBlueprint = function(src) {
   .zeta-nav-hidden {
     display: none !important;
   }
+    /* 5. Buka kunci scroll halaman agar tidak macet */
+  html, body, #utama, #ruang-utama, .tab-content, .room-container {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    padding-bottom: 110px !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
 </style>
 <script>
     window.addEventListener('load', () => {
-    // 1. Pindahkan HANYA kartu Uji Kecepatan ke ruang LAB
-    const semuaKartu = Array.from(document.querySelectorAll('.card, .panel, .box, div')).filter(el => {
-      const teks = el.textContent || '';
-      return teks.includes('UJI KECEPATAN') && el.children.length > 0 && el.offsetHeight < 500;
-    });
-    const kartuUjiKecepatan = semuaKartu[semuaKartu.length - 1];
-
-    const ruangLab = document.querySelector('#lab, #ruang-lab, [data-room="lab"], [data-tab="lab"]');
-    if (kartuUjiKecepatan && ruangLab) {
-      ruangLab.insertBefore(kartuUjiKecepatan, ruangLab.firstChild);
+        // 1. Cari tab LAB dan pindahkan kartu Uji Kecepatan ke dalamnya
+    const tombolLabTab = Array.from(document.querySelectorAll('button, a, div')).find(b => b.textContent.trim().includes('LAB') && b.offsetHeight < 80);
+    let ruangLab = document.querySelector('#lab, #ruang-lab, [data-room="lab"], [data-tab="lab"]');
+    if (!ruangLab && tombolLabTab && tombolLabTab.getAttribute('onclick')) {
+      const matchId = tombolLabTab.getAttribute('onclick').match(/['"]([^'"]+)['"]/);
+      if (matchId) ruangLab = document.getElementById(matchId[1]);
     }
+
+    const kartuUji = Array.from(document.querySelectorAll('.card, .panel, .box, div')).find(el => 
+      el.textContent.includes('Perkalian Biasa') && el.textContent.includes('UJI') && el.offsetHeight < 600
+    );
+    if (kartuUji && ruangLab) {
+      ruangLab.insertBefore(kartuUji, ruangLab.firstChild);
+    }
+
 
     // 2. Perbaiki kotak header ZETA agar melebar penuh di atas (tidak terhimpit di kiri)
     const teksHeader = Array.from(document.querySelectorAll('div, header')).find(el => 
