@@ -4783,6 +4783,190 @@ window.addEventListener('load', () => {
   }, 1800);
 });
 </script>
+<!-- PERLUASAN OTAK RUMUS MULTI-DISIPLIN: MATEMATIKA, FISIKA, KIMIA, ALGORITMA -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const presetSelect = document.getElementById('pilihPresetRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    const btnHitungLama = document.getElementById('btnHitungRumus');
+    const hasilRumusBox = document.getElementById('hasilRumus');
+    if (!presetSelect || !inputRumus || !btnHitungLama || !hasilRumusBox) return;
+
+    // 1. Perluas Dropdown dengan 20+ Rumus Lintas Ilmu
+    presetSelect.innerHTML = `
+      <option value="CUSTOM">-- Pilih Katalog Rumus Multi-Disiplin --</option>
+      <optgroup label="📐 MATEMATIKA">
+        <option value="PYTHAGORAS">Pythagoras: sqrt(3^2 + 4^2)</option>
+        <option value="KUADRAT">Diskriminan Kuadrat: b^2 - 4ac (a=1, b=5, c=6)</option>
+        <option value="LINGKARAN">Luas Lingkaran (r=7): pi * 7^2</option>
+        <option value="TRIGONO">Trigonometri: sin(30 deg) + cos(60 deg)</option>
+      </optgroup>
+      <optgroup label="⚛️ FISIKA & ZETA CORE">
+        <option value="ZETA_W">Rumus Zat Awal ZETA (Z = H * V^2)</option>
+        <option value="EKINETIK">Energi Kinetik (Ek = 0.5 * m * v^2)</option>
+        <option value="GAYA">Gaya Newton (F = m * a)</option>
+        <option value="KALOR">Kalor Jenis (Q = m * c * dT)</option>
+        <option value="GELOMBANG">Panjang Gelombang (lambda = v / f)</option>
+      </optgroup>
+      <optgroup label="🧪 KIMIA">
+        <option value="MOLARITAS">Molaritas Larutan (M = mol / liter)</option>
+        <option value="GAS_IDEAL">Tekanan Gas Ideal (P = n*R*T / V)</option>
+        <option value="PH_ASAM">Derajat Keasaman pH (-log10 [H+])</option>
+      </optgroup>
+      <optgroup label="⚡ ELEKTRONIKA & HARDWARE">
+        <option value="OHM">Hukum Ohm (V = I * R)</option>
+        <option value="DAYA">Daya Listrik (P = V * I)</option>
+        <option value="VDIV">Pembagi Tegangan (Vin * R2 / (R1 + R2))</option>
+        <option value="PWM">Konversi 80% ke PWM 8-bit (0-255)</option>
+        <option value="ADC">Konversi 2.5V ke ADC ESP32 12-bit (0-4095)</option>
+      </optgroup>
+      <optgroup label="💻 ALGORITMA & TERNARY">
+        <option value="FAKTORIAL">Algoritma Faktorial: faktorial(7)</option>
+        <option value="FIBONACCI">Deret Fibonacci ke-12: fibonacci(12)</option>
+        <option value="PRIMA">Cek Bilangan Prima: prima(97)</option>
+        <option value="TERNARY">Konversi Desimal ke Ternary: ternary(25)</option>
+      </optgroup>
+    `;
+
+    const CONTOH_RUMUS = {
+      PYTHAGORAS: 'akar(3^2 + 4^2)',
+      KUADRAT: '5^2 - (4 * 1 * 6)',
+      LINGKARAN: 'pi * (7^2)',
+      TRIGONO: 'sin(30) + cos(60)',
+      ZETA_W: '10 * (3.5^2)',
+      EKINETIK: '0.5 * 4 * (15^2)',
+      GAYA: '12.5 * 9.8',
+      KALOR: '2 * 4200 * (85 - 25)',
+      GELOMBANG: '340 / 440',
+      MOLARITAS: '0.5 / 0.25',
+      GAS_IDEAL: '(1 * 8.314 * 300) / 0.025',
+      PH_ASAM: '-log10(0.001)',
+      OHM: '2.5 * 120',
+      DAYA: '220 * 1.5',
+      VDIV: '5 * 10000 / (10000 + 10000)',
+      PWM: 'round(80 * 255 / 100)',
+      ADC: 'round(2.5 * 4095 / 3.3)',
+      FAKTORIAL: 'faktorial(7)',
+      FIBONACCI: 'fibonacci(12)',
+      PRIMA: 'prima(97)',
+      TERNARY: 'ternary(25)'
+    };
+
+    presetSelect.addEventListener('change', () => {
+      if (CONTOH_RUMUS[presetSelect.value]) {
+        inputRumus.value = CONTOH_RUMUS[presetSelect.value];
+      }
+    });
+
+    // 2. Fungsi Pustaka Matematika, Kimia & Algoritma Komputasi
+    window.ZetaMathLib = {
+      faktorial: (n) => {
+        n = Math.floor(Math.abs(n));
+        if (n > 170) return Infinity;
+        let r = 1;
+        for (let i = 2; i <= n; i++) r *= i;
+        return r;
+      },
+      fibonacci: (n) => {
+        n = Math.floor(Math.abs(n));
+        let a = 0, b = 1;
+        for (let i = 0; i < n; i++) { [a, b] = [b, a + b]; }
+        return a;
+      },
+      prima: (n) => {
+        n = Math.floor(n);
+        if (n < 2) return 0;
+        for (let i = 2; i <= Math.sqrt(n); i++) {
+          if (n % i === 0) return 0; // Bukan prima (0)
+        }
+        return 1; // Prima (+1)
+      },
+      ternary: (n) => {
+        n = Math.round(n);
+        if (n === 0) return '0';
+        let res = '';
+        while (n !== 0) {
+          let rem = ((n % 3) + 3) % 3;
+          if (rem === 2) { rem = -1; n = Math.floor((n + 1) / 3); res = '-' + res; }
+          else { n = Math.floor(n / 3); res = rem + res; }
+        }
+        return res;
+      }
+    };
+    // Ganti handler tombol Hitung dengan Mesin Komputasi Multi-Disiplin
+    const btnHitungBaru = btnHitungLama.cloneNode(true);
+    btnHitungLama.parentNode.replaceChild(btnHitungBaru, btnHitungLama);
+
+    btnHitungBaru.addEventListener('click', () => {
+      const mentah = inputRumus.value.trim();
+      if (!mentah) return;
+
+      try {
+        // Normalisasi notasi ilmiah manusia ke ekspresi JS valid
+        let expr = mentah
+          .replace(/\^/g, '**')
+          .replace(/\bpi\b/gi, 'Math.PI')
+          .replace(/\be\b/g, 'Math.E')
+          .replace(/\bakar\s*\(/gi, 'Math.sqrt(')
+          .replace(/\bsqrt\s*\(/gi, 'Math.sqrt(')
+          .replace(/\blog10\s*\(/gi, 'Math.log10(')
+          .replace(/\bln\s*\(/gi, 'Math.log(')
+          .replace(/\bround\s*\(/gi, 'Math.round(')
+          .replace(/\babs\s*\(/gi, 'Math.abs(')
+          .replace(/\bsin\s*\(([^)]+)\)/gi, (_, d) => `Math.sin((${d}) * Math.PI / 180)`)
+          .replace(/\bcos\s*\(([^)]+)\)/gi, (_, d) => `Math.cos((${d}) * Math.PI / 180)`)
+          .replace(/\btan\s*\(([^)]+)\)/gi, (_, d) => `Math.tan((${d}) * Math.PI / 180)`)
+          .replace(/\bfaktorial\s*\(/gi, 'window.ZetaMathLib.faktorial(')
+          .replace(/\bfibonacci\s*\(/gi, 'window.ZetaMathLib.fibonacci(')
+          .replace(/\bprima\s*\(/gi, 'window.ZetaMathLib.prima(')
+          .replace(/\bternary\s*\(/gi, 'window.ZetaMathLib.ternary(');
+
+        // Evaluasi ekspresi
+        const hasilMentah = Function('"use strict"; return (' + expr + ')')();
+
+        let nilaiAngka = 0;
+        let tampilanHasil = '';
+        let catatanTambahan = '';
+
+        if (typeof hasilMentah === 'string') {
+          // Khusus output Balanced Ternary (+ / 0 / -)
+          tampilanHasil = hasilMentah;
+          nilaiAngka = hasilMentah.split('').filter(c => c === '1').length;
+          catatanTambahan = 'Representasi Balanced Ternary (+1 / 0 / -1)';
+        } else if (typeof hasilMentah === 'number' && !isNaN(hasilMentah)) {
+          nilaiAngka = Number.isInteger(hasilMentah) ? hasilMentah : Number(hasilMentah.toFixed(6));
+          tampilanHasil = String(nilaiAngka);
+          if (mentah.toLowerCase().includes('prima')) {
+            catatanTambahan = nilaiAngka === 1 ? '✅ BILANGAN PRIMA (+1)' : '❌ BUKAN PRIMA (0)';
+          }
+        } else {
+          throw new Error('Format ekspresi tidak dikenali');
+        }
+
+        const evalTernary = nilaiAngka > 0 ? '+1 (VALID / AKTIF)' : (nilaiAngka < 0 ? '-1 (INVERSI / NEGATIF)' : '0 (NOL / NETRAL)');
+
+        hasilRumusBox.innerHTML =
+          `Hasil Kalkulasi: <b style="color:#fbbf24; font-size:13px;">${tampilanHasil}</b><br>` +
+          `Evaluasi Logika: <b style="color:#10b981;">${evalTernary}</b>` +
+          (catatanTambahan ? `<br><span style="color:#cbd5e1;">Info: ${catatanTambahan}</span>` : '');
+
+        // Sambungkan langsung ke Kartu 3 (Tindakan Otomatis ke Hardware)
+        if (window.zetaOtakTerpadu) {
+          window.zetaOtakTerpadu.hasilRumus = nilaiAngka;
+          window.zetaOtakTerpadu.ekspresiRumus = mentah;
+          window.zetaOtakTerpadu.pakaiHasilRumus = true;
+          window.zetaOtakTerpadu.ternary = nilaiAngka > 0 ? '+1' : (nilaiAngka < 0 ? '-1' : '0');
+          if (window.perbaruiKartuTindakan) window.perbaruiKartuTindakan();
+          hasilRumusBox.innerHTML += `<br><span style="color:#38bdf8;">🔗 Tersambung ke Kartu 3 (VAL: ${nilaiAngka})</span>`;
+        }
+      } catch (err) {
+        hasilRumusBox.innerHTML = `<span style="color:#f87171;">⚠️ Error Hitung: ${err.message}</span>`;
+      }
+    });
+  }, 2000);
+});
+</script>
 
 </body>
 </html>
