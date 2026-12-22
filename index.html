@@ -3643,6 +3643,103 @@ window.addEventListener('load', () => {
   }, 450);
 });
 </script>
+<!-- FITUR SIMPAN & MUAT PRESET PROYEK HARDWARE -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const kartuHW = document.getElementById('kartuHardwareZeta');
+    const areaSkrip = document.getElementById('inputProyekHW');
+    const logHW = document.getElementById('logTransmisiHW');
+    if (!kartuHW || !areaSkrip || document.getElementById('barisPresetHW')) return;
+
+    const tulisLogPreset = (msg) => {
+      if (!logHW) return;
+      const w = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      logHW.style.color = '#38bdf8';
+      logHW.textContent = `[${w}] ${msg}\n` + logHW.textContent;
+    };
+
+    // Buat baris kontrol Simpan & Muat Preset
+    const barisPreset = document.createElement('div');
+    barisPreset.id = 'barisPresetHW';
+    barisPreset.style.cssText = 'display:flex; gap:6px; margin-top:8px;';
+    barisPreset.innerHTML = `
+      <select id="pilihPresetTersimpan" style="flex:2; padding:8px; background:#0b0d10; color:#e2e8f0; border:1px solid #334155; border-radius:8px; font-size:11px;">
+        <option value="">-- Pilih Preset Tersimpan --</option>
+      </select>
+      <button type="button" id="btnSimpanPresetHW" style="flex:1; padding:8px; background:#0284c7; color:#fff; font-weight:bold; border:none; border-radius:8px; font-size:11px;">💾 SIMPAN</button>
+      <button type="button" id="btnHapusPresetHW" style="padding:8px 10px; background:#7f1d1d; color:#fca5a5; font-weight:bold; border:none; border-radius:8px; font-size:11px;">🗑️</button>
+    `;
+
+    areaSkrip.parentNode.insertBefore(barisPreset, areaSkrip.nextSibling);
+
+    const KEY_STORAGE = 'ZETA_HW_PRESETS_V1';
+    const dropdownPreset = document.getElementById('pilihPresetTersimpan');
+
+    const muatDaftarPreset = () => {
+      const data = JSON.parse(localStorage.getItem(KEY_STORAGE) || '{}');
+      dropdownPreset.innerHTML = '<option value="">-- Pilih Preset Tersimpan (' + Object.keys(data).length + ') --</option>';
+      Object.keys(data).forEach(nama => {
+        const opt = document.createElement('option');
+        opt.value = nama;
+        opt.textContent = '📁 ' + nama;
+        dropdownPreset.appendChild(opt);
+      });
+    };
+
+    // Simpan Preset Baru
+    document.getElementById('btnSimpanPresetHW').addEventListener('click', () => {
+      const nama = prompt('Masukkan nama preset proyek (misal: QYU_38Pin_Test):');
+      if (!nama || !nama.trim()) return;
+      const data = JSON.parse(localStorage.getItem(KEY_STORAGE) || '{}');
+      data[nama.trim()] = {
+        target: document.getElementById('pilihTargetHW').value,
+        ip: document.getElementById('inputAlamatIP').value,
+        skrip: areaSkrip.value,
+        chkTernary: document.getElementById('chkTernary').checked,
+        chkPinout: document.getElementById('chkPinout').checked,
+        chkFirmware: document.getElementById('chkFirmware').checked,
+        chkMemori: document.getElementById('chkMemori').checked
+      };
+      localStorage.setItem(KEY_STORAGE, JSON.stringify(data));
+      muatDaftarPreset();
+      dropdownPreset.value = nama.trim();
+      tulisLogPreset(`Preset "${nama.trim()}" disimpan ke memori aplikasi.`);
+    });
+
+    // Muat saat dipilih
+    dropdownPreset.addEventListener('change', () => {
+      const nama = dropdownPreset.value;
+      if (!nama) return;
+      const data = JSON.parse(localStorage.getItem(KEY_STORAGE) || '{}');
+      const item = data[nama];
+      if (item) {
+        document.getElementById('pilihTargetHW').value = item.target || 'MULTI_TARGET';
+        document.getElementById('inputAlamatIP').value = item.ip || '';
+        areaSkrip.value = item.skrip || '';
+        document.getElementById('chkTernary').checked = !!item.chkTernary;
+        document.getElementById('chkPinout').checked = !!item.chkPinout;
+        document.getElementById('chkFirmware').checked = !!item.chkFirmware;
+        document.getElementById('chkMemori').checked = !!item.chkMemori;
+        tulisLogPreset(`Preset "${nama}" dimuat.`);
+      }
+    });
+
+    // Hapus Preset
+    document.getElementById('btnHapusPresetHW').addEventListener('click', () => {
+      const nama = dropdownPreset.value;
+      if (!nama) return;
+      const data = JSON.parse(localStorage.getItem(KEY_STORAGE) || '{}');
+      delete data[nama];
+      localStorage.setItem(KEY_STORAGE, JSON.stringify(data));
+      muatDaftarPreset();
+      tulisLogPreset(`Preset "${nama}" dihapus.`);
+    });
+
+    muatDaftarPreset();
+  }, 600);
+});
+</script>
 
 
 </body>
