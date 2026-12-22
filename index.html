@@ -1646,9 +1646,16 @@ const kamus3 = [
   { kata: ["licin", "hujan", "basah", "jalan licin"], gas: 0, setir: 0, jawab: "[0, 0] = JALAN LICIN, PELAN!" },
   { kata: ["cari parkir", "masuk garasi"], gas: 0, setir: 0, jawab: "[0, 0] = MODE PARKIR, BERHENTI" },
 ];
-
+// === KAMUS 6: PARKIR ===
+const kamus6 = [
+  { kata: ["parkir", "masuk parkir", "cari parkir"], gas: 0, setir: 0, jawab: "[0, 0] = MODE PARKIR, BERHENTI" },
+  { kata: ["parkir mundur", "parkir belakang"], gas: -1, setir: -1, jawab: "[-1, -1] = PARKIR MUNDUR BELOK" },
+  { kata: ["parkir miring", "parkir serong"], gas: -1, setir: 1, jawab: "[-1, +1] = PARKIR MIRING / SERONG" },
+  { kata: ["keluar parkir", "keluar garasi"], gas: 1, setir: 1, jawab: "[+1, +1] = KELUAR PARKIR, MAJU BELOK" },
+];
+  
 // === GABUNGIN 3 KAMUS JADI 1 ===
-const dataMobilZeta = [...kamus1, ...kamus2, ...kamus3];
+const dataMobilZeta = [...kamus1, ...kamus2, ...kamus3, ...kamus6];
 function aiJawabMobil(perintah) {
   let p = perintah.toLowerCase();
   for (let item of dataMobilZeta) {
