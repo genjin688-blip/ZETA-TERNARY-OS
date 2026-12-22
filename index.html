@@ -3244,24 +3244,41 @@ window.bukaZoomBlueprint = function(src) {
   modal.style.display = 'flex';
 };
 </script>
-  <!-- OTAK TERNARY CERDAS ZETA-QYU: LOGIKA +1 (MAJU) / 0 (STOP) / -1 (MUNDUR) / BELOK -->
+  <!-- OTAK TERNARY AUTO-SUSUN: BAGIAN 1 -->
 <script>
 (function() {
-  const KUNCI_MEMORI = 'ZETA_AI_TERNARY_MEMORI_V2';
-
-  const OTAK_BAWAAN = {
-    'mobil maju':     [+1, +1,  0, +1, +1,  0, -1],
-    'mobil jalan':    [+1, +1,  0, +1, +1,  0, -1],
-    'mobil berhenti': [ 0,  0,  0,  0,  0,  0, +1],
-    'mobil mundur':   [-1, -1,  0, -1,  0, +1, -1],
-    'mobil belok':    [+1, -1, +1,  0, +1,  0, -1],
-    'belok kanan':    [+1, -1, +1,  0, +1,  0, -1],
-    'belok kiri':     [-1, +1, -1,  0, +1,  0, -1]
-  };
-
+  const KUNCI_MEMORI = 'ZETA_AI_TERNARY_MEMORI_V3';
   let status7Blok = new Array(7).fill(0);
 
+  function susunOtomatisDariKalimat(kalimat) {
+    const t = kalimat.toLowerCase();
+    let b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, b7 = 0;
 
+    if (t.includes('berhenti') || t.includes('stop') || t.includes('rem') || t.includes('diam')) {
+      return;
+    }
+    if (t.includes('mundur') || t.includes('balik') || t.includes('belakang')) {
+      b1 = -1; b2 = -1; b4 = -1; b6 = 1; b7 = -1;
+    } else if (t.includes('maju') || t.includes('jalan') || t.includes('gas') || t.includes('lurus')) {
+      b1 = 1; b2 = 1; b4 = 1; b5 = 1; b7 = -1;
+    }
+    if (t.includes('kiri')) {
+      b1 = -1; b2 = 1; b3 = -1; b5 = 1; b7 = -1;
+    } else if (t.includes('kanan') || t.includes('belok')) {
+      b1 = 1; b2 = -1; b3 = 1; b5 = 1; b7 = -1;
+    }
+    if (t.includes('tinggi') || t.includes('cepat') || t.includes('kencang') || t.includes('turbo')) {
+      if (b4 === 0) b4 = 1;
+      if (b1 === 0 && b2 === 0) { b1 = 1; b2 = 1; }
+      b5 = 1; b7 = -1;
+    } else if (t.includes('pelan') || t.includes('lambat')) {
+      b4 = 0;
+    }
+    if (t.includes('stabil') || t.includes('setabil') || t.includes('lurus')) {
+      b3 = 0; b5 = 1;
+    }
+    return [b1, b2, b3, b4, b5, b6, b7];
+  }
   function pasangOtakTernaryZeta() {
     const lama = document.getElementById('kotak-otak-ai-zeta');
     if (lama) lama.remove();
@@ -3270,25 +3287,11 @@ window.bukaZoomBlueprint = function(src) {
     const btnPrediksi = semuaTombol.find(b => b.textContent.includes('PREDIKSI & ATUR BLOK'));
     const btnLatih = semuaTombol.find(b => b.textContent.includes('LATIH AI DARI SAKELAR'));
     const btnEksekusi = semuaTombol.find(b => b.textContent.trim().toUpperCase().includes('EKSEKUSI'));
-
     if (!btnPrediksi) return;
 
     function ambilMemori() {
-      try {
-        const tersimpan = localStorage.getItem(KUNCI_MEMORI);
-        if (!tersimpan) {
-          localStorage.setItem(KUNCI_MEMORI, JSON.stringify(OTAK_BAWAAN));
-          return { ...OTAK_BAWAAN };
-        }
-        return JSON.parse(tersimpan);
-      } catch (e) {
-        return { ...OTAK_BAWAAN };
-      }
-    }
-
-    function simpanMemori(data) {
-      localStorage.setItem(KUNCI_MEMORI, JSON.stringify(data));
-      renderSemua();
+      try { return JSON.parse(localStorage.getItem(KUNCI_MEMORI) || '{}'); }
+      catch (e) { return {}; }
     }
 
     const kotakOtak = document.createElement('div');
@@ -3296,173 +3299,96 @@ window.bukaZoomBlueprint = function(src) {
     kotakOtak.style.cssText = 'margin-top:14px; padding:12px; background:#14151a; border:1px solid #8b2f5a; border-radius:10px; font-family:monospace; font-size:12px; color:#e5e7eb;';
     btnPrediksi.parentNode.insertBefore(kotakOtak, btnPrediksi.nextSibling);
 
-    function sinkronKeSakelarAsli(pola) {
-      const semuaSelect = Array.from(document.querySelectorAll('select')).filter(s =>
-        Array.from(s.options).some(o => o.value === '1' || o.value === '+1' || o.value === '-1')
-      ).slice(0, 7);
-
-      semuaSelect.forEach((s, i) => {
-        if (pola[i] === undefined) return;
-        const valPlus = pola[i] > 0 ? '+' + pola[i] : String(pola[i]);
-        s.value = Array.from(s.options).some(o => o.value === valPlus) ? valPlus : String(pola[i]);
-        s.dispatchEvent(new Event('change', { bubbles: true }));
-      });
-    }
-
-    function terjemahkanAksiTernary(pola) {
+    function terjemahkanAksi(pola) {
       const [mKiri, mKanan, kemudi, gas, sDepan, sBelakang, rem] = pola;
-      if (rem === 1 || (mKiri === 0 && mKanan === 0 && gas === 0)) {
-        return '🛑 BERHENTI TOTAL (Rem Aktif, Motor Netral 0)';
-      }
-      if ((mKiri === 1 && mKanan === -1) || kemudi === 1) {
-        return '↪️ BELOK KANAN (Kiri +1, Kanan -1, Kemudi +1)';
-      }
-      if ((mKiri === -1 && mKanan === 1) || kemudi === -1) {
-        return '↩️ BELOK KIRI (Kiri -1, Kanan +1, Kemudi -1)';
-      }
-      if ((mKiri === -1 && mKanan === -1) || gas === -1) {
-        return '⬇️ MUNDUR (Motor -1, Sensor Belakang +1)';
-      }
-      if ((mKiri === 1 && mKanan === 1) || gas === 1) {
-        return '⬆️ JALAN MAJU (Motor +1, Gas +1, Rem -1)';
-      }
-      return '⚙️ POLA KUSTOM TERNARY AKTIF';
+      if (rem === 1 || (mKiri === 0 && mKanan === 0 && gas === 0)) return '🛑 BERHENTI TOTAL (Rem +1, Motor 0)';
+      if (mKiri === 1 && mKanan === -1) return '↪️ BELOK KANAN OTOMATIS (Kiri +1, Kanan -1)';
+      if (mKiri === -1 && mKanan === 1) return '↩️ BELOK KIRI OTOMATIS (Kiri -1, Kanan +1)';
+      if (mKiri === -1 && mKanan === -1) return '⬇️ MUNDUR OTOMATIS (Motor -1, Blkg +1)';
+      if (mKiri === 1 && mKanan === 1) return '⬆️ MAJU ' + (gas === 1 ? 'CEPAT' : 'NORMAL') + (kemudi === 0 && sDepan === 1 ? ' & STABIL' : '');
+      return '⚙️ POLA TERNARY AKTIF';
     }
 
-    function jalankanPerintahTernary(namaPerintah, pola) {
+    function jalankanOtomatis(namaPerintah, pola, simpan) {
       status7Blok = [...pola];
-      sinkronKeSakelarAsli(pola);
+      if (simpan && namaPerintah) {
+        const data = ambilMemori();
+        data[namaPerintah] = [...pola];
+        localStorage.setItem(KUNCI_MEMORI, JSON.stringify(data));
+      }
       renderSemua();
-
-      const statusAksi = terjemahkanAksiTernary(pola);
-      const teksPola = pola.map(n => (n > 0 ? '+1' : String(n))).join(', ');
-
-      const logBox = Array.from(document.querySelectorAll('div, pre, textarea')).find(el =>
-        el.textContent && el.textContent.includes('[SYSTEM]') && el.children.length <= 2
-      );
-      if (logBox) {
-        logBox.textContent = '[AI TERNARY] Perintah: "' + namaPerintah.toUpperCase() + '"\nPola 7-Blok: [' + teksPola + ']\nEksekusi: ' + statusAksi;
-      }
-
-      if (btnEksekusi) {
-        setTimeout(() => btnEksekusi.click(), 100);
-      }
+      if (btnEksekusi) setTimeout(() => btnEksekusi.click(), 100);
     }
 
-    function cariInputTeksAI() {
-      const semuaInput = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'));
-      return semuaInput.find(inp => !inp.value.startsWith('http') && inp.offsetParent !== null) || semuaInput[semuaInput.length - 1];
+    function cariInput() {
+      const semua = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'));
+      return semua.find(i => !i.value.startsWith('http') && i.offsetParent !== null) || semua[semua.length - 1];
     }
 
-    window.ubahSatuSakelarZeta = function(idx, nilai) {
-      status7Blok[idx] = nilai;
-      sinkronKeSakelarAsli(status7Blok);
+    window.ubahSatuSakelarZeta = function(i, v) { status7Blok[i] = v; renderSemua(); };
+    window.pilihPerintahZeta = function(k) {
+      const data = ambilMemori();
+      const inp = cariInput();
+      if (inp) inp.value = k;
+      if (data[k]) jalankanOtomatis(k, data[k], false);
+    };
+    window.hapusIngatanZeta = function(k) {
+      const data = ambilMemori();
+      delete data[k];
+      localStorage.setItem(KUNCI_MEMORI, JSON.stringify(data));
       renderSemua();
-    };
-
-    window.pilihPerintahZeta = function(kunci) {
-      const data = ambilMemori();
-      const inp = cariInputTeksAI();
-      if (inp) inp.value = kunci;
-      if (data[kunci]) {
-        jalankanPerintahTernary(kunci, data[kunci]);
-      }
-    };
-
-    window.hapusIngatanZeta = function(kunci) {
-      const data = ambilMemori();
-      delete data[kunci];
-      simpanMemori(data);
-    };
-
-    window.resetOtakBawaanZeta = function() {
-      simpanMemori({ ...OTAK_BAWAAN });
     };
 
     function renderSemua() {
       const data = ambilMemori();
-      const daftarKunci = Object.keys(data);
-      const labelBlok = ['B1:Kiri', 'B2:Kanan', 'B3:Belok', 'B4:Gas', 'B5:Depan', 'B6:Blkg', 'B7:Rem'];
-
-      let html = '<div style="color:#facc15; font-weight:bold; margin-bottom:6px;">🎛️ SAKELAR 7 BLOK TERNARY (+1 / 0 / -1):</div>' +
-                 '<div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; margin-bottom:10px; text-align:center;">';
-
-      status7Blok.forEach((val, i) => {
-        html += '<div style="background:#1e2028; padding:4px 2px; border-radius:6px; border:1px solid #333;">' +
-                '<div style="font-size:9px; color:#9ca3af; margin-bottom:3px;">' + labelBlok[i] + '</div>' +
-                '<button type="button" onclick="ubahSatuSakelarZeta(' + i + ', 1)" style="width:100%; background:' + (val===1?'#16a34a':'#272a34') + '; color:#fff; border:none; border-radius:3px; font-size:10px; margin-bottom:2px; cursor:pointer;">+1</button>' +
-                '<button type="button" onclick="ubahSatuSakelarZeta(' + i + ', 0)" style="width:100%; background:' + (val===0?'#ca8a04':'#272a34') + '; color:#fff; border:none; border-radius:3px; font-size:10px; margin-bottom:2px; cursor:pointer;">0</button>' +
-                '<button type="button" onclick="ubahSatuSakelarZeta(' + i + ', -1)" style="width:100%; background:' + (val===-1?'#dc2626':'#272a34') + '; color:#fff; border:none; border-radius:3px; font-size:10px; cursor:pointer;">-1</button>' +
-                '</div>';
+      const kunciList = Object.keys(data);
+      const label = ['B1:Kiri', 'B2:Kanan', 'B3:Belok', 'B4:Gas', 'B5:Depan', 'B6:Blkg', 'B7:Rem'];
+      let html = '<div style="color:#facc15; font-weight:bold; margin-bottom:6px;">🎛️ SAKELAR 7 BLOK TERNARY (OTOMATIS):</div><div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:10px; text-align:center;">';
+      status7Blok.forEach((v, i) => {
+        html += '<div style="background:#1e2028; padding:4px 2px; border-radius:6px; border:1px solid #333;"><div style="font-size:9px; color:#9ca3af; margin-bottom:3px;">' + label[i] + '</div>' +
+                '<button type="button" onclick="ubahSatuSakelarZeta(' + i + ',1)" style="width:100%; background:' + (v===1?'#16a34a':'#272a34') + '; color:#fff; border:none; border-radius:3px; font-size:10px; margin-bottom:2px;">+1</button>' +
+                '<button type="button" onclick="ubahSatuSakelarZeta(' + i + ',0)" style="width:100%; background:' + (v===0?'#ca8a04':'#272a34') + '; color:#fff; border:none; border-radius:3px; font-size:10px; margin-bottom:2px;">0</button>' +
+                '<button type="button" onclick="ubahSatuSakelarZeta(' + i + ',-1)" style="width:100%; background:' + (v===-1?'#dc2626':'#272a34') + '; color:#fff; border:none; border-radius:3px; font-size:10px;">-1</button></div>';
       });
-
-      html += '</div>' +
-              '<div style="background:#0f172a; border-left:3px solid #38bdf8; padding:6px 8px; margin-bottom:10px; color:#7dd3fc; font-size:11px;">' +
-              terjemahkanAksiTernary(status7Blok) +
-              '</div>' +
-              '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
-              '<span style="color:#f472b6; font-weight:bold;">🧠 INGATAN AI TERSIMPAN (' + daftarKunci.length + '):</span>' +
-              '<button type="button" onclick="resetOtakBawaanZeta()" style="background:#1e3a8a; color:#93c5fd; border:none; border-radius:4px; padding:2px 6px; font-size:10px; cursor:pointer;">Reset Bawaan</button>' +
-              '</div>';
-
-      daftarKunci.forEach(kunci => {
-        const teksPola = data[kunci].map(n => (n > 0 ? '+1' : String(n))).join(', ');
-        const kunciAman = kunci.replace(/'/g, "\\'");
+      html += '</div><div style="background:#0f172a; border-left:3px solid #38bdf8; padding:6px 8px; margin-bottom:10px; color:#7dd3fc; font-size:11px;">' + terjemahkanAksi(status7Blok) + '</div>' +
+              '<div style="color:#f472b6; font-weight:bold; margin-bottom:8px;">🧠 INGATAN AI TERSIMPAN (' + kunciList.length + '):</div>';
+      kunciList.forEach(k => {
+        const polaTxt = data[k].map(n => n > 0 ? '+1' : String(n)).join(', ');
+        const kAman = k.replace(/'/g, "\\'");
         html += '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid #262932;">' +
-                '<span onclick="pilihPerintahZeta(\'' + kunciAman + '\')" style="cursor:pointer;">• "' + kunci + '" ➔ <b style="color:#facc15;">[' + teksPola + ']</b></span>' +
-                '<button type="button" onclick="hapusIngatanZeta(\'' + kunciAman + '\')" style="background:#7f1d1d; color:#fca5a5; border:none; border-radius:4px; padding:2px 6px; font-size:10px; cursor:pointer;">Hapus</button>' +
-                '</div>';
+                '<span onclick="pilihPerintahZeta(\'' + kAman + '\')" style="cursor:pointer;">• "' + k + '" ➔ <b style="color:#facc15;">[' + polaTxt + ']</b></span>' +
+                '<button type="button" onclick="hapusIngatanZeta(\'' + kAman + '\')" style="background:#7f1d1d; color:#fca5a5; border:none; border-radius:4px; padding:2px 6px; font-size:10px;">Hapus</button></div>';
       });
-
       kotakOtak.innerHTML = html;
     }
 
     if (btnLatih) {
       btnLatih.onclick = function() {
-        const inp = cariInputTeksAI();
+        const inp = cariInput();
         const teks = inp ? inp.value.trim().toLowerCase() : '';
-        if (!teks) return alert('Ketik dulu nama perintah baru di kolom teks!');
-        const data = ambilMemori();
-        data[teks] = [...status7Blok];
-        simpanMemori(data);
+        if (!teks) return alert('Ketik dulu perintahnya!');
+        const polaFinal = status7Blok.every(v => v === 0) ? susunOtomatisDariKalimat(teks) : [...status7Blok];
+        jalankanOtomatis(teks, polaFinal, true);
       };
     }
 
     btnPrediksi.onclick = function() {
-      const inp = cariInputTeksAI();
+      const inp = cariInput();
       const teks = inp ? inp.value.trim().toLowerCase() : '';
+      if (!teks) return alert('Ketik dulu perintahnya!');
       const data = ambilMemori();
-
-      if (data[teks]) {
-        jalankanPerintahTernary(teks, data[teks]);
-        return;
-      }
-
-      if (teks.includes('maju') || teks.includes('jalan')) {
-        jalankanPerintahTernary(teks, data['mobil maju'] || OTAK_BAWAAN['mobil maju']);
-      } else if (teks.includes('mundur') || teks.includes('balik')) {
-        jalankanPerintahTernary(teks, data['mobil mundur'] || OTAK_BAWAAN['mobil mundur']);
-      } else if (teks.includes('kiri')) {
-        jalankanPerintahTernary(teks, data['belok kiri'] || OTAK_BAWAAN['belok kiri']);
-      } else if (teks.includes('belok') || teks.includes('kanan')) {
-        jalankanPerintahTernary(teks, data['belok kanan'] || OTAK_BAWAAN['belok kanan']);
-      } else if (teks.includes('berhenti') || teks.includes('stop') || teks.includes('rem')) {
-        jalankanPerintahTernary(teks, data['mobil berhenti'] || OTAK_BAWAAN['mobil berhenti']);
-      } else {
-        alert('Perintah "' + teks + '" belum ada. Atur 7 sakelar di bawah lalu tekan LATIH AI.');
-      }
+      const pola = data[teks] ? data[teks] : susunOtomatisDariKalimat(teks);
+      jalankanOtomatis(teks, pola, true);
     };
 
     renderSemua();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', pasangOtakTernaryZeta);
-  } else {
-    pasangOtakTernaryZeta();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasangOtakTernaryZeta);
+  else pasangOtakTernaryZeta();
 })();
 </script>
+
 
 </body>
 </html>
