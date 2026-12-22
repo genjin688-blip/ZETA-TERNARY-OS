@@ -253,7 +253,7 @@ renderBlok();
     const induk = kartuBlok.parentNode;
 
     // Susun urutan: Header -> Uji Kecepatan -> Log Eksekusi -> Daftar Blok
-    induk.insertBefore(kartuKecepatan, kartuBlok);
+  
     induk.insertBefore(kartuLog, kartuBlok);
   }
 </script>
@@ -2563,6 +2563,14 @@ endmodule`,
   };
 
   tabLab.onclick = () => bukaRuangan("LAB");
+  const kartuUji = Array.from(document.querySelectorAll('.card')).find(c => c.textContent.includes('UJI KECEPATAN'));
+if (kartuUji) ruangLabKode.insertBefore(kartuUji, ruangLabKode.firstChild);
+if (navBawah5) {
+  Object.assign(navBawah5.style, { position: 'fixed', bottom: '8px', left: '8px', right: '8px', zIndex: '9999' });
+  document.addEventListener('focusin', (e) => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') navBawah5.style.display = 'none'; });
+  document.addEventListener('focusout', () => { setTimeout(() => { if (!document.activeElement || (document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA')) navBawah5.style.display = 'flex'; }, 150); });
+}
+
 </script>
 <script>
   // ISI LENGKAP (FULL VERSION) ARSIP GOOGLE COLAB - BAGIAN 1
