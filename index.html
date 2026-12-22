@@ -2571,11 +2571,25 @@ bukaRuangan = function(aktif) {
 
 tabLab.onclick = () => bukaRuangan("LAB");
 setTimeout(() => {
+  // 1. Pindahkan kartu Uji Kecepatan ke LAB
   const kartuUji = Array.from(document.querySelectorAll('.card')).find(c =>
     c.textContent.includes('UJI KECEPATAN')
   );
   if (kartuUji) ruangLabKode.insertBefore(kartuUji, ruangLabKode.firstChild);
+
+  // 2. Pindahkan kotak cari blok & kartu BLOK 1-31 dari UTAMA ke ruang BLOK
+  const ruangBlok = document.getElementById("ruangGudang") || document.getElementById("ruangBlok");
+  const wadahUtama = document.getElementById("ruangUtama");
+  if (ruangBlok && wadahUtama) {
+    Array.from(wadahUtama.children).forEach(el => {
+      const teks = el.textContent || "";
+      if (teks.includes("Cari nama blok") || teks.includes("BLOK 1:") || teks.match(/BLOK \d+:/)) {
+        ruangBlok.appendChild(el);
+      }
+    });
+  }
 }, 300);
+
 
 if (navBawah5) {
   Object.assign(navBawah5.style, { position: 'fixed', bottom: '8px', left: '8px', right: '8px', zIndex: '9999' });
