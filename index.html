@@ -2555,16 +2555,28 @@ endmodule`,
   document.getElementById("tabGudang").innerText = "📦 BLOK";
 
   const bukaRuanganV5 = bukaRuangan;
-  bukaRuangan = function(aktif) {
-    bukaRuanganV5(aktif);
-    ruangLabKode.style.display = aktif === "LAB" ? "block" : "none";
-    tabLab.style.background = aktif === "LAB" ? "#c084fc" : "#1e232b";
-    tabLab.style.color = aktif === "LAB" ? "#0d0f12" : "#94a3b8";
-  };
+bukaRuangan = function(aktif) {
+  bukaRuanganV5(aktif);
+  ruangLabKode.style.display = aktif === "LAB" ? "block" : "none";
+  tabLab.style.background = aktif === "LAB" ? "#f59e0b" : "#1e293b";
+  tabLab.style.color = aktif === "LAB" ? "#000" : "#fff";
 
-  tabLab.onclick = () => bukaRuangan("LAB");
-  const kartuUji = Array.from(document.querySelectorAll('.card')).find(c => c.textContent.includes('UJI KECEPATAN'));
-if (kartuUji) ruangLabKode.insertBefore(kartuUji, ruangLabKode.firstChild);
+  const kartuUji = Array.from(document.querySelectorAll('.card')).find(c =>
+    c.textContent.includes('UJI KECEPATAN')
+  );
+  if (kartuUji && kartuUji.parentNode !== ruangLabKode) {
+    ruangLabKode.insertBefore(kartuUji, ruangLabKode.firstChild);
+  }
+};
+
+tabLab.onclick = () => bukaRuangan("LAB");
+setTimeout(() => {
+  const kartuUji = Array.from(document.querySelectorAll('.card')).find(c =>
+    c.textContent.includes('UJI KECEPATAN')
+  );
+  if (kartuUji) ruangLabKode.insertBefore(kartuUji, ruangLabKode.firstChild);
+}, 300);
+
 if (navBawah5) {
   Object.assign(navBawah5.style, { position: 'fixed', bottom: '8px', left: '8px', right: '8px', zIndex: '9999' });
   document.addEventListener('focusin', (e) => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') navBawah5.style.display = 'none'; });
