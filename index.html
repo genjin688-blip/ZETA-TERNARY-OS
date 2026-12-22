@@ -7083,6 +7083,42 @@ window.addEventListener('load', () => {
   }, 1800);
 });
 </script>
+<!-- PERBAIKAN SUARA SPEAKER LANGSUNG UNTUK OTAK-MANUVER-2D -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const btnAnalisis = document.getElementById('btnPahamiKalimat');
+    const btnSpeaker = document.getElementById('btnSpeakerZeta');
+    const hasilBox = document.getElementById('hasilKosakata');
+
+    const bacakanHasilOtak = () => {
+      if (!hasilBox || !('speechSynthesis' in window)) return;
+      const teks = hasilBox.innerText || '';
+      const barisVektor = teks.split('\n').find(b => b.includes('Vektor Ternary')) || '';
+      const barisDaya = teks.split('\n').find(b => b.includes('Target & Daya')) || '';
+
+      const aksi = barisVektor.split('=')[1]?.trim() || 'Siap';
+      const valMatch = barisDaya.match(/VAL:\s*(\d+)/);
+      const daya = valMatch ? `tenaga ${valMatch[1]}` : '';
+
+      window.speechSynthesis.cancel();
+      const suara = new SpeechSynthesisUtterance(`${aksi}. ${daya}`);
+      suara.lang = 'id-ID';
+      suara.rate = 1.05;
+      window.speechSynthesis.speak(suara);
+    };
+
+    if (btnAnalisis) {
+      btnAnalisis.addEventListener('click', () => setTimeout(bacakanHasilOtak, 120));
+    }
+    if (btnSpeaker) {
+      btnSpeaker.addEventListener('click', () => {
+        if (btnSpeaker.innerHTML.includes('🔊')) bacakanHasilOtak();
+      });
+    }
+  }, 2100);
+});
+</script>
 
 </body>
 </html>
