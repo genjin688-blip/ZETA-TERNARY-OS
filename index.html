@@ -3244,7 +3244,7 @@ window.bukaZoomBlueprint = function(src) {
   modal.style.display = 'flex';
 };
 </script>
-<!-- PERBAIKAN PINTAR: AUTO-BACA SAKELAR BLOK & AUTO-EKSEKUSI AI MINI TERNARY -->
+<!-- PERBAIKAN FINAL: DETEKSI 7 TOMBOL SAKELAR (+1 / 0 / -1) DI TAB BLOK & AUTO-EKSEKUSI -->
 <script>
 (function() {
   const KUNCI_MEMORI = 'ZETA_AI_TERNARY_MEMORI';
@@ -3275,66 +3275,77 @@ window.bukaZoomBlueprint = function(src) {
       renderKolomOtak();
     }
 
-    // Deteksi semua jenis sakelar blok (+1, 0, -1) baik berupa <select> maupun tombol
-    function cariElemenSakelar() {
-      const semuaSelect = Array.from(document.querySelectorAll('select')).filter(s => {
-        const opsi = Array.from(s.options).map(o => o.value.trim());
-        return opsi.includes('1') || opsi.includes('+1') || opsi.includes('-1');
+    // Cari wadah 7 sakelar (+1 / 0 / -1) di seluruh halaman (termasuk tab BLOK yang tersembunyi)
+    function cariGrupTombolSakelar() {
+      const kandidat = Array.from(document.querySelectorAll('div, td, li, span')).filter(el => {
+        const teksAnak = Array.from(el.children).map(c => c.textContent.trim());
+        return teksAnak.includes('+1') && teksAnak.includes('0') && teksAnak.includes('-1');
       });
-      if (semuaSelect.length > 0) return { tipe: 'select', elemen: semuaSelect.slice(0, 7) };
-
-      const semuaInput = Array.from(document.querySelectorAll('input[type="range"], input[type="number"]'));
-      if (semuaInput.length > 0) return { tipe: 'input', elemen: semuaInput.slice(0, 7) };
-
-      return { tipe: 'kosong', elemen: [] };
+      // Ambil elemen terdalam yang membungkus satu baris sakelar (+1, 0, -1)
+      return kandidat.filter(el => !kandidat.some(anak => el !== anak && el.contains(anak))).slice(0, 7);
     }
 
     function bacaSakelarAsli() {
-      const target = cariElemenSakelar();
-      if (target.tipe === 'select' || target.tipe === 'input') {
-        return target.elemen.map(el => {
-          const v = parseInt(el.value, 10);
-          return isNaN(v) ? 0 : v;
+      // Cek jika ada array global yang dipakai kode asli
+      const kandidatGlobal = ['sakelar', 'saklar', 'blok', 'state', 'trits', 'ternaryState', 'statusBlok'];
+      for (const nama of kandidatGlobal) {
+        if (Array.isArray(window[nama]) && window[nama].length >= 7) {
+          return window[nama].slice(0, 7).map(v => Number(v) || 0);
+        }
+      }
+
+      // Baca dari tombol aktif di 7 grup sakelar (+1 / 0 / -1)
+      const grup = cariGrupTombolSakelar();
+      if (grup.length > 0) {
+        return grup.map(g => {
+          const tombol = Array.from(g.children);
+          const aktif = tombol.find(t =>
+            t.classList.contains('active') ||
+            t.classList.contains('selected') ||
+            t.getAttribute('aria-pressed') === 'true' ||
+            (t.style.backgroundColor && t.style.backgroundColor !== 'transparent')
+          );
+          if (!aktif) return 0;
+          const val = parseInt(aktif.textContent.trim(), 10);
+          return isNaN(val) ? 0 : val;
         });
       }
-      // Fallback jika sakelar memakai variabel global window
-      if (Array.isArray(window.statusSakelar)) return [...window.statusSakelar];
-      if (Array.isArray(window.blokTernary)) return [...window.blokTernary];
-      alert('⚠️ Sakelar di tab BLOK tidak terdeteksi otomatis. Pastikan posisi sakelar sudah diatur.');
+
+      // Cadangan: baca dari <select> atau <input>
+      const selects = Array.from(document.querySelectorAll('select')).filter(s =>
+        Array.from(s.options).some(o => o.value === '1' || o.value === '+1' || o.value === '-1')
+      );
+      if (selects.length > 0) {
+        return selects.slice(0, 7).map(s => parseInt(s.value, 10) || 0);
+      }
+
       return;
     }
 
     function aturDanJalankanSakelar(pola) {
-      const target = cariElemenSakelar();
-      if (target.tipe === 'select') {
-        target.elemen.forEach((el, i) => {
-          if (pola[i] !== undefined) {
-            const nilaiStr = String(pola[i]);
-            const nilaiPlus = pola[i] > 0 ? '+' + pola[i] : nilaiStr;
-            const adaPlus = Array.from(el.options).some(o => o.value === nilaiPlus);
-            el.value = adaPlus ? nilaiPlus : nilaiStr;
-            el.dispatchEvent(new Event('change', { bubbles: true }));
-          }
+      const grup = cariGrupTombolSakelar();
+      if (grup.length > 0) {
+        grup.forEach((g, i) => {
+          if (pola[i] === undefined) return;
+          const targetTeks = pola[i] > 0 ? '+1' : String(pola[i]);
+          const btnTarget = Array.from(g.children).find(c => c.textContent.trim() === targetTeks);
+          if (btnTarget) btnTarget.click();
         });
-      } else if (target.tipe === 'input') {
-        target.elemen.forEach((el, i) => {
-          if (pola[i] !== undefined) {
-            el.value = pola[i];
-            el.dispatchEvent(new Event('input', { bubbles: true }));
-            el.dispatchEvent(new Event('change', { bubbles: true }));
-          }
+      } else {
+        const selects = Array.from(document.querySelectorAll('select')).filter(s =>
+          Array.from(s.options).some(o => o.value === '1' || o.value === '+1' || o.value === '-1')
+        );
+        selects.slice(0, 7).forEach((s, i) => {
+          if (pola[i] === undefined) return;
+          const nilaiPlus = pola[i] > 0 ? '+' + pola[i] : String(pola[i]);
+          s.value = Array.from(s.options).some(o => o.value === nilaiPlus) ? nilaiPlus : String(pola[i]);
+          s.dispatchEvent(new Event('change', { bubbles: true }));
         });
       }
 
-      // Jalankan otomatis setelah sakelar diubah
+      // Langsung klik tombol EKSEKUSI otomatis setelah sakelar berubah
       setTimeout(() => {
-        if (typeof window.eksekusiZeta === 'function') {
-          window.eksekusiZeta();
-        } else if (typeof window.jalankanBlok === 'function') {
-          window.jalankanBlok();
-        } else if (btnEksekusi) {
-          btnEksekusi.click();
-        }
+        if (btnEksekusi) btnEksekusi.click();
       }, 150);
     }
 
@@ -3380,9 +3391,8 @@ window.bukaZoomBlueprint = function(src) {
         const inp = cariInputTeksAI();
         const teks = inp ? inp.value.trim().toLowerCase() : '';
         if (!teks) return alert('Isi dulu nama perintah di kolom teks!');
-        const polaBaru = bacaSakelarAsli();
         const data = ambilMemori();
-        data[teks] = polaBaru;
+        data[teks] = bacaSakelarAsli();
         simpanMemori(data);
       };
     }
@@ -3398,17 +3408,6 @@ window.bukaZoomBlueprint = function(src) {
       }
     };
 
-    // Tekan Enter di kolom teks langsung menjalankan AI
-    const inpTeks = cariInputTeksAI();
-    if (inpTeks) {
-      inpTeks.addEventListener('keydown', function(e) {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          btnPrediksi.click();
-        }
-      });
-    }
-
     renderKolomOtak();
   }
 
@@ -3419,7 +3418,6 @@ window.bukaZoomBlueprint = function(src) {
   }
 })();
 </script>
-
 
 
 </body>
