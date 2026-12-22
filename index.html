@@ -3469,12 +3469,29 @@ window.bukaZoomBlueprint = function(src) {
     display: none !important;
   }
 </style>
-
 <script>
   window.addEventListener('load', () => {
-    // 1. Kunci bilah navigasi bawah & sembunyikan saat mengetik
-    const semuaTombol = Array.from(document.querySelectorAll('button'));
-    const tombolLab = semuaTombol.find(b => b.textContent && b.textContent.trim().endsWith('LAB'));
+    // 1. Pindahkan HANYA kartu Uji Kecepatan ke ruang LAB
+    const semuaKartu = Array.from(document.querySelectorAll('.card, .panel, .box, div')).filter(el => {
+      const teks = el.textContent || '';
+      return teks.includes('UJI KECEPATAN') && el.children.length > 0 && el.offsetHeight < 500;
+    });
+    const kartuUjiKecepatan = semuaKartu[semuaKartu.length - 1];
+
+    const ruangLab = document.querySelector('#lab, #ruang-lab, [data-room="lab"], [data-tab="lab"]');
+    if (kartuUjiKecepatan && ruangLab) {
+      ruangLab.insertBefore(kartuUjiKecepatan, ruangLab.firstChild);
+    }
+
+    // 2. Perbaiki teks dropdown Multi-Core yang terpotong
+    const opsiWorker = Array.from(document.querySelectorAll('option')).find(o => o.textContent.includes('MULTI-CORE'));
+    if (opsiWorker) {
+      opsiWorker.textContent = '🔥 MULTI-CORE (Web Worker)';
+    }
+
+    // 3. Kunci bilah navigasi bawah saja (tanpa menyembunyikan isi halaman)
+    const semuaTombol = Array.from(document.querySelectorAll('button, a, div'));
+    const tombolLab = semuaTombol.find(b => b.textContent.trim().includes('LAB') && b.offsetHeight < 80);
 
     if (tombolLab && tombolLab.parentElement) {
       const wadahNav = tombolLab.parentElement;
@@ -3488,44 +3505,10 @@ window.bukaZoomBlueprint = function(src) {
           wadahNav.classList.remove('zeta-nav-hidden');
         }
       });
-
-      document.addEventListener('focusin', (e) => {
-        if ((e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') && e.target.type !== 'range' && e.target.type !== 'checkbox') {
-          wadahNav.classList.add('zeta-nav-hidden');
-        }
-      });
-
-      document.addEventListener('focusout', () => {
-        setTimeout(() => {
-          const aktif = document.activeElement;
-          if (!aktif || (aktif.tagName !== 'INPUT' && aktif.tagName !== 'TEXTAREA')) {
-            wadahNav.classList.remove('zeta-nav-hidden');
-          }
-        }, 150);
-      });
-    }
-
-    // 2. Pindahkan kartu UJI KECEPATAN BRANCHLESS ke ruang LAB
-    const semuaKartu = Array.from(document.querySelectorAll('.card, div'));
-    const kartuUjiKecepatan = semuaKartu.find(el => {
-      const judul = el.querySelector('.card-title, h2, h3');
-      return judul && judul.textContent.includes('UJI KECEPATAN BRANCHLESS');
-    });
-
-    const ruangLab = document.querySelector('[data-ruang="lab"], [data-tab="lab"], #kamarLab, #ruangLab, #tab-lab') 
-                  || Array.from(document.querySelectorAll('div')).find(d => d.id && d.id.toLowerCase().includes('lab') && d.children.length > 0);
-
-    if (kartuUjiKecepatan && ruangLab) {
-      ruangLab.insertBefore(kartuUjiKecepatan, ruangLab.firstChild);
-    }
-
-    // 3. Perbaiki teks dropdown Multi-Core yang terpotong
-    const opsiWorker = Array.from(document.querySelectorAll('option')).find(opt => opt.textContent.includes('MULTI-CORE WORKER'));
-    if (opsiWorker) {
-      opsiWorker.textContent = '🔥 MULTI-CORE (8 Inti CPU Aktif)';
     }
   });
 </script>
+
 
 </body>
 </html>
