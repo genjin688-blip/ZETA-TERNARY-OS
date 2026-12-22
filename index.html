@@ -3244,14 +3244,28 @@ window.bukaZoomBlueprint = function(src) {
   modal.style.display = 'flex';
 };
 </script>
-<!-- PERBAIKAN FINAL: DETEKSI 7 TOMBOL SAKELAR (+1 / 0 / -1) DI TAB BLOK & AUTO-EKSEKUSI -->
+<!-- OTAK TERNARY CERDAS ZETA-QYU: LOGIKA +1 (MAJU) / 0 (STOP) / -1 (MUNDUR) / BELOK -->
 <script>
 (function() {
-  const KUNCI_MEMORI = 'ZETA_AI_TERNARY_MEMORI';
+  const KUNCI_MEMORI = 'ZETA_AI_TERNARY_MEMORI_V2';
 
-  function pasangOtakOtomatisZeta() {
-    const kotakLama = document.getElementById('kotak-otak-ai-zeta');
-    if (kotakLama) kotakLama.remove();
+  // 1. Peta Logika Ternary Bawaan untuk 7 Blok Inti:
+  // [B1:Motor Kiri, B2:Motor Kanan, B3:Kemudi, B4:Kecepatan, B5:Sensor Depan, B6:Sensor Belakang, B7:Status Rem]
+  const OTAK_BAWAAN = {
+    'mobil maju':     [+1, +1,  0, +1, +1,  0, -1],
+    'mobil jalan':    [+1, +1,  0, +1, +1,  0, -1],
+    'mobil berhenti': [ 0,  0,  0,  0,  0,  0, +1],
+    'mobil mundur':   [-1, -1,  0, -1,  0, +1, -1],
+    'mobil belok':    [+1, -1, +1,  0, +1,  0, -1],
+    'belok kanan':    [+1, -1, +1,  0, +1,  0, -1],
+    'belok kiri':     [-1, +1, -1,  0, +1,  0, -1]
+  };
+
+  let status7Blok =;
+
+  function pasangOtakTernaryZeta() {
+    const lama = document.getElementById('kotak-otak-ai-zeta');
+    if (lama) lama.remove();
 
     const semuaTombol = Array.from(document.querySelectorAll('button'));
     const btnPrediksi = semuaTombol.find(b => b.textContent.includes('PREDIKSI & ATUR BLOK'));
@@ -3260,93 +3274,85 @@ window.bukaZoomBlueprint = function(src) {
 
     if (!btnPrediksi) return;
 
+    // Muat otak bawaan jika memori masih kosong
+    function ambilMemori() {
+      try {
+        const tersimpan = localStorage.getItem(KUNCI_MEMORI);
+        if (!tersimpan) {
+          localStorage.setItem(KUNCI_MEMORI, JSON.stringify(OTAK_BAWAAN));
+          return { ...OTAK_BAWAAN };
+        }
+        return JSON.parse(tersimpan);
+      } catch (e) {
+        return { ...OTAK_BAWAAN };
+      }
+    }
+
+    function simpanMemori(data) {
+      localStorage.setItem(KUNCI_MEMORI, JSON.stringify(data));
+      renderSemua();
+    }
+
+    // Buat Wadah Kotak Otak + 7 Sakelar Ternary Langsung yang Pasti Berfungsi
     const kotakOtak = document.createElement('div');
     kotakOtak.id = 'kotak-otak-ai-zeta';
     kotakOtak.style.cssText = 'margin-top:14px; padding:12px; background:#14151a; border:1px solid #8b2f5a; border-radius:10px; font-family:monospace; font-size:12px; color:#e5e7eb;';
     btnPrediksi.parentNode.insertBefore(kotakOtak, btnPrediksi.nextSibling);
 
-    function ambilMemori() {
-      try { return JSON.parse(localStorage.getItem(KUNCI_MEMORI) || '{}'); }
-      catch (e) { return {}; }
-    }
-
-    function simpanMemori(data) {
-      localStorage.setItem(KUNCI_MEMORI, JSON.stringify(data));
-      renderKolomOtak();
-    }
-
-    // Cari wadah 7 sakelar (+1 / 0 / -1) di seluruh halaman (termasuk tab BLOK yang tersembunyi)
-    function cariGrupTombolSakelar() {
-      const kandidat = Array.from(document.querySelectorAll('div, td, li, span')).filter(el => {
-        const teksAnak = Array.from(el.children).map(c => c.textContent.trim());
-        return teksAnak.includes('+1') && teksAnak.includes('0') && teksAnak.includes('-1');
-      });
-      // Ambil elemen terdalam yang membungkus satu baris sakelar (+1, 0, -1)
-      return kandidat.filter(el => !kandidat.some(anak => el !== anak && el.contains(anak))).slice(0, 7);
-    }
-
-    function bacaSakelarAsli() {
-      // Cek jika ada array global yang dipakai kode asli
-      const kandidatGlobal = ['sakelar', 'saklar', 'blok', 'state', 'trits', 'ternaryState', 'statusBlok'];
-      for (const nama of kandidatGlobal) {
-        if (Array.isArray(window[nama]) && window[nama].length >= 7) {
-          return window[nama].slice(0, 7).map(v => Number(v) || 0);
-        }
-      }
-
-      // Baca dari tombol aktif di 7 grup sakelar (+1 / 0 / -1)
-      const grup = cariGrupTombolSakelar();
-      if (grup.length > 0) {
-        return grup.map(g => {
-          const tombol = Array.from(g.children);
-          const aktif = tombol.find(t =>
-            t.classList.contains('active') ||
-            t.classList.contains('selected') ||
-            t.getAttribute('aria-pressed') === 'true' ||
-            (t.style.backgroundColor && t.style.backgroundColor !== 'transparent')
-          );
-          if (!aktif) return 0;
-          const val = parseInt(aktif.textContent.trim(), 10);
-          return isNaN(val) ? 0 : val;
-        });
-      }
-
-      // Cadangan: baca dari <select> atau <input>
-      const selects = Array.from(document.querySelectorAll('select')).filter(s =>
+    // Sinkronkan juga ke sakelar asli di halaman (jika ada)
+    function sinkronKeSakelarAsli(pola) {
+      const semuaSelect = Array.from(document.querySelectorAll('select')).filter(s =>
         Array.from(s.options).some(o => o.value === '1' || o.value === '+1' || o.value === '-1')
-      );
-      if (selects.length > 0) {
-        return selects.slice(0, 7).map(s => parseInt(s.value, 10) || 0);
-      }
+      ).slice(0, 7);
 
-      return;
+      semuaSelect.forEach((s, i) => {
+        if (pola[i] === undefined) return;
+        const valPlus = pola[i] > 0 ? '+' + pola[i] : String(pola[i]);
+        s.value = Array.from(s.options).some(o => o.value === valPlus) ? valPlus : String(pola[i]);
+        s.dispatchEvent(new Event('change', { bubbles: true }));
+      });
     }
 
-    function aturDanJalankanSakelar(pola) {
-      const grup = cariGrupTombolSakelar();
-      if (grup.length > 0) {
-        grup.forEach((g, i) => {
-          if (pola[i] === undefined) return;
-          const targetTeks = pola[i] > 0 ? '+1' : String(pola[i]);
-          const btnTarget = Array.from(g.children).find(c => c.textContent.trim() === targetTeks);
-          if (btnTarget) btnTarget.click();
-        });
-      } else {
-        const selects = Array.from(document.querySelectorAll('select')).filter(s =>
-          Array.from(s.options).some(o => o.value === '1' || o.value === '+1' || o.value === '-1')
-        );
-        selects.slice(0, 7).forEach((s, i) => {
-          if (pola[i] === undefined) return;
-          const nilaiPlus = pola[i] > 0 ? '+' + pola[i] : String(pola[i]);
-          s.value = Array.from(s.options).some(o => o.value === nilaiPlus) ? nilaiPlus : String(pola[i]);
-          s.dispatchEvent(new Event('change', { bubbles: true }));
-        });
+    // Terjemahkan pola 7 trit menjadi keputusan aksi nyata
+    function terjemahkanAksiTernary(pola) {
+      const [mKiri, mKanan, kemudi, gas, sDepan, sBelakang, rem] = pola;
+      if (rem === 1 || (mKiri === 0 && mKanan === 0 && gas === 0)) {
+        return '🛑 BERHENTI TOTAL (Rem Aktif, Motor Netral 0)';
+      }
+      if (mKiri === 1 && mKanan === -1 || kemudi === 1) {
+        return '↪️ BELOK KANAN (Kiri +1, Kanan -1, Kemudi +1)';
+      }
+      if (mKiri === -1 && mKanan === 1 || kemudi === -1) {
+        return '↩️ BELOK KIRI (Kiri -1, Kanan +1, Kemudi -1)';
+      }
+      if (mKiri === -1 && mKanan === -1 || gas === -1) {
+        return '⬇️ MUNDUR (Motor -1, Sensor Belakang +1)';
+      }
+      if (mKiri === 1 && mKanan === 1 || gas === 1) {
+        return '⬆️ JALAN MAJU (Motor +1, Gas +1, Rem -1)';
+      }
+      return '⚙️ POLA KUSTOM TERNARY AKTIF';
+    }
+
+    function jalankanPerintahTernary(namaPerintah, pola) {
+      status7Blok = [...pola];
+      sinkronKeSakelarAsli(pola);
+      renderSemua();
+
+      const statusAksi = terjemahkanAksiTernary(pola);
+      const teksPola = pola.map(n => (n > 0 ? '+1' : String(n))).join(', ');
+
+      // Tulis hasil ke kotak log sistem di atas jika ada
+      const logBox = Array.from(document.querySelectorAll('div, pre, textarea')).find(el =>
+        el.textContent && el.textContent.includes('[SYSTEM]') && el.children.length <= 2
+      );
+      if (logBox) {
+        logBox.textContent = `[AI TERNARY] Perintah: "${namaPerintah.toUpperCase()}"\nPola 7-Blok: [${teksPola}]\nEksekusi: ${statusAksi}`;
       }
 
-      // Langsung klik tombol EKSEKUSI otomatis setelah sakelar berubah
-      setTimeout(() => {
-        if (btnEksekusi) btnEksekusi.click();
-      }, 150);
+      if (btnEksekusi) {
+        setTimeout(() => btnEksekusi.click(), 100);
+      }
     }
 
     function cariInputTeksAI() {
@@ -3354,25 +3360,20 @@ window.bukaZoomBlueprint = function(src) {
       return semuaInput.find(inp => !inp.value.startsWith('http') && inp.offsetParent !== null) || semuaInput[semuaInput.length - 1];
     }
 
-    function renderKolomOtak() {
-      const data = ambilMemori();
-      const daftarKunci = Object.keys(data);
-      let html = `<div style="color:#f472b6; font-weight:bold; margin-bottom:8px;">🧠 INGATAN AI TERSIMPAN (${daftarKunci.length}):</div>`;
+    window.ubahSatuSakelarZeta = function(idx, nilai) {
+      status7Blok[idx] = nilai;
+      sinkronKeSakelarAsli(status7Blok);
+      renderSemua();
+    };
 
-      if (daftarKunci.length === 0) {
-        html += `<div style="color:#9ca3af;">• Kosong. Atur sakelar di BLOK dulu, lalu tekan LATIH AI.</div>`;
-      } else {
-        daftarKunci.forEach(kunci => {
-          const teksPola = data[kunci].map(n => (n > 0 ? '+1' : String(n))).join(', ');
-          html += `
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid #262932;">
-              <span onclick="pilihDanJalankanZeta('${kunci.replace(/'/g, "\\'")}')" style="cursor:pointer;">• "${kunci}" ➔ <b style="color:#facc15;">[${teksPola}]</b></span>
-              <button type="button" onclick="hapusIngatanZeta('${kunci.replace(/'/g, "\\'")}')" style="background:#7f1d1d; color:#fca5a5; border:none; border-radius:4px; padding:2px 6px; font-size:10px; cursor:pointer;">Hapus</button>
-            </div>`;
-        });
+    window.pilihPerintahZeta = function(kunci) {
+      const data = ambilMemori();
+      const inp = cariInputTeksAI();
+      if (inp) inp.value = kunci;
+      if (data[kunci]) {
+        jalankanPerintahTernary(kunci, data[kunci]);
       }
-      kotakOtak.innerHTML = html;
-    }
+    };
 
     window.hapusIngatanZeta = function(kunci) {
       const data = ambilMemori();
@@ -3380,44 +3381,86 @@ window.bukaZoomBlueprint = function(src) {
       simpanMemori(data);
     };
 
-    window.pilihDanJalankanZeta = function(kunci) {
-      const inp = cariInputTeksAI();
-      if (inp) inp.value = kunci;
-      btnPrediksi.click();
+    window.resetOtakBawaanZeta = function() {
+      simpanMemori({ ...OTAK_BAWAAN });
     };
 
+    function renderSemua() {
+      const data = ambilMemori();
+      const daftarKunci = Object.keys(data);
+      const labelBlok = ['B1:Kiri', 'B2:Kanan', 'B3:Belok', 'B4:Gas', 'B5:Depan', 'B6:Blkg', 'B7:Rem'];
+
+      let html = `
+        <div style="color:#facc15; font-weight:bold; margin-bottom:6px;">🎛️ SAKELAR 7 BLOK TERNARY (+1 / 0 / -1):</div>
+        <div style="display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; margin-bottom:10px; text-align:center;">
+      `;
+
+      status7Blok.forEach((val, i) => {
+        const warna = val === 1 ? '#16a34a' : (val === -1 ? '#dc2626' : '#374151');
+        html += `
+          <div style="background:#1e2028; padding:4px 2px; border-radius:6px; border:1px solid #333;">
+            <div style="font-size:9px; color:#9ca3af; margin-bottom:3px;">${labelBlok[i]}</div>
+            <button type="button" onclick="ubahSatuSakelarZeta(${i}, 1)" style="width:100%; background:${val===1?'#16a34a':'#272a34'}; color:#fff; border:none; border-radius:3px; font-size:10px; margin-bottom:2px; cursor:pointer;">+1</button>
+            <button type="button" onclick="ubahSatuSakelarZeta(${i}, 0)" style="width:100%; background:${val===0?'#ca8a04':'#272a34'}; color:#fff; border:none; border-radius:3px; font-size:10px; margin-bottom:2px; cursor:pointer;">0</button>
+            <button type="button" onclick="ubahSatuSakelarZeta(${i}, -1)" style="width:100%; background:${val===-1?'#dc2626':'#272a34'}; color:#fff; border:none; border-radius:3px; font-size:10px; cursor:pointer;">-1</button>
+          </div>
+        `;
+      });
+
+      html += `</div>
+        <div style="background:#0f172a; border-left:3px solid #38bdf8; padding:6px 8px; margin-bottom:10px; color:#7dd3fc; font-size:11px;">
+          ${terjemahkanAksiTernary(status7Blok)}
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <span style="color:#f472b6; font-weight:bold;">🧠 INGATAN AI TERSIMPAN (${daftarKunci.length}):</span>
+          <button type="button" onclick="resetOtakBawaanZeta()" style="background:#1e3a8a; color:#93c5fd; border:none; border-radius:4px; padding:2px 6px; font-size:10px; cursor:pointer;">Reset Bawaan</button>
+        </div>
+      `;
+
+      daftarKunci.forEach(kunci => {
+        const teksPola = data[kunci].map(n => (n > 0 ? '+1' : String(n))).join(', ');
+        html += `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid #262932;">
+            <span onclick="pilihPerintahZeta('${kunci.replace(/'/g, "\\'")}')" style="cursor:pointer;">• "${kunci}" ➔ <b style="color:#facc15;">[${teksPola}]</b></span>
+            <button type="button" onclick="hapusIngatanZeta('${kunci.replace(/'/g, "\\'")}')" style="background:#7f1d1d; color:#fca5a5; border:none; border-radius:4px; padding:2px 6px; font-size:10px; cursor:pointer;">Hapus</button>
+          </div>
+        `;
+      });
+
+      kotakOtak.innerHTML = html;
+    }
+
+    // Tombol LATIH AI: menyimpan kombinasi sakelar kustom baru kamu
     if (btnLatih) {
       btnLatih.onclick = function() {
         const inp = cariInputTeksAI();
         const teks = inp ? inp.value.trim().toLowerCase() : '';
-        if (!teks) return alert('Isi dulu nama perintah di kolom teks!');
+        if (!teks) return alert('Ketik dulu nama perintah baru di kolom teks!');
         const data = ambilMemori();
-        data[teks] = bacaSakelarAsli();
+        data[teks] = [...status7Blok];
         simpanMemori(data);
       };
     }
 
+    // Tombol PREDIKSI & ATUR BLOK: mengenali kata kunci (termasuk kata mirip seperti "maju", "mundur", "belok", "stop")
     btnPrediksi.onclick = function() {
       const inp = cariInputTeksAI();
       const teks = inp ? inp.value.trim().toLowerCase() : '';
       const data = ambilMemori();
+
       if (data[teks]) {
-        aturDanJalankanSakelar(data[teks]);
-      } else {
-        alert('Perintah "' + teks + '" belum dilatih di otak AI.');
+        jalankanPerintahTernary(teks, data[teks]);
+        return;
       }
-    };
 
-    renderKolomOtak();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', pasangOtakOtomatisZeta);
-  } else {
-    pasangOtakOtomatisZeta();
-  }
-})();
-</script>
+      // Prediksi cerdas jika user mengetik variasi kalimat (misal: "jalan terus", "rem", "putar balik")
+      if (teks.includes('maju') || teks.includes('jalan')) {
+        jalankanPerintahTernary(teks, data['mobil maju'] || OTAK_BAWAAN['mobil maju']);
+      } else if (teks.includes('mundur') || teks.includes('balik')) {
+        jalankanPerintahTernary(teks, data['mobil mundur'] || OTAK_BAWAAN['mobil mundur']);
+      } else if (teks.includes('kiri')) {
+        jalankanPerintahTernary(teks, data['belok kiri'] || OTAK_BAWAAN['belok kiri']);
+      } else if (teks.includes('belok') || teks.includes('kanan')) {
 
 
 </body>
