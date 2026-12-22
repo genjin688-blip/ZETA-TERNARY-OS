@@ -3469,21 +3469,39 @@ window.bukaZoomBlueprint = function(src) {
 
 <script>
   window.addEventListener('load', () => {
-    const kartuUji = Array.from(document.querySelectorAll('.card')).find(c =>
-      c.textContent.includes('UJI KECEPATAN')
-    );
-    const tombolLab = Array.from(document.querySelectorAll('button')).find(b =>
-      b.textContent.includes('LAB')
+        const tombolLab = Array.from(document.querySelectorAll('button, div')).find(b =>
+      b.textContent.trim().includes('LAB') && b.offsetHeight < 80
     );
 
-    if (kartuUji && tombolLab) {
-      const klikAttr = tombolLab.getAttribute('onclick') || '';
-      const cocokId = klikAttr.match(/['"]([^'"]+)['"]/);
-      const ruangLab = cocokId ? document.getElementById(cocokId[1]) : null;
+    const kartuUji = Array.from(document.querySelectorAll('.card')).find(c =>
+      c.textContent.toUpperCase().includes('UJI KECEPATAN')
+    );
+
+    if (kartuUji) {
+      const semuaRuang = Array.from(document.querySelectorAll('div[id]')).filter(el =>
+        el.id.toLowerCase().includes('lab') || el.id.toLowerCase().includes('ruang')
+      );
+      const ruangLab = semuaRuang.find(el => el.id.toLowerCase().includes('lab'));
+
       if (ruangLab) {
         ruangLab.insertBefore(kartuUji, ruangLab.firstChild);
+      } else {
+        kartuUji.style.display = 'none';
+        document.addEventListener('click', (e) => {
+          const teksKlik = (e.target.textContent || '').trim();
+          if (teksKlik.includes('LAB')) {
+            kartuUji.style.display = 'block';
+            const wadahAktif = Array.from(document.querySelectorAll('div')).find(d =>
+              d.style.display === 'block' && d.offsetHeight > 200 && !d.contains(kartuUji)
+            );
+            if (wadahAktif) wadahAktif.insertBefore(kartuUji, wadahAktif.firstChild);
+          } else if (['UTAMA', 'PATEN', 'SIM', 'BLOK', 'QYU'].some(t => teksKlik.includes(t))) {
+            kartuUji.style.display = 'none';
+          }
+        });
       }
     }
+
 
     const opsiWorker = Array.from(document.querySelectorAll('option')).find(o =>
       o.textContent.includes('MULTI-CORE')
