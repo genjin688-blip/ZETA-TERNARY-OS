@@ -1596,12 +1596,40 @@ if (teks.toLowerCase().includes("mobil")) {
       }
     }
   });
+// === KAMUS 1: GERAK DASAR ===
+const kamus1 = [
+  { kata: ["maju", "jalan", "gas", "cepat", "penuh"], gas: 1, setir: 0, jawab: "[+1, 0] = MAJU PENUH, STABIL" },
+  { kata: ["mundur", "belakang", "balik"], gas: -1, setir: 0, jawab: "[-1, 0] = MUNDUR" },
+  { kata: ["berhenti", "stop", "rem", "merah", "parkir"], gas: 0, setir: 0, jawab: "[0, 0] = BERHENTI TOTAL" },
+  { kata: ["pelan", "lambat", "hati-hati"], gas: 0, setir: 0, jawab: "[0, 0] = JALAN PELAN / SIAGA" },
+];
+  // === KAMUS 2: BELOK & HINDAR ===
+const kamus2 = [
+  { kata: ["kiri", "belok kiri", "putar kiri", "ke kiri"], gas: 1, setir: -1, jawab: "[+1, -1] = MAJU BELOK KIRI" },
+  { kata: ["kanan", "belok kanan", "putar kanan", "ke kanan"], gas: 1, setir: 1, jawab: "[+1, +1] = MAJU BELOK KANAN" },
+  { kata: ["hindar", "halangan", "rintangan", "ada orang", "ada mobil", "ada tembok", "ada motor", "ada kucing", "ada anak"], gas: 1, setir: -1, jawab: "[+1, -1] = HINDAR HALANGAN, BELOK" },
+  { kata: ["putar balik", "u-turn", "balik arah", "putar arah"], gas: 1, setir: -1, jawab: "[+1, -1] = PUTAR BALIK" },
+];
+  // === KAMUS 3: SENSOR & DARURAT ===
+const kamus3 = [
+  { kata: ["darurat", "bahaya", "rem mendadak", "tabrak", "tolong", "awas"], gas: 0, setir: 0, jawab: "[0, 0] = DARURAT! REM MENDADAK!" },
+  { kata: ["hijau", "lampu hijau", "boleh jalan"], gas: 1, setir: 0, jawab: "[+1, 0] = LAMPU HIJAU, JALAN!" },
+  { kata: ["kuning", "lampu kuning"], gas: 0, setir: 0, jawab: "[0, 0] = LAMPU KUNING, SIAGA!" },
+  { kata: ["licin", "hujan", "basah", "jalan licin"], gas: 0, setir: 0, jawab: "[0, 0] = JALAN LICIN, PELAN!" },
+  { kata: ["cari parkir", "masuk garasi"], gas: 0, setir: 0, jawab: "[0, 0] = MODE PARKIR, BERHENTI" },
+];
 
-  if (kataDikenali > 0 && skorBlok.some(s => s !== 0)) {
-    dataBlok.forEach((b, idx) => {
-      b.state = skorBlok[idx] > 0 ? 1 : (skorBlok[idx] < 0 ? -1 : 0);
-    });
-  } else {
+// === GABUNGIN 3 KAMUS JADI 1 ===
+const dataMobilZeta = [...kamus1, ...kamus2, ...kamus3];
+function aiJawabMobil(perintah) {
+  let p = perintah.toLowerCase();
+  for (let item of dataMobilZeta) {
+    for (let k of item.kata) {
+      if (p.includes(k)) return item;
+    }
+  }
+  return dataMobilZeta[0];
+}
     // Otomatis susun rumus +1 / 0 / -1 dari kalimat tanpa perlu gagal/return!
     terapkanRumusTernaryOtomatis(teks);
   }
@@ -1617,18 +1645,7 @@ if (teks.toLowerCase().includes("mobil")) {
 
 </script>
 <script>
-// === MOBIL OTONOM ZETA QYU ===
-const dataMobilZeta = [
-  { kata: ["maju", "cepat", "penuh", "stabil", "lurus"], gas: 1, setir: 0, jawab: "[+1, 0] = MAJU PENUH, STABIL" },
-  { kata: ["berhenti", "merah", "stop", "parkir", "rem"], gas: 0, setir: 0, jawab: "[0, 0] = BERHENTI TOTAL" },
-  { kata: ["belok", "hindar", "putar", "kendali", "licin"], gas: 1, setir: -1, jawab: "[+1, -1] = MAJU SAMBIL BELOK" },
-];
-function aiJawabMobil(perintah) {
-  let p = perintah.toLowerCase();
-  if (p.includes("belok") || p.includes("hindar")) return dataMobilZeta[2];
-  if (p.includes("berhenti") || p.includes("merah")) return dataMobilZeta[1];
-  return dataMobilZeta[0];
-}  
+  
  // === KABEL: SAMBUNGKAN PREDIKSI KE KOTAK JAWABAN ===
 setTimeout(function() {
   let tombol = Array.from(document.querySelectorAll("button")).find(b => b.innerText.includes("PREDIKSI"));
