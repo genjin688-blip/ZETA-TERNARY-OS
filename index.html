@@ -1608,6 +1608,23 @@ function aiJawabMobil(perintah) {
   if (p.includes("berhenti") || p.includes("merah")) return dataMobilZeta[1];
   return dataMobilZeta[0];
 }  
+ // === KABEL: SAMBUNGKAN PREDIKSI KE KOTAK JAWABAN ===
+setTimeout(function() {
+  let tombol = Array.from(document.querySelectorAll("button")).find(b => b.innerText.includes("PREDIKSI"));
+  if (!tombol) return;
+  tombol.addEventListener("click", function() {
+    let input = document.querySelector('input[placeholder*="kata kunci"]');
+    let teks = input ? input.value : "";
+    let kotak = document.getElementById("jawabanAI");
+    if (!kotak) return;
+    kotak.style.display = "block";
+    if (teks.toLowerCase().includes("mobil")) {
+      let bersih = teks.toLowerCase().replace("tinggi", "penuh").replace("setabil", "stabil");
+      let h = aiJawabMobil(bersih);
+      kotak.innerText = "🤖 AI JAWAB: " + h.jawab + " | GAS=" + h.gas + " SETIR=" + h.setir;
+    }
+  });
+}, 500);
   // DATASET LATIH BAWAAN AI MINI TERNARY (+1 / 0 / -1 UNTUK 31 BLOK)
   const datasetBawaanZeta = [
     { kata: ["manusia", "otak", "kognitif", "keputusan", "komunikasi", "sosial"], blokIds: [1, 6, 20, 24] },
