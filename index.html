@@ -4404,6 +4404,140 @@ window.addEventListener('load', () => {
   }, 1250);
 });
 </script>
+<!-- MODUL INPUT MIKROFON (STT) & OUTPUT SUARA (TTS) ZETA -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const inputKalimat = document.getElementById('inputKalimatZeta');
+    const hasilBox = document.getElementById('hasilKosakata');
+    const btnAnalisis = document.getElementById('btnPahamiKalimat');
+    if (!inputKalimat || !hasilBox || !btnAnalisis || document.getElementById('btnMicZeta')) return;
+
+    // Bungkus input teks agar berdampingan dengan tombol Mikrofon & Speaker
+    const wadahInput = document.createElement('div');
+    wadahInput.style.cssText = 'display:flex; gap:6px; align-items:center;';
+    inputKalimat.parentNode.insertBefore(wadahInput, inputKalimat);
+    inputKalimat.style.flex = '1';
+    wadahInput.appendChild(inputKalimat);
+
+    const btnMic = document.createElement('button');
+    btnMic.id = 'btnMicZeta';
+    btnMic.type = 'button';
+    btnMic.innerHTML = '🎤';
+    btnMic.title = 'Input Suara Mikrofon';
+    btnMic.style.cssText = 'padding:10px 12px; background:#dc2626; color:#fff; font-weight:bold; border:none; border-radius:8px; font-size:14px; cursor:pointer;';
+
+    const btnSpeaker = document.createElement('button');
+    btnSpeaker.id = 'btnSpeakerZeta';
+    btnSpeaker.type = 'button';
+    btnSpeaker.innerHTML = '🔊';
+    btnSpeaker.title = 'Output Suara ZETA (Aktif)';
+    btnSpeaker.style.cssText = 'padding:10px 12px; background:#0284c7; color:#fff; font-weight:bold; border:none; border-radius:8px; font-size:14px; cursor:pointer;';
+
+    wadahInput.appendChild(btnMic);
+    wadahInput.appendChild(btnSpeaker);
+
+    let suaraAktif = true;
+    btnSpeaker.addEventListener('click', () => {
+      suaraAktif = !suaraAktif;
+      btnSpeaker.innerHTML = suaraAktif ? '🔊' : '🔇';
+      btnSpeaker.style.background = suaraAktif ? '#0284c7' : '#334155';
+      if (!suaraAktif && window.speechSynthesis) window.speechSynthesis.cancel();
+    });
+
+    // Fungsi Output Suara (Text-to-Speech)
+    window.zetaBicara = (kalimat, kodeBahasa = 'id-ID') => {
+      if (!suaraAktif || !('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const ucapan = new SpeechSynthesisUtterance(kalimat);
+      const petaLang = { 'id': 'id-ID', 'en': 'en-US', 'ar': 'ar-SA', 'ja': 'ja-JP', 'zh-CN': 'zh-CN', 'ko': 'ko-KR', 'ru': 'ru-RU', 'es': 'es-ES', 'de': 'de-DE', 'fr': 'fr-FR' };
+      ucapan.lang = petaLang[kodeBahasa] || 'id-ID';
+      ucapan.rate = 1.05;
+      window.speechSynthesis.speak(ucapan);
+    };
+
+    // Fungsi Input Mikrofon (Speech-to-Text)
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRec) {
+      const recog = new SpeechRec();
+      recog.continuous = false;
+      recog.interimResults = false;
+
+      btnMic.addEventListener('click', () => {
+        const asal = document.getElementById('pilihBahasaAsal')?.value || 'auto';
+        const petaMic = { 'auto': 'id-ID', 'id': 'id-ID', 'en': 'en-US', 'ar': 'ar-SA', 'ja': 'ja-JP', 'zh-CN': 'zh-CN', 'ko': 'ko-KR', 'ru': 'ru-RU', 'es': 'es-ES', 'de': 'de-DE', 'fr': 'fr-FR' };
+        recog.lang = petaMic[asal] || 'id-ID';
+
+        try {
+          recog.start();
+          btnMic.style.background = '#f59e0b';
+          btnMic.innerHTML = '⏺️';
+          hasilBox.innerHTML = '🎙️ <b>Mendengarkan suara Anda... Silakan bicara sekarang.</b>';
+        } catch (e) {
+          recog.stop();
+        }
+      });
+
+      recog.onresult = (event) => {
+        const hasilSuara = event.results[0][0].transcript;
+        inputKalimat.value = hasilSuara;
+        btnMic.style.background = '#dc2626';
+        btnMic.innerHTML = '🎤';
+        // Otomatis klik analisis setelah suara tertangkap
+        document.getElementById('btnPahamiKalimat')?.click();
+      };
+
+      recog.onerror = (err) => {
+        btnMic.style.background = '#dc2626';
+        btnMic.innerHTML = '🎤';
+        hasilBox.innerHTML = `⚠️ Mikrofon terhenti (${err.error}). Pastikan izin mikrofon aktif di browser/APK.`;
+      };
+
+      recog.onend = () => {
+        btnMic.style.background = '#dc2626';
+        btnMic.innerHTML = '🎤';
+      };
+    } else {
+      btnMic.addEventListener('click', () => {
+        hasilBox.innerHTML = '⚠️ WebView Acode membatasi akses mikrofon. Buka di Chrome Android atau build APK untuk pakai mikrofon.';
+      });
+    }
+    // Pantau hasil analisis & perbaiki deteksi "belok kanan/kiri" serta bacakan respon suara
+    const observerHasil = new MutationObserver(() => {
+      const teksInput = (inputKalimat.value || '').toLowerCase();
+      const isiHasil = hasilBox.innerHTML || '';
+
+      // Perbaiki jika kalimat berisi arah kemudi (belok kanan/kiri/lurus)
+      if (/belok|kanan|kiri|lurus|turn left|turn right|steer/i.test(teksInput) && isiHasil.includes('PIN_ALARM_AUDIO')) {
+        const arah = teksInput.includes('kanan') || teksInput.includes('right') ? 'RIGHT' : (teksInput.includes('kiri') || teksInput.includes('left') ? 'LEFT' : 'CENTER');
+        const valMatch = isiHasil.match(/VAL:\s*(\d+)/);
+        const valSkor = valMatch ? valMatch[1] : '255';
+
+        hasilBox.innerHTML = isiHasil
+          .replace(/0 — OBSERVASI \/ NETRAL \(0\)/g, '+1 — EKSEKUSI KEMUDI (+1)')
+          .replace(/PIN_ALARM_AUDIO/g, `PIN_SERVO_STEER_${arah}+PIN_MOTOR_DRIVE`);
+
+        const outTindakan = document.getElementById('outputTindakanHW');
+        if (outTindakan) {
+          outTindakan.value = `EXEC_ZETA { TERNARY: +1, STEER: "${arah}", TARGET: "PIN_SERVO_STEER+PIN_MOTOR_DRIVE", VAL: ${valSkor}, CMD: "${inputKalimat.value}" };`;
+        }
+      }
+
+      // Bacakan konfirmasi suara jika hasil analisis baru saja selesai
+      if (isiHasil.includes('Pemahaman Niat') && !hasilBox.dataset.sudahBicara) {
+        hasilBox.dataset.sudahBicara = '1';
+        const tl = document.getElementById('pilihBahasaTerjemah')?.value || 'id';
+        const teksTerjemah = hasilBox.querySelector('b[style*="#f8fafc"]')?.textContent?.replace(/"/g, '') || inputKalimat.value;
+        const niat = hasilBox.innerHTML.includes('+1') ? 'Eksekusi aktif' : (hasilBox.innerHTML.includes('-1') ? 'Perintah hentikan' : 'Mode observasi');
+        window.zetaBicara(`${niat}. ${teksTerjemah}`, tl);
+        setTimeout(() => { delete hasilBox.dataset.sudahBicara; }, 800);
+      }
+    });
+
+    observerHasil.observe(hasilBox, { childList: true });
+  }, 1400);
+});
+</script>
 
 </body>
 </html>
