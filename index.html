@@ -5800,6 +5800,1194 @@ window.addEventListener('load', () => {
   }, 3600);
 });
 </script>
+<!-- ENSIKLOPEDIA ILMU KIMIA: 118 UNSUR PERIODIK, ZAT & KALKULATOR SENYAWA (Mr) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const presetSelect = document.getElementById('pilihPresetRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    if (!presetSelect || !inputRumus) return;
+
+    // 1. Database 118 Unsur Kimia [Simbol, Nama, Massa Atom (Ar), Kategori Zat]
+    const DATA_118_UNSUR = [
+      null,
+      ['H','Hidrogen',1.008,'Nonlogam (Gas)'],['He','Helium',4.0026,'Gas Mulia'],['Li','Litium',6.94,'Logam Alkali'],['Be','Berilium',9.0122,'Logam Alkali Tanah'],
+      ['B','Boron',10.81,'Metaloid'],['C','Karbon',12.011,'Nonlogam (Padat)'],['N','Nitrogen',14.007,'Nonlogam (Gas)'],['O','Oksigen',15.999,'Nonlogam (Gas)'],
+      ['F','Fluorin',18.998,'Halogen (Gas)'],['Ne','Neon',20.180,'Gas Mulia'],['Na','Natrium',22.990,'Logam Alkali'],['Mg','Magnesium',24.305,'Logam Alkali Tanah'],
+      ['Al','Aluminium',26.982,'Logam Pasca-Transisi'],['Si','Silikon',28.085,'Metaloid'],['P','Fosfor',30.974,'Nonlogam (Padat)'],['S','Belerang',32.06,'Nonlogam (Padat)'],
+      ['Cl','Klorin',35.45,'Halogen (Gas)'],['Ar','Argon',39.948,'Gas Mulia'],['K','Kalium',39.098,'Logam Alkali'],['Ca','Kalsium',40.078,'Logam Alkali Tanah'],
+      ['Sc','Skandium',44.956,'Logam Transisi'],['Ti','Titanium',47.867,'Logam Transisi'],['V','Vanadium',50.942,'Logam Transisi'],['Cr','Kromium',51.996,'Logam Transisi'],
+      ['Mn','Mangan',54.938,'Logam Transisi'],['Fe','Besi',55.845,'Logam Transisi'],['Co','Kobalt',58.933,'Logam Transisi'],['Ni','Nikel',58.693,'Logam Transisi'],
+      ['Cu','Tembaga',63.546,'Logam Transisi'],['Zn','Seng',65.38,'Logam Transisi'],['Ga','Galium',69.723,'Logam Pasca-Transisi'],['Ge','Germanium',72.630,'Metaloid'],
+      ['As','Arsen',74.922,'Metaloid'],['Se','Selenium',78.971,'Nonlogam'],['Br','Bromin',79.904,'Halogen (Cair)'],['Kr','Kripton',83.798,'Gas Mulia'],
+      ['Rb','Rubidium',85.468,'Logam Alkali'],['Sr','Stronsium',87.62,'Logam Alkali Tanah'],['Y','Itrium',88.906,'Logam Transisi'],['Zr','Zirkonium',91.224,'Logam Transisi'],
+      ['Nb','Niobium',92.906,'Logam Transisi'],['Mo','Molibdenum',95.95,'Logam Transisi'],['Tc','Teknesium',98,'Logam Transisi'],['Ru','Rutenium',101.07,'Logam Transisi'],
+      ['Rh','Rodium',102.91,'Logam Transisi'],['Pd','Paladium',106.42,'Logam Transisi'],['Ag','Perak',107.87,'Logam Transisi'],['Cd','Kadmium',112.41,'Logam Transisi'],
+      ['In','Indium',114.82,'Logam Pasca-Transisi'],['Sn','Timah',118.71,'Logam Pasca-Transisi'],['Sb','Antimon',121.76,'Metaloid'],['Te','Telurium',127.60,'Metaloid'],
+      ['I','Iodin',126.90,'Halogen (Padat)'],['Xe','Xenon',131.29,'Gas Mulia'],['Cs','Sesium',132.91,'Logam Alkali'],['Ba','Barium',137.33,'Logam Alkali Tanah'],
+      ['La','Lantanum',138.91,'Lantanida'],['Ce','Serium',140.12,'Lantanida'],['Pr','Praseodimium',140.91,'Lantanida'],['Nd','Neodimium',144.24,'Lantanida'],
+      ['Pm','Prometium',145,'Lantanida'],['Sm','Samarium',150.36,'Lantanida'],['Eu','Europium',151.96,'Lantanida'],['Gd','Gadolinium',157.25,'Lantanida'],
+      ['Tb','Terbium',158.93,'Lantanida'],['Dy','Disprosium',162.50,'Lantanida'],['Ho','Holmium',164.93,'Lantanida'],['Er','Erbium',167.26,'Lantanida'],
+      ['Tm','Tulium',168.93,'Lantanida'],['Yb','Iterbium',173.05,'Lantanida'],['Lu','Lutesium',174.97,'Lantanida'],['Hf','Hafnium',178.49,'Logam Transisi'],
+      ['Ta','Tantalum',180.95,'Logam Transisi'],['W','Wolfram/Tungsten',183.84,'Logam Transisi'],['Re','Renium',186.21,'Logam Transisi'],['Os','Osmium',190.23,'Logam Transisi'],
+      ['Ir','Iridium',192.22,'Logam Transisi'],['Pt','Platina',195.08,'Logam Transisi'],['Au','Emas',196.97,'Logam Transisi'],['Hg','Raksa/Merkuri',200.59,'Logam Transisi (Cair)'],
+      ['Tl','Talium',204.38,'Logam Pasca-Transisi'],['Pb','Timbal',207.2,'Logam Pasca-Transisi'],['Bi','Bismut',208.98,'Logam Pasca-Transisi'],['Po','Polonium',209,'Metaloid'],
+      ['At','Astatin',210,'Halogen'],['Rn','Radon',222,'Gas Mulia'],['Fr','Fransium',223,'Logam Alkali'],['Ra','Radium',226,'Logam Alkali Tanah'],
+      ['Ac','Aktinium',227,'Aktinida'],['Th','Torium',232.04,'Aktinida'],['Pa','Protaktinium',231.04,'Aktinida'],['U','Uranium',238.03,'Aktinida (Radioaktif)'],
+      ['Np','Neptunium',237,'Aktinida'],['Pu','Plutonium',244,'Aktinida (Radioaktif)'],['Am','Amerisium',243,'Aktinida'],['Cm','Kurium',247,'Aktinida'],
+      ['Bk','Berkelium',247,'Aktinida'],['Cf','Kalifornium',251,'Aktinida'],['Es','Einsteinium',252,'Aktinida'],['Fm','Fermium',257,'Aktinida'],
+      ['Md','Mendelevium',258,'Aktinida'],['No','Nobelium',259,'Aktinida'],['Lr','Lawrensium',266,'Aktinida'],['Rf','Ruterfordium',267,'Logam Transisi'],
+      ['Db','Dubnium',268,'Logam Transisi'],['Sg','Seaborgium',269,'Logam Transisi'],['Bh','Bohrium',270,'Logam Transisi'],['Hs','Hasium',277,'Logam Transisi'],
+      ['Mt','Meitnerium',278,'Trans-Aktinida'],['Ds','Darmstadtium',281,'Trans-Aktinida'],['Rg','Roentgenium',282,'Trans-Aktinida'],['Cn','Kopernisium',285,'Logam Transisi'],
+      ['Nh','Nihonium',286,'Trans-Aktinida'],['Fl','Flerovium',289,'Trans-Aktinida'],['Mc','Moskovium',290,'Trans-Aktinida'],['Lv','Livermorium',293,'Trans-Aktinida'],
+      ['Ts','Tenesin',294,'Halogen Superberat'],['Og','Oganesson',294,'Gas Mulia Superberat']
+    ];
+
+    window.ZetaChemistryLib = {
+      // Cari informasi lengkap unsur berdasarkan Simbol ("Au"), Nama ("Emas"), atau Nomor Atom (79)
+      unsur: (kunci) => {
+        const q = String(kunci).trim().toLowerCase();
+        let nomor = parseInt(q, 10);
+        let found = null;
+        if (!isNaN(nomor) && DATA_118_UNSUR[nomor]) {
+          found = { z: nomor, d: DATA_118_UNSUR[nomor] };
+        } else {
+          for (let i = 1; i < DATA_118_UNSUR.length; i++) {
+            const u = DATA_118_UNSUR[i];
+            if (u[0].toLowerCase() === q || u[1].toLowerCase().includes(q)) {
+              found = { z: i, d: u };
+              break;
+            }
+          }
+        }
+        if (!found) return `Unsur "${kunci}" tidak ditemukan`;
+        return `Z=${found.z} | ${found.d[0]} (${found.d[1]}) | Ar=${found.d[2]} | Zat: ${found.d[3]}`;
+      },
+      // Kalkulator Massa Molekul Relatif (Mr) untuk rumus kimia (mendukung kurung, misal Ca(OH)2, H2SO4)
+      mr: (rumusKimia) => {
+        const petaAr = {};
+        for (let i = 1; i < DATA_118_UNSUR.length; i++) petaAr[DATA_118_UNSUR[i][0]] = DATA_118_UNSUR[i][2];
+
+        // Urai tanda kurung kimia seperti (OH)2 -> O2H2
+        let bersih = rumusKimia.trim();
+        while (/\(([^()]+)\)(\d+)/.test(bersih)) {
+          bersih = bersih.replace(/\(([^()]+)\)(\d+)/g, (_, isi, kali) => {
+            return isi.replace(/([A-Z][a-z]*)(\d*)/g, (__, el, jml) => el + ((parseInt(jml || '1', 10)) * parseInt(kali, 10)));
+          });
+        }
+
+        let totalMr = 0;
+        const tokenAtom = bersih.match(/([A-Z][a-z]*)(\d*)/g);
+        if (!tokenAtom) return 0;
+
+        for (const t of tokenAtom) {
+          const m = t.match(/^([A-Z][a-z]*)(\d*)$/);
+          const sym = m[1];
+          const count = parseInt(m[2] || '1', 10);
+          if (!petaAr[sym]) throw new Error(`Simbol unsur "${sym}" tidak dikenal`);
+          totalMr += petaAr[sym] * count;
+        }
+        return Number(totalMr.toFixed(4));
+      }
+    };
+
+    // 2. Tambahkan Katalog Ilmu Kimia Unsur & Zat ke Dropdown Kartu 2
+    if (!document.getElementById('grupKimiaZeta')) {
+      const grupKim = document.createElement('optgroup');
+      grupKim.id = 'grupKimiaZeta';
+      grupKim.label = '🧪 ILMU KIMIA: UNSUR PERIODIK (118) & MASSA ZAT (Mr)';
+      grupKim.innerHTML = `
+        <option value="KIM_UNSUR_AU">Info Unsur Emas (Au / Z=79): unsur("Au")</option>
+        <option value="KIM_UNSUR_SI">Info Unsur Semikonduktor Silikon: unsur("Silikon")</option>
+        <option value="KIM_UNSUR_U">Info Unsur Radioaktif Uranium: unsur(92)</option>
+        <option value="KIM_MR_AIR">Massa Molekul Air (H2O): mr("H2O")</option>
+        <option value="KIM_MR_ASAM">Massa Molekul Asam Sulfat (H2SO4): mr("H2SO4")</option>
+        <option value="KIM_MR_GLUKOSA">Massa Molekul Glukosa (C6H12O6): mr("C6H12O6")</option>
+        <option value="KIM_MR_KAPUR">Massa Molekul Kalsium Hidroksida: mr("Ca(OH)2")</option>
+        <option value="KIM_MOL">Hitung Jumlah Mol (n = 36 gram Air / Mr H2O): 36 / mr("H2O")</option>
+      `;
+      presetSelect.insertBefore(grupKim, presetSelect.options[1]);
+    }
+
+    const CONTOH_KIMIA = {
+      KIM_UNSUR_AU: 'unsur("Au")',
+      KIM_UNSUR_SI: 'unsur("Silikon")',
+      KIM_UNSUR_U: 'unsur(92)',
+      KIM_MR_AIR: 'mr("H2O")',
+      KIM_MR_ASAM: 'mr("H2SO4")',
+      KIM_MR_GLUKOSA: 'mr("C6H12O6")',
+      KIM_MR_KAPUR: 'mr("Ca(OH)2")',
+      KIM_MOL: '36 / mr("H2O")'
+    };
+
+    presetSelect.addEventListener('change', () => {
+      if (CONTOH_KIMIA[presetSelect.value]) {
+        inputRumus.value = CONTOH_KIMIA[presetSelect.value];
+      }
+    });
+
+    // 3. Perluas Parser Hitung agar mengenal fungsi unsur(...) dan mr(...)
+    const btnHitung = document.getElementById('btnHitungRumus');
+    if (btnHitung) {
+      btnHitung.addEventListener('click', () => {
+        if (/\b(unsur|mr)\s*\(/i.test(inputRumus.value)) {
+          inputRumus.value = inputRumus.value
+            .replace(/\bunsur\s*\(/gi, 'window.ZetaChemistryLib.unsur(')
+            .replace(/\bmr\s*\(/gi, 'window.ZetaChemistryLib.mr(');
+        }
+      }, true);
+    }
+
+    // 4. Hubungkan pertanyaan kimia dari Kartu 1 (misal: "cek unsur emas" atau "hitung mr H2SO4")
+    const origKonversi = window.konversiKalimatKeRumus;
+    window.konversiKalimatKeRumus = (teksAsli, teksTerjemah) => {
+      const mUnsur = teksAsli.match(/(?:unsur|atom|zat)\s+([a-zA-Z0-9]+)/i);
+      if (mUnsur && !/hitung|tambah|kali|bagi/i.test(teksAsli)) {
+        return `unsur("${mUnsur[1]}")`;
+      }
+      const mMr = teksAsli.match(/(?:massa molekul|mr)\s+([A-Za-z0-9\(\)]+)/i);
+      if (mMr) {
+        return `mr("${mMr[1]}")`;
+      }
+      return origKonversi ? origKonversi(teksAsli, teksTerjemah) : null;
+    };
+  }, 3900);
+});
+</script>
+
+<!-- ENSIKLOPEDIA BIOLOGI, ANATOMI MANUSIA & KALKULATOR FISIOLOGI EDUKATIF -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const presetSelect = document.getElementById('pilihPresetRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    if (!presetSelect || !inputRumus) return;
+
+    // 1. Database Anatomi Organ & Sistem Tubuh Manusia
+    const DB_ANATOMI = {
+      'jantung': 'Jantung (Cor): Organ otot berongga 4 ruang (2 atrium, 2 ventrikel) yang memompa darah beroksigen ke seluruh tubuh melalui aorta (~60-100 detak/menit).',
+      'otak': 'Otak (Encephalon): Pusat kendali sistem saraf pusat (~86 miliar neuron); terdiri dari Serebrum (berpikir/memori), Serebelum (keseimbangan), dan Batang Otak (fungsi vital).',
+      'paru': 'Paru-paru (Pulmo): Organ utama sistem respirasi tempat pertukaran gas O2 dan CO2 di dalam jutaan kantung alveoli melalui proses difusi.',
+      'hati': 'Hati (Hepar): Kelenjar terbesar dalam tubuh; berperan dalam detoksifikasi racun, metabolisme glukosa/lemak, sintesis protein plasma, dan produksi empedu.',
+      'ginjal': 'Ginjal (Ren): Sepasang organ penyaring darah (~1 juta nefron per ginjal) untuk membuang limbah urea menjadi urin serta menjaga keseimbangan cairan dan elektrolit.',
+      'darah': 'Darah: Jaringan ikat cair terdiri dari Plasma (55%), Eritrosit (sel darah merah pembawa O2 via hemoglobin), Leukosit (imunitas), dan Trombosit (pembekuan).',
+      'tulang': 'Sistem Rangka: Terdiri dari 206 tulang pada manusia dewasa yang berfungsi menopang tubuh, melindungi organ vital, menyimpan kalsium, dan memproduksi sel darah di sumsum.',
+      'otot': 'Sistem Otot: Terdiri dari otot rangka (sadar), otot polos (organ dalam), dan otot jantung; bekerja melalui kontraksi filamen aktin dan miosin.',
+      'saraf': 'Sistem Saraf: Jaringan komunikasi elektrokimia tubuh yang menghantarkan impuls listrik lewat sinapsis menggunakan neurotransmiter.',
+      'mata': 'Mata (Oculus): Organ penglihatan dengan kornea dan lensa pemfokus cahaya ke retina (sel batang & sel kerucut) yang diteruskan ke otak lewat saraf optik.',
+      'kulit': 'Kulit (Integumen): Organ terluas tubuh (Epidermis, Dermis, Hipodermis) sebagai pelindung fisik, pengatur suhu tubuh, dan reseptor sentuhan.'
+    };
+
+    // 2. Database Biologi Sel, Molekuler & Genetika
+    const DB_BIOLOGI = {
+      'dna': 'DNA (Deoxyribonucleic Acid): Molekul heliks ganda penyimpan cetak biru genetik makhluk hidup yang tersusun dari basa Adenin (A), Timin (T), Sitosin (C), dan Guanin (G).',
+      'rna': 'RNA (Ribonucleic Acid): Untai tunggal asam nukleat (mRNA, tRNA, rRNA) yang menerjemahkan kode genetik DNA menjadi sintesis protein di ribosom.',
+      'mitokondria': 'Mitokondria: Organel sel pembangkit energi ("Powerhouse of the Cell") yang menghasilkan ATP melalui respirasi seluler aerobik.',
+      'sel': 'Sel: Unit struktural dan fungsional terkecil makhluk hidup; terbagi menjadi sel Prokariotik (tanpa membran inti) dan Eukariotik (bermembran inti).',
+      'fotosintesis': 'Fotosintesis: Proses biokimia pada kloroplas tumbuhan yang mengubah CO2 + H2O + energi cahaya menjadi Glukosa (C6H12O6) dan Oksigen (O2).',
+      'mitosis': 'Mitosis: Pembelahan sel somatik yang menghasilkan 2 sel anakan identik dengan jumlah kromosom diploid (2n) untuk pertumbuhan dan perbaikan jaringan.',
+      'meiosis': 'Meiosis: Pembelahan sel gamet (reproduksi) yang menghasilkan 4 sel anakan haploid (n) dengan variasi genetik melalui pindah silang.',
+      'homeostasis': 'Homeostasis: Mekanisme pengaturan internal tubuh untuk menjaga kondisi stabil (suhu ~37°C, pH darah ~7.4, kadar glukosa) meski lingkungan berubah.',
+      'enzim': 'Enzim: Biokatalisator protein yang mempercepat laju reaksi metabolisme tanpa ikut habis bereaksi dengan menurunkan energi aktivasi.'
+    };
+
+    window.ZetaBioMedLib = {
+      anatomi: (kataKunci) => {
+        const q = String(kataKunci).toLowerCase().trim();
+        for (const [k, v] of Object.entries(DB_ANATOMI)) {
+          if (q.includes(k) || k.includes(q)) return v;
+        }
+        return `Data anatomi "${kataKunci}" belum terdaftar. Coba: jantung, otak, paru, hati, ginjal, darah, tulang, otot, saraf, mata, kulit.`;
+      },
+      biologi: (kataKunci) => {
+        const q = String(kataKunci).toLowerCase().trim();
+        for (const [k, v] of Object.entries(DB_BIOLOGI)) {
+          if (q.includes(k) || k.includes(q)) return v;
+        }
+        return `Konsep biologi "${kataKunci}" belum terdaftar. Coba: dna, rna, mitokondria, sel, fotosintesis, mitosis, meiosis, homeostasis, enzim.`;
+      },
+      bmi: (beratKg, tinggiCm) => {
+        const m = tinggiCm / 100;
+        const skor = beratKg / (m * m);
+        const kat = skor < 18.5 ? 'Berat Kurang' : (skor < 25 ? 'Normal / Ideal' : (skor < 30 ? 'Berat Berlebih' : 'Obesitas'));
+        return `BMI = ${skor.toFixed(2)} kg/m² (${kat})`;
+      },
+      bmr: (beratKg, tinggiCm, usiaTahun) => {
+        const kalori = (10 * beratKg) + (6.25 * tinggiCm) - (5 * usiaTahun) + 5;
+        return `BMR ≈ ${Math.round(kalori)} kkal/hari`;
+      },
+      map: (sistolik, diastolik) => {
+        const val = diastolik + (sistolik - diastolik) / 3;
+        return `MAP = ${val.toFixed(1)} mmHg (Normal: 70–100 mmHg)`;
+      }
+    };
+    // 3. Tambahkan Katalog Biologi, Anatomi & Fisiologi ke Dropdown Kartu 2
+    if (!document.getElementById('grupBioMedZeta')) {
+      const grupBio = document.createElement('optgroup');
+      grupBio.id = 'grupBioMedZeta';
+      grupBio.label = '🧬 BIOLOGI, ANATOMI MANUSIA & KALKULATOR FISIOLOGI';
+      grupBio.innerHTML = `
+        <option value="BIO_JANTUNG">Anatomi Sistem Kardiovaskular: anatomi("jantung")</option>
+        <option value="BIO_OTAK">Anatomi Sistem Saraf Pusat: anatomi("otak")</option>
+        <option value="BIO_PARU">Anatomi Sistem Respirasi: anatomi("paru")</option>
+        <option value="BIO_GINJAL">Anatomi Sistem Renal: anatomi("ginjal")</option>
+        <option value="BIO_DNA">Biologi Molekuler Genetika: biologi("dna")</option>
+        <option value="BIO_MITO">Biologi Seluler Energi ATP: biologi("mitokondria")</option>
+        <option value="BIO_BMI">Kalkulator BMI (65 kg, 170 cm): bmi(65, 170)</option>
+        <option value="BIO_BMR">Kalori Basal BMR (65 kg, 170 cm, 25 thn): bmr(65, 170, 25)</option>
+        <option value="BIO_MAP">Tekanan Arteri Rata-Rata (120/80): map(120, 80)</option>
+      `;
+      presetSelect.insertBefore(grupBio, presetSelect.options[1]);
+    }
+
+    const CONTOH_BIOMED = {
+      BIO_JANTUNG: 'anatomi("jantung")',
+      BIO_OTAK: 'anatomi("otak")',
+      BIO_PARU: 'anatomi("paru")',
+      BIO_GINJAL: 'anatomi("ginjal")',
+      BIO_DNA: 'biologi("dna")',
+      BIO_MITO: 'biologi("mitokondria")',
+      BIO_BMI: 'bmi(65, 170)',
+      BIO_BMR: 'bmr(65, 170, 25)',
+      BIO_MAP: 'map(120, 80)'
+    };
+
+    presetSelect.addEventListener('change', () => {
+      if (CONTOH_BIOMED[presetSelect.value]) {
+        inputRumus.value = CONTOH_BIOMED[presetSelect.value];
+      }
+    });
+
+    // 4. Perluas Parser Kartu 2 agar mengenal fungsi anatomi, biologi, bmi, bmr, map
+    const btnHitung = document.getElementById('btnHitungRumus');
+    if (btnHitung) {
+      btnHitung.addEventListener('click', () => {
+        if (/\b(anatomi|biologi|bmi|bmr|map)\s*\(/i.test(inputRumus.value)) {
+          inputRumus.value = inputRumus.value
+            .replace(/\banatomi\s*\(/gi, 'window.ZetaBioMedLib.anatomi(')
+            .replace(/\bbiologi\s*\(/gi, 'window.ZetaBioMedLib.biologi(')
+            .replace(/\bbmi\s*\(/gi, 'window.ZetaBioMedLib.bmi(')
+            .replace(/\bbmr\s*\(/gi, 'window.ZetaBioMedLib.bmr(')
+            .replace(/\bmap\s*\(/gi, 'window.ZetaBioMedLib.map(');
+        }
+      }, true);
+    }
+
+    // 5. Hubungkan pertanyaan Biologi/Anatomi/Fisiologi dari Kartu 1
+    const prevKonversi = window.konversiKalimatKeRumus;
+    window.konversiKalimatKeRumus = (teksAsli, teksTerjemah) => {
+      const mAnat = teksAsli.match(/(?:anatomi|organ|fungsi)\s+([a-zA-Z]+)/i);
+      if (mAnat) return `anatomi("${mAnat[1]}")`;
+
+      const mBio = teksAsli.match(/(?:biologi|sel|genetika|apa itu)\s+([a-zA-Z]+)/i);
+      if (mBio) return `biologi("${mBio[1]}")`;
+
+      const mBmi = teksAsli.match(/bmi\s+(\d+)\s+(\d+)/i);
+      if (mBmi) return `bmi(${mBmi[1]}, ${mBmi[2]})`;
+
+      const mMap = teksAsli.match(/map\s+(\d+)\s*[\/\s]\s*(\d+)/i);
+      if (mMap) return `map(${mMap[1]}, ${mMap[2]})`;
+
+      return prevKonversi ? prevKonversi(teksAsli, teksTerjemah) : null;
+    };
+  }, 4200);
+});
+</script>
+<!-- ENSIKLOPEDIA & KALKULATOR ILMU EKONOMI LENGKAP (MIKRO, MAKRO, SAHAM, KUANTITATIF) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const presetSelect = document.getElementById('pilihPresetRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    if (!presetSelect || !inputRumus) return;
+
+    const DB_EKONOMI = {
+      'mikro': 'Ekonomi Mikro: Cabang ilmu ekonomi yang mempelajari perilaku individu, rumah tangga, dan perusahaan dalam mengalokasikan sumber daya terbatas serta pembentukan harga di pasar.',
+      'makro': 'Ekonomi Makro: Studi ekonomi skala nasional/global yang menganalisis PDB (GDP), tingkat inflasi, pengangguran, neraca perdagangan, serta kebijakan moneter dan fiskal.',
+      'inflasi': 'Inflasi: Kenaikan harga barang dan jasa secara umum dan terus-menerus dalam jangka waktu tertentu yang menurunkan daya beli mata uang.',
+      'deflasi': 'Deflasi: Penurunan tingkat harga umum barang dan jasa secara berkelanjutan akibat melemahnya permintaan agregat atau berkurangnya jumlah uang beredar.',
+      'resesi': 'Resesi Ekonomi: Penurunan aktivitas ekonomi yang signifikan secara luas dan berlangsung selama dua kuartal berturut-turut (pertumbuhan PDB negatif).',
+      'ihsg': 'Indeks Harga Saham Gabungan (IHSG): Indikator utama pergerakan harga seluruh saham yang tercatat di Bursa Efek Indonesia (BEI) sebagai cerminan kinerja pasar modal.',
+      'saham': 'Saham (Ekuitas): Bukti kepemilikan nilai sebuah perusahaan terbuka; keuntungan berasal dari selisih harga jual-beli (capital gain) dan pembagian laba (dividen).',
+      'moneter': 'Kebijakan Moneter: Langkah bank sentral (seperti Bank Indonesia) mengatur jumlah uang beredar dan suku bunga acuan untuk menjaga stabilitas nilai mata uang.',
+      'fiskal': 'Kebijakan Fiskal: Kebijakan pemerintah dalam mengatur pendapatan negara (pajak) dan belanja negara (APBN) untuk mengarahkan pertumbuhan ekonomi.',
+      'demand': 'Hukum Permintaan & Penawaran: Jika harga naik maka jumlah permintaan cenderung turun (ceteris paribus), sedangkan jumlah penawaran produsen cenderung naik.'
+    };
+
+    window.ZetaEconomicsLib = {
+      ekonomi: (kataKunci) => {
+        const q = String(kataKunci).toLowerCase().trim();
+        for (const [k, v] of Object.entries(DB_EKONOMI)) {
+          if (q.includes(k) || k.includes(q)) return v;
+        }
+        return `Konsep ekonomi "${kataKunci}" belum terdaftar. Coba: mikro, makro, inflasi, deflasi, resesi, ihsg, saham, moneter, fiskal, demand.`;
+      },
+      // Ekonomi Mikro & Bisnis
+      bep: (biayaTetap, hargaJual, biayaVariabel) => {
+        const margin = hargaJual - biayaVariabel;
+        if (margin <= 0) return 'Tidak impas (Harga jual <= biaya variabel)';
+        const unit = Math.ceil(biayaTetap / margin);
+        return `BEP = ${unit} unit (Omzet impas: ${(unit * hargaJual).toLocaleString('id-ID')})`;
+      },
+      elastisitas: (persenDeltaQ, persenDeltaP) => {
+        const ed = Math.abs(persenDeltaQ / persenDeltaP);
+        const sifat = ed > 1 ? 'Elastis (Sensitif harga)' : (ed < 1 ? 'Inelastis (Kebutuhan pokok)' : 'Elastis Uniter');
+        return `Ed = ${ed.toFixed(2)} (${sifat})`;
+      },
+      roi: (labaBersih, modalAwal) => {
+        const persen = (labaBersih / modalAwal) * 100;
+        return `ROI = ${persen.toFixed(2)}%`;
+      },
+      // Ekonomi Makro
+      pdb: (C, I, G, X, M) => {
+        const total = C + I + G + (X - M);
+        return `PDB = ${total.toLocaleString('id-ID')}`;
+      },
+      inflasi: (ihkSekarang, ihkLalu) => {
+        const laju = ((ihkSekarang - ihkLalu) / ihkLalu) * 100;
+        return `Laju Inflasi = ${laju.toFixed(2)}%`;
+      },
+      // Pasar Modal & Saham (1 Lot = 100 Lembar)
+      per: (hargaSaham, eps) => `PER = ${(hargaSaham / eps).toFixed(2)}x`,
+      roe: (labaBersih, ekuitas) => `ROE = ${((labaBersih / ekuitas) * 100).toFixed(2)}%`,
+      profitSaham: (hargaBeli, hargaJual, lot) => {
+        const lembar = lot * 100;
+        const selisih = (hargaJual - hargaBeli) * lembar;
+        const persen = ((hargaJual - hargaBeli) / hargaBeli) * 100;
+        return `Selisih Jual-Beli (${lot} lot): ${selisih >= 0 ? '+' : ''}${selisih.toLocaleString('id-ID')} (${persen.toFixed(2)}%)`;
+      },
+      // Keuangan Kuantitatif Tingkat Tinggi
+      bungaMajemuk: (pokok, bungaPersen, tahun) => {
+        const r = bungaPersen / 100;
+        const akhir = pokok * Math.pow(1 + r, tahun);
+        return `Nilai Akhir = ${Math.round(akhir).toLocaleString('id-ID')}`;
+      },
+      capm: (rfPersen, beta, rmPersen) => {
+        const er = rfPersen + beta * (rmPersen - rfPersen);
+        return `Expected Return CAPM = ${er.toFixed(2)}%`;
+      },
+      npv: (diskontoPersen, investasiAwal, ...arusKas) => {
+        const r = diskontoPersen / 100;
+        let pv = 0;
+        arusKas.forEach((cf, idx) => { pv += cf / Math.pow(1 + r, idx + 1); });
+        const nilaiNpv = pv - investasiAwal;
+        return `NPV = ${Math.round(nilaiNpv).toLocaleString('id-ID')} (${nilaiNpv > 0 ? 'Layak (+1)' : 'Tidak Layak (-1)'})`;
+      }
+    };
+    // Tambahkan Katalog Ilmu Ekonomi Lengkap ke Dropdown Kartu 2
+    if (!document.getElementById('grupEkonomiZeta')) {
+      const grupEko = document.createElement('optgroup');
+      grupEko.id = 'grupEkonomiZeta';
+      grupEko.label = '📈 ILMU EKONOMI: MIKRO, MAKRO, SAHAM/INDEKS & KUANTITATIF';
+      grupEko.innerHTML = `
+        <option value="EKO_KONSEP_MAKRO">Konsep Ekonomi Makro & Moneter: ekonomi("makro")</option>
+        <option value="EKO_KONSEP_IHSG">Konsep Indeks Saham (IHSG): ekonomi("ihsg")</option>
+        <option value="EKO_BEP">Mikro - Titik Impas Usaha (BEP): bep(10000000, 50000, 30000)</option>
+        <option value="EKO_ELASTIS">Mikro - Elastisitas Permintaan: elastisitas(-20, 10)</option>
+        <option value="EKO_PDB">Makro - Hitung PDB (C+I+G+X-M): pdb(500, 200, 150, 80, 60)</option>
+        <option value="EKO_INFLASI">Makro - Laju Inflasi (IHK 115 vs 110): inflasi(115, 110)</option>
+        <option value="EKO_SAHAM_LOT">Pasar Modal - Simulasi Jual-Beli 10 Lot: profitSaham(2000, 2350, 10)</option>
+        <option value="EKO_PER">Valuasi Saham - Rasio PER (Harga 4500, EPS 300): per(4500, 300)</option>
+        <option value="EKO_MAJEMUK">Kuantitatif - Bunga Majemuk 10 Juta (10%/thn, 5 thn): bungaMajemuk(10000000, 10, 5)</option>
+        <option value="EKO_CAPM">Kuantitatif - Model Risiko CAPM: capm(6, 1.2, 12)</option>
+        <option value="EKO_NPV">Kuantitatif - Kelayakan Proyek NPV: npv(10, 1000, 400, 500, 600)</option>
+      `;
+      presetSelect.insertBefore(grupEko, presetSelect.options[1]);
+    }
+
+    const CONTOH_EKONOMI = {
+      EKO_KONSEP_MAKRO: 'ekonomi("makro")',
+      EKO_KONSEP_IHSG: 'ekonomi("ihsg")',
+      EKO_BEP: 'bep(10000000, 50000, 30000)',
+      EKO_ELASTIS: 'elastisitas(-20, 10)',
+      EKO_PDB: 'pdb(500, 200, 150, 80, 60)',
+      EKO_INFLASI: 'inflasi(115, 110)',
+      EKO_SAHAM_LOT: 'profitSaham(2000, 2350, 10)',
+      EKO_PER: 'per(4500, 300)',
+      EKO_MAJEMUK: 'bungaMajemuk(10000000, 10, 5)',
+      EKO_CAPM: 'capm(6, 1.2, 12)',
+      EKO_NPV: 'npv(10, 1000, 400, 500, 600)'
+    };
+
+    presetSelect.addEventListener('change', () => {
+      if (CONTOH_EKONOMI[presetSelect.value]) {
+        inputRumus.value = CONTOH_EKONOMI[presetSelect.value];
+      }
+    });
+
+    // Perluas Parser Kartu 2 agar mengenal semua fungsi Ekonomi & Keuangan
+    const btnHitung = document.getElementById('btnHitungRumus');
+    if (btnHitung) {
+      btnHitung.addEventListener('click', () => {
+        if (/\b(ekonomi|bep|elastisitas|roi|pdb|inflasi|per|roe|profitSaham|bungaMajemuk|capm|npv)\s*\(/i.test(inputRumus.value)) {
+          inputRumus.value = inputRumus.value
+            .replace(/\bekonomi\s*\(/gi, 'window.ZetaEconomicsLib.ekonomi(')
+            .replace(/\bbep\s*\(/gi, 'window.ZetaEconomicsLib.bep(')
+            .replace(/\belastisitas\s*\(/gi, 'window.ZetaEconomicsLib.elastisitas(')
+            .replace(/\broi\s*\(/gi, 'window.ZetaEconomicsLib.roi(')
+            .replace(/\bpdb\s*\(/gi, 'window.ZetaEconomicsLib.pdb(')
+            .replace(/\binflasi\s*\(/gi, 'window.ZetaEconomicsLib.inflasi(')
+            .replace(/\bper\s*\(/gi, 'window.ZetaEconomicsLib.per(')
+            .replace(/\broe\s*\(/gi, 'window.ZetaEconomicsLib.roe(')
+            .replace(/\bprofitSaham\s*\(/gi, 'window.ZetaEconomicsLib.profitSaham(')
+            .replace(/\bbungaMajemuk\s*\(/gi, 'window.ZetaEconomicsLib.bungaMajemuk(')
+            .replace(/\bcapm\s*\(/gi, 'window.ZetaEconomicsLib.capm(')
+            .replace(/\bnpv\s*\(/gi, 'window.ZetaEconomicsLib.npv(');
+        }
+      }, true);
+    }
+
+    // Hubungkan pertanyaan Ekonomi dari Kartu 1 (Bahasa Manusia / Mikrofon)
+    const lastKonversi = window.konversiKalimatKeRumus;
+    window.konversiKalimatKeRumus = (teksAsli, teksTerjemah) => {
+      const mEko = teksAsli.match(/(?:ekonomi|jelaskan)\s+(mikro|makro|inflasi|deflasi|resesi|ihsg|saham|moneter|fiskal|demand)/i);
+      if (mEko) return `ekonomi("${mEko[1]}")`;
+
+      const mSaham = teksAsli.match(/(?:saham|profit|jual beli)\s+(\d+)\s+(\d+)\s+(\d+)/i);
+      if (mSaham) return `profitSaham(${mSaham[1]}, ${mSaham[2]}, ${mSaham[3]})`;
+
+      return lastKonversi ? lastKonversi(teksAsli, teksTerjemah) : null;
+    };
+  }, 4500);
+});
+</script>
+<!-- ENSIKLOPEDIA SEJARAH PERADABAN, BIOGRAFI ILMUWAN & PENGETAHUAN UMUM -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const presetSelect = document.getElementById('pilihPresetRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    if (!presetSelect || !inputRumus) return;
+
+    // 1. Database Tokoh Ilmuwan Dunia & Kontribusinya
+    const DB_ILMUWAN = {
+      'khawarizmi': 'Al-Khawarizmi (780–850 M): Matematikawan Persia di Baitul Hikmah Baghdad; dijuluki Bapak Aljabar (Al-Jabr) dan pencetus konsep Algoritma serta sistem angka desimal.',
+      'ibnu sina': 'Ibnu Sina / Avicenna (980–1037 M): Ilmuwan dan dokter penulis "Al-Qanun fi al-Tibb" (Canon of Medicine) yang menjadi rujukan utama kedokteran dunia selama berabad-abad.',
+      'newton': 'Sir Isaac Newton (1643–1727): Fisikawan dan matematikawan Inggris perumus Hukum Gerak Newton, Gravitasi Universal, Kalkulus, dan optika cahaya.',
+      'einstein': 'Albert Einstein (1879–1955): Fisikawan teoretis perumus Teori Relativitas Khusus dan Umum (E = mc²) serta efek fotolistrik yang melahirkan fisika kuantum.',
+      'tesla': 'Nikola Tesla (1856–1943): Penemu dan insinyur listrik perintis sistem arus bolak-balik (AC), motor induksi, kumparan Tesla, dan transmisi energi nirkabel.',
+      'curie': 'Marie Curie (1867–1934): Fisikawan dan kimiawan perintis penelitian radioaktivitas serta penemu unsur Polonium (Po) dan Radium (Ra); peraih 2 Hadiah Nobel.',
+      'galileo': 'Galileo Galilei (1564–1642): Astronom dan fisikawan Italia pelopor pengamatan teleskopik tata surya (bulan-bulan Jupiter) dan hukum gerak jatuh bebas.',
+      'turing': 'Alan Turing (1912–1954): Matematikawan Inggris pencetus Mesin Turing yang menjadi fondasi ilmu komputer modern, kriptografi, dan kecerdasan buatan (AI).',
+      'lovelace': 'Ada Lovelace (1815–1852): Matematikawan Inggris yang menulis algoritma pertama di dunia untuk mesin komputasi mekanis Charles Babbage (programmer pertama).',
+      'habibie': 'B.J. Habibie (1936–2019): Ilmuwan dirgantara Indonesia penemu "Teori Crack Progression" (Faktor Habibie) pada struktur pesawat terbang dan perancang N-250.'
+    };
+
+    // 2. Database Sejarah Peradaban & Revolusi Ilmu
+    const DB_SEJARAH = {
+      'mesopotamia': 'Peradaban Mesopotamia (±3500 SM): Peradaban tertua di lembah sungai Tigris-Efrat (Sumeria & Babilonia); penemu tulisan paku (Cuneiform), roda, sistem waktu 60 detik/menit, dan hukum Hammurabi.',
+      'mesir': 'Peradaban Mesir Kuno (±3100 SM): Peradaban lembah Sungai Nil yang mengembangkan arsitektur piramida, geometri ukur tanah, kalender matahari 365 hari, dan tulisan hieroglif.',
+      'yunani': 'Peradaban Yunani Kuno (±800–146 SM): Pusat lahirnya filsafat rasional, demokrasi, geometri Euklides, prinsip Archimedes, dan dasar metode ilmiah.',
+      'islam': 'Zaman Keemasan Islam / Baitul Hikmah (Abad ke-8 – ke-13 M): Era kemajuan pesat sains di Baghdad dan Kordoba dalam bidang aljabar, astronomi, optika (Ibnu al-Haytham), kimia, dan kedokteran.',
+      'renaisans': 'Era Renaisans Eropa (Abad ke-14 – ke-17): Masa kebangkitan kembali seni, literatur, eksplorasi samudra, dan revolusi ilmiah modern di Eropa.',
+      'industri': 'Revolusi Industri (1.0 s/d 4.0): Transformasi peradaban dari mesin uap (1.0), listrik & produksi massal (2.0), komputer & otomasi (3.0), hingga AI, IoT & komputasi cerdas (4.0).',
+      'nusantara': 'Sejarah Nusantara & Indonesia: Kejayaan maritim Sriwijaya (Abad ke-7) dan Majapahit (Abad ke-14) hingga Proklamasi Kemerdekaan Indonesia pada 17 Agustus 1945.'
+    };
+
+    // 3. Database Pengetahuan Umum & Kebumian
+    const DB_UMUM = {
+      'tata surya': 'Tata Surya: Sistem bintang yang berpusat pada Matahari dikelilingi 8 planet utama (Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, Neptunus).',
+      'bumi': 'Planet Bumi: Planet ketiga dari Matahari dengan usia ±4,54 miliar tahun, berotasi dalam 23 jam 56 menit, dan berevolusi dalam 365,25 hari; 71% permukaannya tertutup air.',
+      'atmosfer': 'Lapisan Atmosfer Bumi: Tersusun dari Troposfer (cuaca), Stratosfer (lapisan ozon), Mesosfer (pembakar meteor), Termosfer (aurora), dan Eksosfer (batas luar angkasa).',
+      'benua': '7 Benua Dunia: Asia (terluas), Afrika, Amerika Utara, Amerika Selatan, Antartika, Eropa, dan Australia/Oseania, dikelilingi 5 samudra utama.',
+      'cahaya': 'Kecepatan Cahaya (c): Bergerak di ruang hampa pada kecepatan mutlak 299.792.458 meter per detik (±300.000 km/detik), batas kecepatan tertinggi di alam semesta.'
+    };
+
+    window.ZetaHistoryGeneralLib = {
+      ilmuwan: (nama) => {
+        const q = String(nama).toLowerCase().trim();
+        for (const [k, v] of Object.entries(DB_ILMUWAN)) {
+          if (q.includes(k) || k.includes(q)) return v;
+        }
+        return `Tokoh "${nama}" belum terdaftar. Coba: khawarizmi, ibnu sina, newton, einstein, tesla, curie, galileo, turing, lovelace, habibie.`;
+      },
+      sejarah: (topik) => {
+        const q = String(topik).toLowerCase().trim();
+        for (const [k, v] of Object.entries(DB_SEJARAH)) {
+          if (q.includes(k) || k.includes(q)) return v;
+        }
+        return `Topik sejarah "${topik}" belum terdaftar. Coba: mesopotamia, mesir, yunani, islam, renaisans, industri, nusantara.`;
+      },
+      umum: (topik) => {
+        const q = String(topik).toLowerCase().trim();
+        for (const [k, v] of Object.entries(DB_UMUM)) {
+          if (q.includes(k) || k.includes(q)) return v;
+        }
+        return `Topik umum "${topik}" belum terdaftar. Coba: tata surya, bumi, atmosfer, benua, cahaya.`;
+      },
+      abad: (tahun) => {
+        const y = parseInt(tahun, 10);
+        if (isNaN(y) || y === 0) return 'Masukkan angka tahun valid (misal: 1945 atau -500 untuk SM)';
+        if (y < 0) return `Tahun ${Math.abs(y)} SM termasuk Abad ke-${Math.ceil(Math.abs(y) / 100)} Sebelum Masehi`;
+        return `Tahun ${y} M termasuk Abad ke-${Math.ceil(y / 100)} Masehi`;
+      }
+    };
+
+    // 4. Tambahkan Katalog Sejarah & Pengetahuan Umum ke Dropdown Kartu 2
+    if (!document.getElementById('grupSejarahUmumZeta')) {
+      const grupSej = document.createElement('optgroup');
+      grupSej.id = 'grupSejarahUmumZeta';
+      grupSej.label = '🏛️ SEJARAH PERADABAN, TOKOH ILMUWAN & PENGETAHUAN UMUM';
+      grupSej.innerHTML = `
+        <option value="SEJ_KHAWARIZMI">Ilmuwan - Al-Khawarizmi (Aljabar & Algoritma): ilmuwan("khawarizmi")</option>
+        <option value="SEJ_TESLA">Ilmuwan - Nikola Tesla (Listrik AC & Nirkabel): ilmuwan("tesla")</option>
+        <option value="SEJ_EINSTEIN">Ilmuwan - Albert Einstein (Relativitas): ilmuwan("einstein")</option>
+        <option value="SEJ_TURING">Ilmuwan - Alan Turing (Komputer & AI): ilmuwan("turing")</option>
+        <option value="SEJ_HABIBIE">Ilmuwan - B.J. Habibie (Dirgantara): ilmuwan("habibie")</option>
+        <option value="SEJ_MESOPOTAMIA">Peradaban Tertua Mesopotamia: sejarah("mesopotamia")</option>
+        <option value="SEJ_ISLAM">Zaman Keemasan Sains (Baitul Hikmah): sejarah("islam")</option>
+        <option value="SEJ_INDUSTRI">Revolusi Industri 1.0 s/d 4.0: sejarah("industri")</option>
+        <option value="SEJ_NUSANTARA">Sejarah Nusantara & Indonesia: sejarah("nusantara")</option>
+        <option value="UMUM_TATASURYA">Pengetahuan Umum - Tata Surya: umum("tata surya")</option>
+        <option value="UMUM_ABAD">Konversi Tahun 1945 ke Abad: abad(1945)</option>
+      `;
+      presetSelect.insertBefore(grupSej, presetSelect.options[1]);
+    }
+
+    const CONTOH_SEJARAH = {
+      SEJ_KHAWARIZMI: 'ilmuwan("khawarizmi")',
+      SEJ_TESLA: 'ilmuwan("tesla")',
+      SEJ_EINSTEIN: 'ilmuwan("einstein")',
+      SEJ_TURING: 'ilmuwan("turing")',
+      SEJ_HABIBIE: 'ilmuwan("habibie")',
+      SEJ_MESOPOTAMIA: 'sejarah("mesopotamia")',
+      SEJ_ISLAM: 'sejarah("islam")',
+      SEJ_INDUSTRI: 'sejarah("industri")',
+      SEJ_NUSANTARA: 'sejarah("nusantara")',
+      UMUM_TATASURYA: 'umum("tata surya")',
+      UMUM_ABAD: 'abad(1945)'
+    };
+
+    presetSelect.addEventListener('change', () => {
+      if (CONTOH_SEJARAH[presetSelect.value]) {
+        inputRumus.value = CONTOH_SEJARAH[presetSelect.value];
+      }
+    });
+
+    // 5. Perluas Parser Kartu 2 agar mengenal fungsi ilmuwan, sejarah, umum, abad
+    const btnHitung = document.getElementById('btnHitungRumus');
+    if (btnHitung) {
+      btnHitung.addEventListener('click', () => {
+        if (/\b(ilmuwan|sejarah|umum|abad)\s*\(/i.test(inputRumus.value)) {
+          inputRumus.value = inputRumus.value
+            .replace(/\bilmuwan\s*\(/gi, 'window.ZetaHistoryGeneralLib.ilmuwan(')
+            .replace(/\bsejarah\s*\(/gi, 'window.ZetaHistoryGeneralLib.sejarah(')
+            .replace(/\bumum\s*\(/gi, 'window.ZetaHistoryGeneralLib.umum(')
+            .replace(/\babad\s*\(/gi, 'window.ZetaHistoryGeneralLib.abad(');
+        }
+      }, true);
+    }
+
+    // 6. Hubungkan pertanyaan Sejarah, Tokoh Ilmuwan & Pengetahuan Umum dari Kartu 1
+    const prevKonv = window.konversiKalimatKeRumus;
+    window.konversiKalimatKeRumus = (teksAsli, teksTerjemah) => {
+      const mIlmuwan = teksAsli.match(/(?:siapa|ilmuwan|penemu|biografi)\s+([a-zA-Z\s\.]+)/i);
+      if (mIlmuwan) return `ilmuwan("${mIlmuwan[1].trim()}")`;
+
+      const mSejarah = teksAsli.match(/(?:sejarah|peradaban|revolusi)\s+([a-zA-Z\s]+)/i);
+      if (mSejarah) return `sejarah("${mSejarah[1].trim()}")`;
+
+      const mUmum = teksAsli.match(/(?:pengetahuan umum|umum|tentang)\s+([a-zA-Z\s]+)/i);
+      if (mUmum) return `umum("${mUmum[1].trim()}")`;
+
+      const mAbad = teksAsli.match(/tahun\s+(-?\d+)\s*abad/i);
+      if (mAbad) return `abad(${mAbad[1]})`;
+
+      return prevKonv ? prevKonv(teksAsli, teksTerjemah) : null;
+    };
+  }, 4800);
+});
+</script>
+<!-- ENSIKLOPEDIA & STUDIO KOMPUTASI SENI DAN BUDAYA LENGKAP -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const presetSelect = document.getElementById('pilihPresetRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    if (!presetSelect || !inputRumus) return;
+
+    // 1. Database Cabang Ilmu Seni (Rupa, Lukis, Suara/Musik, Tari, Sastra, Fesyen, Arsitektur)
+    const DB_SENI = {
+      'rupa': 'Seni Rupa: Cabang seni yang membentuk karya melalui media visual dan rabaan (titik, garis, bidang, bentuk, warna, tekstur); terbagi menjadi Seni Rupa Murni (lukis, patung) dan Terapan (desain, kriya).',
+      'lukis': 'Seni Lukis: Ekspresi estetika dua dimensi di atas kanvas atau media datar menggunakan pigmen warna; mencakup aliran Realisme, Impresionisme, Ekspresionisme, Kubisme, Surealisme, hingga Abstrak.',
+      'musik': 'Seni Musik & Suara: Pengolahan bunyi, nada, ritme, melodi, harmoni, dan dinamika vokal maupun instrumen untuk menciptakan komposisi akustik yang estetis.',
+      'suara': 'Seni Vokal & Tata Suara: Teknik olah vokal manusia (sopran, alto, tenor, bas) serta rekayasa akustik, timbre, dan resonansi gelombang bunyi.',
+      'fesyen': 'Seni Fesyen & Desain Mode: Seni merancang busana, tekstil, dan aksesori yang memadukan estetika bentuk, harmoni warna, siluet, serta identitas budaya dan tren zaman.',
+      'tari': 'Seni Tari: Ekspresi jiwa manusia melalui gerak tubuh yang ritmis, berpola ruang dan waktu, diiringi irama musik (tari tradisional, klasik, hingga kontemporer).',
+      'teater': 'Seni Teater & Drama: Seni pertunjukan kolaboratif yang memadukan seni peran (akting), naskah sastra, tata panggung, tata cahaya, busana, dan musik.',
+      'sastra': 'Seni Sastra: Seni mengolah kata dan bahasa imajinatif yang bernilai estetis dalam bentuk puisi, prosa (cerpen, novel), epos, dan naskah drama.',
+      'arsitektur': 'Seni Arsitektur: Perpaduan ilmu teknik konstruksi dan estetika ruang dalam merancang bangunan serta lingkungan binaan manusia.',
+      'patung': 'Seni Patung: Karya seni rupa tiga dimensi yang diciptakan melalui teknik memahat, memodel, mencetak, atau merakit bahan batu, kayu, logam, maupun tanah liat.',
+      'fotografi': 'Seni Fotografi & Sinematografi: Seni melukis dengan cahaya menggunakan kamera untuk mengabadikan komposisi visual, pencahayaan, dan cerita gerak.'
+    };
+
+    // 2. Database Warisan Budaya Nusantara & Dunia
+    const DB_BUDAYA = {
+      'batik': 'Batik Nusantara: Seni melukis motif simbolis di atas kain menggunakan malam (lilin panas) dan canting/cap; diakui UNESCO sebagai Warisan Budaya Takbenda Dunia asal Indonesia.',
+      'gamelan': 'Gamelan: Ansambel musik tradisional Indonesia (Jawa, Bali, Sunda) yang didominasi instrumen perkusi logam (gong, kenong, saron, gender) dengan tangga nada Slendro dan Pelog.',
+      'wayang': 'Wayang Kulit & Golek: Seni pertunjukan bayangan dan boneka tradisional yang memadukan seni rupa tatah sungging, sastra epik, filsafat hidup, dan iringan gamelan.',
+      'angklung': 'Angklung: Alat musik multitonal bernada ganda dari bambu asal Jawa Barat yang dimainkan dengan cara digoyangkan sehingga menghasilkan getaran harmonis.',
+      'saman': 'Tari Saman (Aceh): Seni tari komunal berkecepatan tinggi yang memadukan kekompakan gerak tangan, tepukan dada, dan syair tanpa iringan alat musik.',
+      'kriya': 'Seni Kriya & Tenun: Seni kerajinan tangan warisan leluhur (tenun ikat, songket, ukir kayu Jepara, keramik) yang memadukan keterampilan tinggi dan nilai budaya.'
+    };
+
+    // 3. Teori Warna & Frekuensi Nada Musik (Akustik)
+    const DB_WARNA = {
+      'merah': 'Merah (Primer): RGB(255, 0, 0) | HEX #FF0000 — Melambangkan energi, keberanian, dan fokus kuat (Komplementer: Hijau).',
+      'biru': 'Biru (Primer): RGB(0, 102, 255) | HEX #0066FF — Melambangkan ketenangan, kedalaman, dan stabilitas (Komplementer: Oranye).',
+      'kuning': 'Kuning (Primer): RGB(255, 215, 0) | HEX #FFD700 — Melambangkan kecerahan, optimisme, dan kreativitas (Komplementer: Ungu).',
+      'hijau': 'Hijau (Sekunder): RGB(16, 185, 129) | HEX #10B981 — Perpaduan Biru + Kuning; melambangkan harmoni alam dan keseimbangan.',
+      'ungu': 'Ungu / Violet (Sekunder): RGB(139, 92, 246) | HEX #8B5CF6 — Perpaduan Merah + Biru; melambangkan imajinasi, keanggunan, dan seni tinggi.',
+      'emas': 'Emas / Gold: RGB(245, 158, 11) | HEX #F59E0B — Warna identitas ZETA Core; melambangkan kemuliaan, presisi, dan kejayaan.'
+    };
+
+    const FREKUENSI_NADA = {
+      'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23,
+      'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25,
+      'DO': 261.63, 'RE': 293.66, 'MI': 329.63, 'FA': 349.23,
+      'SOL': 392.00, 'LA': 440.00, 'SI': 493.88
+    };
+
+    window.ZetaArtsCultureLib = {
+      seni: (cabang) => {
+        const q = String(cabang).toLowerCase().trim();
+        for (const [k, v] of Object.entries(DB_SENI)) {
+          if (q.includes(k) || k.includes(q)) return v;
+        }
+        return `Cabang seni "${cabang}" belum terdaftar. Coba: rupa, lukis, musik, suara, fesyen, tari, teater, sastra, arsitektur, patung, fotografi.`;
+      },
+      budaya: (topik) => {
+        const q = String(topik).toLowerCase().trim();
+        for (const [k, v] of Object.entries(DB_BUDAYA)) {
+          if (q.includes(k) || k.includes(q)) return v;
+        }
+        return `Budaya "${topik}" belum terdaftar. Coba: batik, gamelan, wayang, angklung, saman, kriya.`;
+      },
+      warna: (namaWarna) => {
+        const q = String(namaWarna).toLowerCase().trim();
+        for (const [k, v] of Object.entries(DB_WARNA)) {
+          if (q.includes(k) || k.includes(q)) return v;
+        }
+        return `Warna "${namaWarna}" belum terdaftar. Coba: merah, biru, kuning, hijau, ungu, emas.`;
+      },
+      nada: (not) => {
+        const key = String(not).toUpperCase().trim();
+        const hz = FREKUENSI_NADA[key];
+        if (!hz) return `Not "${not}" tidak dikenali. Gunakan: C4, D4, E4, F4, G4, A4, B4, C5 atau Do, Re, Mi, Fa, Sol, La, Si.`;
+        return hz; // Mengembalikan angka Hz agar langsung masuk ke Kartu 3 (Buzzer/Audio Hardware)
+      }
+    };
+
+    // 4. Tambahkan Katalog Seni & Budaya Lengkap ke Dropdown Kartu 2
+    if (!document.getElementById('grupSeniBudayaZeta')) {
+      const grupSeni = document.createElement('optgroup');
+      grupSeni.id = 'grupSeniBudayaZeta';
+      grupSeni.label = '🎨 KESENIAN & BUDAYA (RUPA, LUKIS, MUSIK, FESYEN, TARI, SASTRA)';
+      grupSeni.innerHTML = `
+        <option value="SENI_RUPA">Seni Rupa & Estetika Visual: seni("rupa")</option>
+        <option value="SENI_LUKIS">Seni Lukis & Aliran Kanvas: seni("lukis")</option>
+        <option value="SENI_MUSIK">Seni Musik & Vokal Suara: seni("musik")</option>
+        <option value="SENI_FESYEN">Seni Fesyen & Desain Mode: seni("fesyen")</option>
+        <option value="SENI_TARI">Seni Tari & Koreografi: seni("tari")</option>
+        <option value="SENI_SASTRA">Seni Sastra & Puisi: seni("sastra")</option>
+        <option value="SENI_ARSITEK">Seni Arsitektur & Ruang: seni("arsitektur")</option>
+        <option value="BUDAYA_BATIK">Budaya Nusantara - Batik UNESCO: budaya("batik")</option>
+        <option value="BUDAYA_GAMELAN">Budaya Nusantara - Gamelan: budaya("gamelan")</option>
+        <option value="SENI_WARNA">Teori Warna & Kode RGB (Emas): warna("emas")</option>
+        <option value="SENI_NADA_A4">Frekuensi Nada Standar A4 / La (Hz): nada("A4")</option>
+      `;
+      presetSelect.insertBefore(grupSeni, presetSelect.options[1]);
+    }
+
+    const CONTOH_SENI = {
+      SENI_RUPA: 'seni("rupa")',
+      SENI_LUKIS: 'seni("lukis")',
+      SENI_MUSIK: 'seni("musik")',
+      SENI_FESYEN: 'seni("fesyen")',
+      SENI_TARI: 'seni("tari")',
+      SENI_SASTRA: 'seni("sastra")',
+      SENI_ARSITEK: 'seni("arsitektur")',
+      BUDAYA_BATIK: 'budaya("batik")',
+      BUDAYA_GAMELAN: 'budaya("gamelan")',
+      SENI_WARNA: 'warna("emas")',
+      SENI_NADA_A4: 'nada("A4")'
+    };
+
+    presetSelect.addEventListener('change', () => {
+      if (CONTOH_SENI[presetSelect.value]) {
+        inputRumus.value = CONTOH_SENI[presetSelect.value];
+      }
+    });
+
+    // 5. Perluas Parser Kartu 2 agar mengenal fungsi seni, budaya, warna, nada
+    const btnHitung = document.getElementById('btnHitungRumus');
+    if (btnHitung) {
+      btnHitung.addEventListener('click', () => {
+        if (/\b(seni|budaya|warna|nada)\s*\(/i.test(inputRumus.value)) {
+          inputRumus.value = inputRumus.value
+            .replace(/\bseni\s*\(/gi, 'window.ZetaArtsCultureLib.seni(')
+            .replace(/\bbudaya\s*\(/gi, 'window.ZetaArtsCultureLib.budaya(')
+            .replace(/\bwarna\s*\(/gi, 'window.ZetaArtsCultureLib.warna(')
+            .replace(/\bnada\s*\(/gi, 'window.ZetaArtsCultureLib.nada(');
+        }
+      }, true);
+    }
+
+    // 6. Hubungkan pertanyaan Seni, Fesyen, Lukis, Suara & Budaya dari Kartu 1
+    const oldKonv = window.konversiKalimatKeRumus;
+    window.konversiKalimatKeRumus = (teksAsli, teksTerjemah) => {
+      const mSeni = teksAsli.match(/(?:seni|kesenian)\s+(rupa|lukis|musik|suara|fesyen|mode|fashion|tari|teater|sastra|arsitektur|patung|fotografi)/i);
+      if (mSeni) {
+        const key = /mode|fashion/i.test(mSeni[1]) ? 'fesyen' : mSeni[1];
+        return `seni("${key}")`;
+      }
+
+      const mBudaya = teksAsli.match(/(?:budaya|warisan)\s+(batik|gamelan|wayang|angklung|saman|kriya)/i);
+      if (mBudaya) return `budaya("${mBudaya[1]}")`;
+
+      const mWarna = teksAsli.match(/(?:warna|kode warna)\s+(merah|biru|kuning|hijau|ungu|emas)/i);
+      if (mWarna) return `warna("${mWarna[1]}")`;
+
+      const mNada = teksAsli.match(/(?:nada|frekuensi nada|not)\s+([a-gA-G][45]|do|re|mi|fa|sol|la|si)/i);
+      if (mNada) return `nada("${mNada[1]}")`;
+
+      return oldKonv ? oldKonv(teksAsli, teksTerjemah) : null;
+    };
+  }, 5100);
+});
+</script>
+<!-- ENSIKLOPEDIA OMNI-KNOWLEDGE ZETA: HUKUM, PSIKOLOGI, FILSAFAT, IT, ASTRONOMI & GEOGRAFI -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const presetSelect = document.getElementById('pilihPresetRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    if (!presetSelect || !inputRumus) return;
+
+    const DB_HUKUM = {
+      'konstitusi': 'Konstitusi & UUD 1945: Hukum dasar tertinggi negara yang mengatur kedaulatan rakyat, pembagian kekuasaan (eksekutif, legislatif, yudikatif), serta perlindungan hak warga negara.',
+      'pidana': 'Hukum Pidana: Cabang hukum publik yang mengatur perbuatan yang dilarang undang-undang demi ketertiban umum beserta sanksi pidananya.',
+      'perdata': 'Hukum Perdata: Cabang hukum yang mengatur hubungan, hak, dan kewajiban antarindividu atau badan hukum (perjanjian, kontrak, waris, dan hak milik).',
+      'ham': 'Hak Asasi Manusia (HAM): Hak dasar yang melekat secara kodrati pada setiap manusia sejak lahir, bersifat universal, dan wajib dilindungi oleh negara.',
+      'siber': 'Hukum Siber & Perlindungan Data: Regulasi transaksi elektronik, keamanan informasi, hak kekayaan intelektual digital (paten/hak cipta), dan privasi data.'
+    };
+
+    const DB_PSIKOLOGI_FILSAFAT = {
+      'kognitif': 'Psikologi Kognitif: Studi proses mental internal manusia meliputi cara berpikir, mengingat, memecahkan masalah, berbahasa, dan mengambil keputusan.',
+      'emosional': 'Kecerdasan Emosional (EQ): Kemampuan mengenali, memahami, mengelola emosi diri sendiri, serta berempati terhadap emosi orang lain.',
+      'logika': 'Filsafat Logika: Ilmu penalaran valid (deduktif dan induktif) untuk membedakan argumen yang benar secara rasional dari kesesatan berpikir.',
+      'epistemologi': 'Epistemologi: Cabang filsafat yang mengkaji asal-usul, struktur, metode, dan validitas ilmu pengetahuan manusia.',
+      'etika': 'Filsafat Etika: Kajian sistematis mengenai nilai moral, kebenaran tindakan, tanggung jawab, dan prinsip kebaikan dalam kehidupan maupun teknologi.'
+    };
+
+    const DB_TEKNOLOGI = {
+      'ai': 'Kecerdasan Buatan (AI): Simulasi kecerdasan manusia pada mesin melalui pembelajaran mesin (Machine Learning), jaringan saraf tiruan, dan pemrosesan bahasa alami.',
+      'ternary': 'Komputasi Ternary (-1, 0, +1): Sistem logika tiga keadaan (Balanced Ternary) yang lebih padat informasi dan hemat energi dibanding biner klasik (0 dan 1).',
+      'kriptografi': 'Kriptografi & Keamanan Siber: Ilmu menyandikan informasi menggunakan algoritma matematika (enkripsi simetris & asimetris) untuk menjaga kerahasiaan dan keaslian data.',
+      'iot': 'Internet of Things (IoT): Ekosistem perangkat fisik, sensor, dan mikrokontroler yang terhubung jaringan untuk bertukar data dan mengeksekusi perintah secara otomatis.',
+      'kuantum': 'Komputasi Kuantum: Paradigma komputasi yang memanfaatkan superposisi dan keterikatan kuantum (qubit) untuk menyelesaikan kalkulasi kompleks secara paralel.'
+    };
+
+    const DB_ASTRONOMI_GEOGRAFI = {
+      'lubang hitam': 'Lubang Hitam (Black Hole): Wilayah ruang-waktu dengan gravitasi ekstrem akibat keruntuhan bintang masif sehingga cahaya sekalipun tidak dapat lolos dari horizon peristiwanya.',
+      'bima sakti': 'Galaksi Bima Sakti (Milky Way): Galaksi spiral berbatang rumah bagi Tata Surya kita yang memuat 100–400 miliar bintang dengan diameter ±100.000 tahun cahaya.',
+      'big bang': 'Teori Big Bang: Model kosmologi standar yang menjelaskan asal-usul alam semesta yang mengembang dari keadaan sangat padat dan panas sekitar 13,8 miliar tahun lalu.',
+      'tektonik': 'Tektonik Lempeng: Teori geologi mengenai pergerakan kerak bumi (litosfer) yang membentuk pegunungan, palung samudra, gempa bumi, dan aktivitas vulkanik.',
+      'iklim': 'Iklim & Siklus Hidrologi: Pola cuaca jangka panjang atmosfer bumi yang digerakkan oleh radiasi matahari, rotasi bumi, arus laut, dan siklus penguapan-presipitasi air.'
+    };
+
+    window.ZetaOmniKnowledgeLib = {
+      hukum: (k) => {
+        const q = String(k).toLowerCase().trim();
+        for (const [key, val] of Object.entries(DB_HUKUM)) if (q.includes(key) || key.includes(q)) return val;
+        return `Topik hukum "${k}" belum terdaftar. Coba: konstitusi, pidana, perdata, ham, siber.`;
+      },
+      psikologi: (k) => {
+        const q = String(k).toLowerCase().trim();
+        for (const [key, val] of Object.entries(DB_PSIKOLOGI_FILSAFAT)) if (q.includes(key) || key.includes(q)) return val;
+        return `Topik psikologi/filsafat "${k}" belum terdaftar. Coba: kognitif, emosional, logika, epistemologi, etika.`;
+      },
+      teknologi: (k) => {
+        const q = String(k).toLowerCase().trim();
+        for (const [key, val] of Object.entries(DB_TEKNOLOGI)) if (q.includes(key) || key.includes(q)) return val;
+        return `Topik teknologi "${k}" belum terdaftar. Coba: ai, ternary, kriptografi, iot, kuantum.`;
+      },
+      astronomi: (k) => {
+        const q = String(k).toLowerCase().trim();
+        for (const [key, val] of Object.entries(DB_ASTRONOMI_GEOGRAFI)) if (q.includes(key) || key.includes(q)) return val;
+        return `Topik astronomi/geografi "${k}" belum terdaftar. Coba: lubang hitam, bima sakti, big bang, tektonik, iklim.`;
+      },
+      konversiBasis: (angkaDesimal, basis) => {
+        const n = Math.floor(Number(angkaDesimal));
+        const b = Math.floor(Number(basis));
+        if (isNaN(n) || b < 2 || b > 36) return 'Gunakan basis 2 (Biner), 8 (Oktal), atau 16 (Heksa)';
+        return `Desimal ${n} -> Basis-${b}: ${n.toString(b).toUpperCase()}`;
+      }
+    };
+    // Tambahkan Katalog 5 Pilar Ilmu Lanjutan ke Dropdown Kartu 2
+    if (!document.getElementById('grupOmniZeta')) {
+      const grupOmni = document.createElement('optgroup');
+      grupOmni.id = 'grupOmniZeta';
+      grupOmni.label = '🌐 HUKUM, PSIKOLOGI, FILSAFAT, IT, ASTRONOMI & GEOGRAFI';
+      grupOmni.innerHTML = `
+        <option value="OMNI_HUKUM_UUD">Hukum & Konstitusi Negara: hukum("konstitusi")</option>
+        <option value="OMNI_HUKUM_SIBER">Hukum Siber & Paten Digital: hukum("siber")</option>
+        <option value="OMNI_PSIKO_KOG">Psikologi Kognitif & Berpikir: psikologi("kognitif")</option>
+        <option value="OMNI_FIL_LOGIKA">Filsafat Logika & Penalaran: psikologi("logika")</option>
+        <option value="OMNI_IT_AI">Teknologi Informasi - AI & Neural: teknologi("ai")</option>
+        <option value="OMNI_IT_TERNARY">Teknologi - Komputasi Ternary: teknologi("ternary")</option>
+        <option value="OMNI_IT_KRIPTO">Keamanan Siber - Kriptografi: teknologi("kriptografi")</option>
+        <option value="OMNI_IT_BINER">Konverter Biner (255 ke Base-2): konversiBasis(255, 2)</option>
+        <option value="OMNI_ASTRO_BH">Astronomi - Lubang Hitam: astronomi("lubang hitam")</option>
+        <option value="OMNI_GEO_TEKTONIK">Geografi - Tektonik Lempeng: astronomi("tektonik")</option>
+      `;
+      presetSelect.insertBefore(grupOmni, presetSelect.options[1]);
+    }
+
+    const CONTOH_OMNI = {
+      OMNI_HUKUM_UUD: 'hukum("konstitusi")',
+      OMNI_HUKUM_SIBER: 'hukum("siber")',
+      OMNI_PSIKO_KOG: 'psikologi("kognitif")',
+      OMNI_FIL_LOGIKA: 'psikologi("logika")',
+      OMNI_IT_AI: 'teknologi("ai")',
+      OMNI_IT_TERNARY: 'teknologi("ternary")',
+      OMNI_IT_KRIPTO: 'teknologi("kriptografi")',
+      OMNI_IT_BINER: 'konversiBasis(255, 2)',
+      OMNI_ASTRO_BH: 'astronomi("lubang hitam")',
+      OMNI_GEO_TEKTONIK: 'astronomi("tektonik")'
+    };
+
+    presetSelect.addEventListener('change', () => {
+      if (CONTOH_OMNI[presetSelect.value]) {
+        inputRumus.value = CONTOH_OMNI[presetSelect.value];
+      }
+    });
+
+    // Perluas Parser Kartu 2 agar mengenal semua fungsi Omni-Knowledge
+    const btnHitung = document.getElementById('btnHitungRumus');
+    if (btnHitung) {
+      btnHitung.addEventListener('click', () => {
+        if (/\b(hukum|psikologi|filsafat|teknologi|astronomi|geografi|konversiBasis)\s*\(/i.test(inputRumus.value)) {
+          inputRumus.value = inputRumus.value
+            .replace(/\bhukum\s*\(/gi, 'window.ZetaOmniKnowledgeLib.hukum(')
+            .replace(/\b(psikologi|filsafat)\s*\(/gi, 'window.ZetaOmniKnowledgeLib.psikologi(')
+            .replace(/\bteknologi\s*\(/gi, 'window.ZetaOmniKnowledgeLib.teknologi(')
+            .replace(/\b(astronomi|geografi)\s*\(/gi, 'window.ZetaOmniKnowledgeLib.astronomi(')
+            .replace(/\bkonversiBasis\s*\(/gi, 'window.ZetaOmniKnowledgeLib.konversiBasis(');
+        }
+      }, true);
+    }
+
+    // Hubungkan pertanyaan Hukum, Psikologi, Filsafat, IT, Astronomi & Geografi dari Kartu 1
+    const prevOmniKonv = window.konversiKalimatKeRumus;
+    window.konversiKalimatKeRumus = (teksAsli, teksTerjemah) => {
+      const mHukum = teksAsli.match(/(?:hukum)\s+(konstitusi|pidana|perdata|ham|siber)/i);
+      if (mHukum) return `hukum("${mHukum[1]}")`;
+
+      const mPsiko = teksAsli.match(/(?:psikologi|filsafat)\s+(kognitif|emosional|logika|epistemologi|etika)/i);
+      if (mPsiko) return `psikologi("${mPsiko[1]}")`;
+
+      const mTek = teksAsli.match(/(?:teknologi|ilmu komputer)\s+(ai|ternary|kriptografi|iot|kuantum)/i);
+      if (mTek) return `teknologi("${mTek[1]}")`;
+
+      const mAstro = teksAsli.match(/(?:astronomi|geografi|angkasa|bumi)\s+(lubang hitam|bima sakti|big bang|tektonik|iklim)/i);
+      if (mAstro) return `astronomi("${mAstro[1]}")`;
+
+      const mBasis = teksAsli.match(/(?:biner|basis)\s+(\d+)/i);
+      if (mBasis) return `konversiBasis(${mBasis[1]}, 2)`;
+
+      return prevOmniKonv ? prevOmniKonv(teksAsli, teksTerjemah) : null;
+    };
+  }, 5400);
+});
+</script>
+<!-- ENSIKLOPEDIA & SIMULATOR PEMROGRAMAN DASAR HINGGA KECERDASAN BUATAN (AI) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const presetSelect = document.getElementById('pilihPresetRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    if (!presetSelect || !inputRumus) return;
+
+    // 1. Database Pemrograman Dasar & Paradigma
+    const DB_KODING = {
+      'variabel': 'Variabel & Tipe Data: Wadah penyimpanan nilai di memori komputer; mencakup Integer (bilangan bulat), Float (desimal), String (teks), Boolean (true/false), dan Trit (-1, 0, +1).',
+      'percabangan': 'Percabangan Logika (If-Else & Ternary): Pengambilan keputusan program berdasarkan kondisi tertentu (misal: jika suhu > 30 maka +1, jika normal 0, jika dingin -1).',
+      'perulangan': 'Perulangan (Looping For/While): Struktur kontrol untuk mengeksekusi blok kode secara berulang selama kondisi terpenuhi tanpa menulis kode berulang kali.',
+      'fungsi': 'Fungsi & Rekursi: Blok kode modular yang dapat dipanggil ulang dengan parameter masukan; rekursi terjadi saat fungsi memanggil dirinya sendiri untuk memecah masalah besar.',
+      'oop': 'Pemrograman Berorientasi Objek (OOP): Paradigma berbasis Class dan Object dengan 4 pilar utama: Enkapsulasi, Pewarisan (Inheritance), Polimorfisme, dan Abstraksi.',
+      'api': 'API (Application Programming Interface): Antarmuka penghubung antarperangkat lunak atau antara aplikasi ZETA di HP dengan server/mikrokontroler lewat JSON/HTTP/WebSocket.'
+    };
+
+    // 2. Database Struktur Data & Algoritma
+    const DB_STRUKTUR = {
+      'array': 'Array & List: Struktur data linear yang menyimpan kumpulan elemen secara berurutan di memori dan diakses cepat menggunakan indeks (O(1)).',
+      'stack': 'Stack (Tumpukan - LIFO): Struktur data Last-In First-Out di mana elemen terakhir yang masuk adalah yang pertama keluar (seperti tombol Undo).',
+      'queue': 'Queue (Antrean - FIFO): Struktur data First-In First-Out di mana data pertama yang masuk diproses lebih dulu (digunakan pada antrean paket transmisi).',
+      'hash': 'Hash Table / Dictionary: Struktur penyimpanan pasangan Kunci-Nilai (Key-Value) dengan kecepatan pencarian rata-rata O(1).',
+      'tree': 'Tree & Graph: Struktur data hierarkis (simpul & cabang) dan jaringan node yang digunakan untuk pohon keputusan, routing jaringan, dan peta jalur.',
+      'bigo': 'Notasi Big-O: Ukuran efisiensi waktu dan memori algoritma saat data membesar; dari tercepat O(1), O(log n), O(n), O(n log n), hingga O(n²).'
+    };
+
+    // 3. Database Kecerdasan Buatan (Machine Learning hingga Ternary LLM)
+    const DB_AI_LANJUT = {
+      'ml': 'Machine Learning (Pembelajaran Mesin): Cabang AI yang melatih komputer mengenali pola dari data tanpa diprogram aturan eksplisit satu per satu (Supervised, Unsupervised, Reinforcement).',
+      'neural': 'Artificial Neural Network (Jaringan Saraf Tiruan): Model komputasi yang meniru neuron otak biologis; terdiri dari Input Layer, Hidden Layer, Bobot (Weight), Bias, dan Fungsi Aktivasi.',
+      'deep': 'Deep Learning: Pembelajaran mesin berlapis dalam (Deep Neural Networks) seperti CNN (penglihatan komputer) dan RNN/LSTM (pemrosesan urutan & suara).',
+      'transformer': 'Arsitektur Transformer & Attention: Fondasi AI generatif modern (LLM) yang menggunakan mekanisme Self-Attention untuk memahami hubungan konteks antar-kata secara paralel.',
+      'ternary ai': 'Ternary Neural Network (BitNet 1.58-bit): Arsitektur AI ultra-efisien di mana setiap bobot neuron hanya bernilai {-1, 0, +1}, menggantikan perkalian berat dengan penjumlahan cepat.'
+    };
+
+    window.ZetaCodingAILib = {
+      koding: (topik) => {
+        const q = String(topik).toLowerCase().trim();
+        for (const [k, v] of Object.entries(DB_KODING)) if (q.includes(k) || k.includes(q)) return v;
+        return `Topik koding "${topik}" belum terdaftar. Coba: variabel, percabangan, perulangan, fungsi, oop, api.`;
+      },
+      struktur: (topik) => {
+        const q = String(topik).toLowerCase().trim();
+        for (const [k, v] of Object.entries(DB_STRUKTUR)) if (q.includes(k) || k.includes(q)) return v;
+        return `Struktur data "${topik}" belum terdaftar. Coba: array, stack, queue, hash, tree, bigo.`;
+      },
+      ai: (topik) => {
+        const q = String(topik).toLowerCase().trim();
+        for (const [k, v] of Object.entries(DB_AI_LANJUT)) if (q.includes(k) || k.includes(q)) return v;
+        return `Topik AI "${topik}" belum terdaftar. Coba: ml, neural, deep, transformer, ternary ai.`;
+      },
+      // Simulator Neuron Perceptron Ternary (-1, 0, +1)
+      neuron: (x1, w1, x2, w2, bias = 0) => {
+        const z = (x1 * w1) + (x2 * w2) + bias;
+        const aktivasiTernary = z > 0.2 ? '+1 (AKTIF / FIRE)' : (z < -0.2 ? '-1 (INHIBISI / INVERSI)' : '0 (NETRAL / DEADZONE)');
+        return `Z = ${z.toFixed(3)} → Output Ternary Neuron: ${aktivasiTernary}`;
+      },
+      sigmoid: (x) => Number((1 / (1 + Math.exp(-x))).toFixed(6)),
+      relu: (x) => Math.max(0, x),
+      bigo: (n) => {
+        n = Math.max(1, Math.floor(Number(n)));
+        return `n=${n} | O(1)=1 | O(log n)=${Math.round(Math.log2(n))} | O(n)=${n} | O(n²)=${n * n}`;
+      }
+    };
+
+
+    // 4. Tambahkan Katalog Pemrograman & Kecerdasan Buatan ke Dropdown Kartu 2
+    if (!document.getElementById('grupCodingAIZeta')) {
+      const grupCode = document.createElement('optgroup');
+      grupCode.id = 'grupCodingAIZeta';
+      grupCode.label = '🤖 PEMROGRAMAN DASAR, STRUKTUR DATA & KECERDASAN BUATAN (AI)';
+      grupCode.innerHTML = `
+        <option value="CODE_VAR">Dasar - Variabel & Tipe Data: koding("variabel")</option>
+        <option value="CODE_IF">Dasar - Percabangan Logika & Ternary: koding("percabangan")</option>
+        <option value="CODE_LOOP">Dasar - Perulangan (For/While): koding("perulangan")</option>
+        <option value="CODE_OOP">Paradigma - OOP (Object-Oriented): koding("oop")</option>
+        <option value="CODE_STRUKTUR">Struktur Data & Notasi Big-O: struktur("bigo")</option>
+        <option value="AI_ML">AI - Machine Learning: ai("ml")</option>
+        <option value="AI_TRANSFORMER">AI - Arsitektur Transformer & LLM: ai("transformer")</option>
+        <option value="AI_TERNARY">AI - Ternary Neural Network (-1,0,+1): ai("ternary ai")</option>
+        <option value="AI_NEURON">Simulator Neuron Perceptron: neuron(1, 0.8, 0.5, -0.4, 0.1)</option>
+        <option value="AI_SIGMOID">Fungsi Aktivasi Sigmoid(2.5): sigmoid(2.5)</option>
+        <option value="AI_BIGO">Simulasi Kompleksitas Big-O (n=100): bigo(100)</option>
+      `;
+      presetSelect.insertBefore(grupCode, presetSelect.options[1]);
+    }
+
+    const CONTOH_CODING = {
+      CODE_VAR: 'koding("variabel")',
+      CODE_IF: 'koding("percabangan")',
+      CODE_LOOP: 'koding("perulangan")',
+      CODE_OOP: 'koding("oop")',
+      CODE_STRUKTUR: 'struktur("bigo")',
+      AI_ML: 'ai("ml")',
+      AI_TRANSFORMER: 'ai("transformer")',
+      AI_TERNARY: 'ai("ternary ai")',
+      AI_NEURON: 'neuron(1, 0.8, 0.5, -0.4, 0.1)',
+      AI_SIGMOID: 'sigmoid(2.5)',
+      AI_BIGO: 'bigo(100)'
+    };
+
+    presetSelect.addEventListener('change', () => {
+      if (CONTOH_CODING[presetSelect.value]) {
+        inputRumus.value = CONTOH_CODING[presetSelect.value];
+      }
+    });
+
+    // 5. Perluas Parser Kartu 2 agar mengenal semua fungsi Pemrograman & AI
+    const btnHitung = document.getElementById('btnHitungRumus');
+    if (btnHitung) {
+      btnHitung.addEventListener('click', () => {
+        if (/\b(koding|struktur|ai|neuron|sigmoid|relu|bigo)\s*\(/i.test(inputRumus.value)) {
+          inputRumus.value = inputRumus.value
+            .replace(/\bkoding\s*\(/gi, 'window.ZetaCodingAILib.koding(')
+            .replace(/\bstruktur\s*\(/gi, 'window.ZetaCodingAILib.struktur(')
+            .replace(/\bai\s*\(/gi, 'window.ZetaCodingAILib.ai(')
+            .replace(/\bneuron\s*\(/gi, 'window.ZetaCodingAILib.neuron(')
+            .replace(/\bsigmoid\s*\(/gi, 'window.ZetaCodingAILib.sigmoid(')
+            .replace(/\brelu\s*\(/gi, 'window.ZetaCodingAILib.relu(')
+            .replace(/\bbigo\s*\(/gi, 'window.ZetaCodingAILib.bigo(');
+        }
+      }, true);
+    }
+
+    // 6. Hubungkan pertanyaan Pemrograman & AI dari Kartu 1 (Ketikan atau Mikrofon)
+    const prevCodingKonv = window.konversiKalimatKeRumus;
+    window.konversiKalimatKeRumus = (teksAsli, teksTerjemah) => {
+      const mKod = teksAsli.match(/(?:koding|pemrograman)\s+(variabel|percabangan|perulangan|fungsi|oop|api)/i);
+      if (mKod) return `koding("${mKod[1]}")`;
+
+      const mStr = teksAsli.match(/(?:struktur data|struktur)\s+(array|stack|queue|hash|tree|bigo)/i);
+      if (mStr) return `struktur("${mStr[1]}")`;
+
+      const mAi = teksAsli.match(/(?:kecerdasan buatan|arsitektur ai|ai)\s+(ml|neural|deep|transformer|ternary ai)/i);
+      if (mAi) return `ai("${mAi[1]}")`;
+
+      const mBigo = teksAsli.match(/bigo\s+(\d+)/i);
+      if (mBigo) return `bigo(${mBigo[1]})`;
+
+      return prevCodingKonv ? prevCodingKonv(teksAsli, teksTerjemah) : null;
+    };
+  }, 5700);
+});
+</script>
+
+<!-- ENSIKLOPEDIA HEWAN (ZOOLOGI), TUMBUHAN (BOTANI), STRUKTUR & PERKEMBANGBIAKAN -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const presetSelect = document.getElementById('pilihPresetRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    if (!presetSelect || !inputRumus) return;
+
+    // 1. Database Kerajaan Hewan (Zoologi & Klasifikasi)
+    const DB_HEWAN = {
+      'mamalia': 'Mamalia (Hewan Menyusui): Vertebrata berdarah panas (homoioterm), memiliki kelenjar susu, rambut/bulu, bernapas dengan paru-paru, dan jantung 4 ruang (contoh: manusia, paus, kelelawar, harimau).',
+      'aves': 'Aves (Burung & Unggas): Vertebrata berdarah panas bersayap dan berbulu, tulang berongga ringan, memiliki pundi-pundi udara untuk terbang, dan bertelur (ovipar).',
+      'reptil': 'Reptilia: Vertebrata berdarah dingin (poikiloterm) bersisik keras dari zat tanduk, bernapas dengan paru-paru (contoh: buaya, ular, penyu, komodo).',
+      'amfibi': 'Amfibi: Vertebrata yang hidup di dua alam (air dan darat); saat berudu bernapas dengan insang, saat dewasa dengan paru-paru dan kulit lembap (contoh: katak, salamander).',
+      'pisces': 'Pisces (Ikan): Vertebrata akuatik yang bernapas menggunakan insang, bergerak dengan sirip, memiliki gurat sisi pendeteksi tekanan air, dan tubuh bersisik berlendir.',
+      'serangga': 'Insekta / Arthropoda (Invertebrata): Hewan berbuku-buku tanpa tulang belakang dengan rangka luar (eksoskeleton) kitin, tubuh 3 bagian (kepala, dada, perut), dan bernapas dengan trakea.'
+    };
+
+    // 2. Database Kerajaan Tumbuhan & Struktur Organ (Botani)
+    const DB_TUMBUHAN = {
+      'struktur': 'Struktur Utama Tumbuhan: Terdiri dari Akar (penyerap air/mineral & penopang), Batang (jalur angkut & penegak), Daun (tempat fotosintesis & transpirasi lewat stomata), Bunga (alat reproduksi), serta Buah & Biji.',
+      'xilem floem': 'Jaringan Angkut Tumbuhan: Xilem mengangkut air dan mineral dari akar naik ke daun; Floem mengedarkan hasil fotosintesis (glukosa) dari daun ke seluruh bagian tumbuhan.',
+      'akar': 'Akar & Modifikasinya: Berfungsi menyerap air secara osmosis melalui rambut akar; terbagi menjadi akar tunggang (dikotil) dan akar serabut (monokotil).',
+      'daun': 'Daun & Kloroplas: Organ hijau mengandung klorofil untuk fotosintesis; memiliki epidermis, jaringan tiang (palisade), bunga karang (spons), dan mulut daun (stomata).',
+      'bunga': 'Struktur Bunga Lengkap: Terdiri dari kelopak (pelindung), mahkota (penarik penyerbuk), benang sari (alat kelamin jantan penghasil serbuk sari), dan putik (alat kelamin betina berisi bakal biji).',
+      'monokotil dikotil': 'Monokotil vs Dikotil: Monokotil berkeping biji satu, akar serabut, tulang daun sejajar (padi, jagung); Dikotil berkeping biji dua, akar tunggang, batang berkambium, tulang daun menyirip/menjari (mangga, jati).'
+    };
+
+    // 3. Database Teori Evolusi, Adaptasi & Ekologi
+    const DB_EVOLUSI = {
+      'evolusi': 'Teori Evolusi & Seleksi Alam (Darwin): Perubahan sifat terwariskan pada populasi makhluk hidup dari generasi ke generasi; individu yang paling adaptif terhadap lingkungan akan bertahan hidup dan mewariskan sifatnya.',
+      'adaptasi': '3 Jenis Adaptasi Makhluk Hidup: Adaptasi Morfologi (bentuk tubuh/paruh burung), Adaptasi Fisiologi (fungsi organ dalam/enzim), dan Adaptasi Tingkah Laku (migrasi, hibernasi, mimikri bunglon).',
+      'simbiosis': 'Simbiosis Ekosistem: Interaksi erat antarspesies — Mutualisme (saling menguntungkan: lebah & bunga), Komensalisme (satu untung satu netral: anggrek & pohon), Parasitisme (satu untung satu dirugikan: benalu).'
+    };
+
+    // 4. Database Cara Perkembangbiakan (Reproduksi Hewan & Tumbuhan)
+    const DB_BERKEMBANG = {
+      'ovipar': 'Ovipar (Bertelur): Perkembangbiakan hewan dengan mengeluarkan telur yang berisi cadangan makanan untuk embrio di luar tubuh induk (contoh: ayam, penyu, ikan, katak).',
+      'vivipar': 'Vivipar (Melahirkan): Perkembangbiakan hewan dengan pembuahan internal dan pertumbuhan embrio di dalam rahim induk melalui plasenta (contoh: sapi, kucing, lumba-lumba).',
+      'ovovivipar': 'Ovovivipar (Bertelur-Melahirkan): Telur menetas di dalam tubuh induk lalu anaknya keluar seperti melahirkan tanpa plasenta (contoh: ikan hiu, pari, ular boa, kadal).',
+      'metamorfosis': 'Metamorfosis: Perubahan bentuk tubuh bertahap pada hewan — Sempurna (Telur → Larva → Pupa/Kepompong → Imago, misal kupu-kupu) dan Tidak Sempurna (Telur → Nimfa → Imago, misal belalang).',
+      'vegetatif': 'Perkembangbiakan Vegetatif Tumbuhan: Reproduksi aseksual tanpa peleburan sel kelamin sehingga sifat anak sama persis dengan induk — Alami (tunas, umbi, rizoma, geragih) & Buatan (cangkok, stek, okulasi, kultur jaringan).',
+      'generatif': 'Perkembangbiakan Generatif Tumbuhan: Reproduksi seksual melalui penyerbukan (jatuhnya serbuk sari ke kepala putik) dan pembuahan ganda pada tumbuhan berbiji tertutup (Angiospermae).'
+    };
+
+    window.ZetaFloraFaunaLib = {
+      hewan: (k) => {
+        const q = String(k).toLowerCase().trim();
+        for (const [key, val] of Object.entries(DB_HEWAN)) if (q.includes(key) || key.includes(q)) return val;
+        return `Klasifikasi hewan "${k}" belum terdaftar. Coba: mamalia, aves, reptil, amfibi, pisces, serangga.`;
+      },
+      tumbuhan: (k) => {
+        const q = String(k).toLowerCase().trim();
+        for (const [key, val] of Object.entries(DB_TUMBUHAN)) if (q.includes(key) || key.includes(q)) return val;
+        return `Topik tumbuhan "${k}" belum terdaftar. Coba: struktur, xilem floem, akar, daun, bunga, monokotil dikotil.`;
+      },
+      evolusi: (k) => {
+        const q = String(k).toLowerCase().trim();
+        for (const [key, val] of Object.entries(DB_EVOLUSI)) if (q.includes(key) || key.includes(q)) return val;
+        return `Topik evolusi/ekologi "${k}" belum terdaftar. Coba: evolusi, adaptasi, simbiosis.`;
+      },
+      berkembang: (k) => {
+        const q = String(k).toLowerCase().trim();
+        for (const [key, val] of Object.entries(DB_BERKEMBANG)) if (q.includes(key) || key.includes(q)) return val;
+        return `Cara berkembang biak "${k}" belum terdaftar. Coba: ovipar, vivipar, ovovivipar, metamorfosis, vegetatif, generatif.`;
+      }
+    };
+    // 5. Tambahkan Katalog Ilmu Hewan & Tumbuhan ke Dropdown Kartu 2
+    if (!document.getElementById('grupFloraFaunaZeta')) {
+      const grupFF = document.createElement('optgroup');
+      grupFF.id = 'grupFloraFaunaZeta';
+      grupFF.label = '🦁🌿 ILMU HEWAN, TUMBUHAN, STRUKTUR, EVOLUSI & PERKEMBANGBIAKAN';
+      grupFF.innerHTML = `
+        <option value="FF_MAMALIA">Zoologi - Kelas Mamalia: hewan("mamalia")</option>
+        <option value="FF_REPTIL_AMFIBI">Zoologi - Kelas Amfibi & Reptil: hewan("amfibi")</option>
+        <option value="FF_STRUKTUR_TUMB">Botani - Struktur Utama Tumbuhan: tumbuhan("struktur")</option>
+        <option value="FF_XILEM">Botani - Jaringan Angkut Xilem & Floem: tumbuhan("xilem floem")</option>
+        <option value="FF_MONODIKOTIL">Botani - Monokotil vs Dikotil: tumbuhan("monokotil dikotil")</option>
+        <option value="FF_EVOLUSI">Teori Evolusi & Seleksi Alam Darwin: evolusi("evolusi")</option>
+        <option value="FF_ADAPTASI">3 Jenis Adaptasi & Simbiosis: evolusi("adaptasi")</option>
+        <option value="FF_OVOVIVIPAR">Reproduksi Hewan (Ovipar/Vivipar/Ovovivipar): berkembang("ovovivipar")</option>
+        <option value="FF_METAMORFOSIS">Siklus Metamorfosis Hewan: berkembang("metamorfosis")</option>
+        <option value="FF_VEGETATIF">Perkembangbiakan Vegetatif & Generatif Tumbuhan: berkembang("vegetatif")</option>
+      `;
+      presetSelect.insertBefore(grupFF, presetSelect.options[1]);
+    }
+
+    const CONTOH_FF = {
+      FF_MAMALIA: 'hewan("mamalia")',
+      FF_REPTIL_AMFIBI: 'hewan("amfibi")',
+      FF_STRUKTUR_TUMB: 'tumbuhan("struktur")',
+      FF_XILEM: 'tumbuhan("xilem floem")',
+      FF_MONODIKOTIL: 'tumbuhan("monokotil dikotil")',
+      FF_EVOLUSI: 'evolusi("evolusi")',
+      FF_ADAPTASI: 'evolusi("adaptasi")',
+      FF_OVOVIVIPAR: 'berkembang("ovovivipar")',
+      FF_METAMORFOSIS: 'berkembang("metamorfosis")',
+      FF_VEGETATIF: 'berkembang("vegetatif")'
+    };
+
+    presetSelect.addEventListener('change', () => {
+      if (CONTOH_FF[presetSelect.value]) {
+        inputRumus.value = CONTOH_FF[presetSelect.value];
+      }
+    });
+
+    // 6. Perluas Parser Kartu 2 agar mengenal fungsi hewan, tumbuhan, evolusi, berkembang
+    const btnHitung = document.getElementById('btnHitungRumus');
+    if (btnHitung) {
+      btnHitung.addEventListener('click', () => {
+        if (/\b(hewan|tumbuhan|evolusi|berkembang)\s*\(/i.test(inputRumus.value)) {
+          inputRumus.value = inputRumus.value
+            .replace(/\bhewan\s*\(/gi, 'window.ZetaFloraFaunaLib.hewan(')
+            .replace(/\btumbuhan\s*\(/gi, 'window.ZetaFloraFaunaLib.tumbuhan(')
+            .replace(/\bevolusi\s*\(/gi, 'window.ZetaFloraFaunaLib.evolusi(')
+            .replace(/\bberkembang\s*\(/gi, 'window.ZetaFloraFaunaLib.berkembang(');
+        }
+      }, true);
+    }
+
+    // 7. Hubungkan pertanyaan Hewan, Tumbuhan, Evolusi & Perkembangbiakan dari Kartu 1
+    const prevFFKonv = window.konversiKalimatKeRumus;
+    window.konversiKalimatKeRumus = (teksAsli, teksTerjemah) => {
+      const mHewan = teksAsli.match(/(?:hewan|zoologi|kelas)\s+(mamalia|aves|reptil|amfibi|pisces|serangga)/i);
+      if (mHewan) return `hewan("${mHewan[1]}")`;
+
+      const mTumb = teksAsli.match(/(?:tumbuhan|botani|organ tumbuhan)\s+(struktur|xilem floem|akar|daun|bunga|monokotil dikotil)/i);
+      if (mTumb) return `tumbuhan("${mTumb[1]}")`;
+
+      const mEvo = teksAsli.match(/(?:teori|ilmu)\s+(evolusi|adaptasi|simbiosis)/i);
+      if (mEvo) return `evolusi("${mEvo[1]}")`;
+
+      const mBerk = teksAsli.match(/(?:berkembang biak|reproduksi|perkembangbiakan)\s+(ovipar|vivipar|ovovivipar|metamorfosis|vegetatif|generatif)/i);
+      if (mBerk) return `berkembang("${mBerk[1]}")`;
+
+      return prevFFKonv ? prevFFKonv(teksAsli, teksTerjemah) : null;
+    };
+  }, 6000);
+});
+</script>
 
 </body>
 </html>
