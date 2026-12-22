@@ -3926,6 +3926,167 @@ window.addEventListener('load', () => {
   }, 900);
 });
 </script>
- 
+
+  <!-- PERLUASAN MESIN KOSAKATA & LOGIKA LANGSUNG (TANPA SYARAT) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const kartuKosakata = document.getElementById('inputKalimatZeta')?.closest('.card');
+    const btnAnalisis = document.getElementById('btnPahamiKalimat');
+    const hasilBox = document.getElementById('hasilKosakata');
+    if (!kartuKosakata || !btnAnalisis || document.getElementById('btnTambahKosakata')) return;
+
+    // Tambahkan tombol "+ Tambah Kata" di sebelah tombol Analisis
+    const barisTombol = document.createElement('div');
+    barisTombol.style.cssText = 'display:flex; gap:6px; margin-top:8px;';
+    btnAnalisis.style.marginTop = '0';
+    btnAnalisis.style.flex = '2';
+
+    const btnTambah = document.createElement('button');
+    btnTambah.id = 'btnTambahKosakata';
+    btnTambah.type = 'button';
+    btnTambah.textContent = '➕ TAMBAH KATA';
+    btnTambah.style.cssText = 'flex:1; padding:10px; background:#1e293b; color:#f59e0b; font-weight:bold; border:1px solid #f59e0b; border-radius:8px; font-size:11px;';
+
+    btnAnalisis.parentNode.insertBefore(barisTombol, btnAnalisis);
+    barisTombol.appendChild(btnAnalisis);
+    barisTombol.appendChild(btnTambah);
+
+    // Kamus Bawaan Luas (Tanpa Syarat / Perintah Langsung)
+    const KAMUS_DEFAULT = {
+      positif: [
+        'nyalakan','hidupkan','aktifkan','buka','maju','jalan','jalankan','gas','naikkan',
+        'tambah','tingkatkan','putar','dorong','angkat','kunci','kirim','eksekusi','mulai',
+        'start','on','run','open','forward','up','boost','enable','terangi','semprot','gerakkan'
+      ],
+      negatif: [
+        'matikan','hentikan','tutup','mundur','stop','turunkan','kurangi','pelankan',
+        'lepas','cabut','putus','reset','batal','batalkan','off','close','back',
+        'reverse','down','halt','disable','kill','padamkan','rem','mundurkan'
+      ],
+      netral: [
+        'tahan','diam','tunggu','baca','cek','pantau','ukur','scan','pindai',
+        'periksa','siaga','standby','hold','wait','read','check','status','ping','lihat'
+      ],
+      objek: {
+        'motor': 'PIN_MOTOR_1', 'roda': 'PIN_MOTOR_DRIVE', 'dinamo': 'PIN_MOTOR_1',
+        'servo': 'PIN_SERVO_4', 'lengan': 'PIN_ARM_SERVO', 'arm': 'PIN_ARM_SERVO',
+        'pintu': 'PIN_DOOR_SERVO', 'gerbang': 'PIN_GATE_SERVO', 'katup': 'PIN_VALVE_7',
+        'valve': 'PIN_VALVE_7', 'lampu': 'PIN_LED_2', 'led': 'PIN_LED_2',
+        'senter': 'PIN_LED_2', 'kipas': 'PIN_FAN_5', 'fan': 'PIN_FAN_5',
+        'pompa': 'PIN_PUMP_6', 'air': 'PIN_PUMP_6', 'relay': 'PIN_RELAY_8',
+        'saklar': 'PIN_RELAY_8', 'buzzer': 'PIN_BUZZER_9', 'alarm': 'PIN_BUZZER_9',
+        'bel': 'PIN_BUZZER_9', 'kamera': 'CAM_MODULE_0', 'suhu': 'SENSOR_TEMP_A0',
+        'jarak': 'SENSOR_DIST_A1', 'ultrasonik': 'SENSOR_DIST_A1', 'baterai': 'SENSOR_VOLT_A2',
+        'qyu': 'QYU_CHIP_38', 'chip': 'QYU_CHIP_38', 'robot': 'QYU_CORE_ALL',
+        'semua': 'ALL_GPIO_BUS', 'all': 'ALL_GPIO_BUS'
+      }
+    };
+
+    const muatKamus = () => {
+      const kustom = JSON.parse(localStorage.getItem('ZETA_KAMUS_KUSTOM') || '{"positif":[],"negatif":[],"netral":[],"objek":{}}');
+      return {
+        positif: [...new Set([...KAMUS_DEFAULT.positif, ...(kustom.positif || [])])],
+        negatif: [...new Set([...KAMUS_DEFAULT.negatif, ...(kustom.negatif || [])])],
+        netral: [...new Set([...KAMUS_DEFAULT.netral, ...(kustom.netral || [])])],
+        objek: { ...KAMUS_DEFAULT.objek, ...(kustom.objek || {}) }
+      };
+    };
+
+    // Fitur Tambah Kosakata Baru oleh Pengguna
+    btnTambah.addEventListener('click', () => {
+      const kataBaru = prompt('Ketik kata baru (contoh: siram, belok, laser):');
+      if (!kataBaru || !kataBaru.trim()) return;
+      const k = kataBaru.trim().toLowerCase();
+      const jenis = prompt('Pilih jenis kata untuk "' + k + '":\nKetik +1 (Aksi Nyala/Maju)\nKetik -1 (Aksi Mati/Mundur)\nKetik 0 (Aksi Cek/Tahan)\nAtau ketik nama PIN objek (misal: PIN_LASER_12):');
+      if (!jenis) return;
+
+      const kustom = JSON.parse(localStorage.getItem('ZETA_KAMUS_KUSTOM') || '{"positif":[],"negatif":[],"netral":[],"objek":{}}');
+      const j = jenis.trim();
+      if (j === '+1' || j === '1') kustom.positif.push(k);
+      else if (j === '-1') kustom.negatif.push(k);
+      else if (j === '0') kustom.netral.push(k);
+      else kustom.objek[k] = j.toUpperCase();
+
+      localStorage.setItem('ZETA_KAMUS_KUSTOM', JSON.stringify(kustom));
+      hasilBox.innerHTML = `✅ Kata <b style="color:#fbbf24;">"${k}"</b> berhasil ditambahkan ke kamus ZETA!`;
+    });
+    // Ganti handler tombol Analisis dengan mesin pemahaman langsung yang diperluas
+    const btnAnalisisBaru = btnAnalisis.cloneNode(true);
+    btnAnalisis.parentNode.replaceChild(btnAnalisisBaru, btnAnalisis);
+
+    btnAnalisisBaru.addEventListener('click', () => {
+      const teksAsli = document.getElementById('inputKalimatZeta').value.trim();
+      if (!teksAsli) return;
+      const teks = teksAsli.toLowerCase();
+      const kamus = muatKamus();
+
+      // 1. Deteksi Kata Kerja & Bobot Ternary (+1 / 0 / -1)
+      let ternary = 0;
+      let kataTerdeteksi = 'observasi';
+      let labelNiat = 'NETRAL / BACA STATUS (0)';
+
+      const cocokPos = kamus.positif.find(w => new RegExp('\\b' + w + '\\b').test(teks) || teks.includes(w));
+      const cocokNeg = kamus.negatif.find(w => new RegExp('\\b' + w + '\\b').test(teks) || teks.includes(w));
+      const cocokNet = kamus.netral.find(w => new RegExp('\\b' + w + '\\b').test(teks) || teks.includes(w));
+
+      if (cocokNeg) {
+        ternary = -1;
+        kataTerdeteksi = cocokNeg;
+        labelNiat = 'INVERSI / MATIKAN (-1)';
+      } else if (cocokPos) {
+        ternary = 1;
+        kataTerdeteksi = cocokPos;
+        labelNiat = 'EKSEKUSI AKTIF (+1)';
+      } else if (cocokNet) {
+        ternary = 0;
+        kataTerdeteksi = cocokNet;
+        labelNiat = 'NETRAL / SIAGA (0)';
+      }
+
+      // 2. Deteksi Semua Objek Hardware yang Disebut dalam Kalimat
+      const daftarObjek = [];
+      for (const [namaKata, pinTarget] of Object.entries(kamus.objek)) {
+        if (teks.includes(namaKata) && !daftarObjek.includes(pinTarget)) {
+          daftarObjek.push(pinTarget);
+        }
+      }
+      const targetUtama = daftarObjek.length > 0 ? daftarObjek.join('+') : 'QYU_GENERAL_BUS';
+
+      // 3. Deteksi Intensitas / Angka / Keterangan Kecepatan
+      let nilaiAksi = ternary === 1 ? 1 : 0;
+      let keteranganNilai = 'Standar';
+      const angkaMatch = teks.match(/-?\d+(\.\d+)?/);
+
+      if (angkaMatch) {
+        nilaiAksi = parseFloat(angkaMatch[0]);
+        keteranganNilai = `${nilaiAksi} (Angka Langsung)`;
+      } else if (teks.includes('penuh') || teks.includes('maksimal') || teks.includes('full') || teks.includes('kencang')) {
+        nilaiAksi = 255;
+        keteranganNilai = '255 (Maksimal / Full)';
+      } else if (teks.includes('setengah') || teks.includes('sedang') || teks.includes('half')) {
+        nilaiAksi = 128;
+        keteranganNilai = '128 (Setengah / Medium)';
+      } else if (teks.includes('pelan') || teks.includes('lambat') || teks.includes('rendah') || teks.includes('low')) {
+        nilaiAksi = 64;
+        keteranganNilai = '64 (Pelan / Low)';
+      }
+
+      // 4. Tampilkan Hasil Pemahaman & Langsung Perbarui Kotak Tindakan Kartu 3
+      const tStr = ternary > 0 ? '+1' : String(ternary);
+      hasilBox.innerHTML =
+        `Kata Kunci     : <b style="color:#fbbf24;">"${kataTerdeteksi}"</b> → <b>${tStr} (${labelNiat})</b><br>` +
+        `Target Objek   : <b style="color:#10b981;">${targetUtama}</b><br>` +
+        `Intensitas/Val : <b>${keteranganNilai}</b>`;
+
+      const outTindakan = document.getElementById('outputTindakanHW');
+      if (outTindakan) {
+        outTindakan.value = `EXEC_ZETA { TERNARY: ${tStr}, CMD: "${kataTerdeteksi.toUpperCase()}", TARGET: "${targetUtama}", VAL: ${nilaiAksi}, MODE: "DIRECT_ACTION" };`;
+      }
+    });
+  }, 950);
+});
+</script>
+
 </body>
 </html>
