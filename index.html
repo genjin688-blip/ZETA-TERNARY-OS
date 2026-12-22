@@ -5513,6 +5513,94 @@ window.addEventListener('load', () => {
 });
 </script>
 
+<!-- JEMBATAN OTOMATIS KARTU 1 (BAHASA) -> KARTU 2 (RUMUS) -> KARTU 3 (HARDWARE) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const inputKalimat = document.getElementById('inputKalimatZeta');
+    const hasilKataBox = document.getElementById('hasilKosakata');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    const btnHitung = document.getElementById('btnHitungRumus');
+    if (!inputKalimat || !hasilKataBox || !inputRumus || !btnHitung) return;
+
+    // Fungsi mengubah kalimat bahasa alami menjadi ekspresi rumus siap hitung
+    window.konversiKalimatKeRumus = (teksAsli, teksTerjemah) => {
+      const gabung = `${teksAsli} ${teksTerjemah}`.toLowerCase();
+
+      // Cek apakah kalimat ini mengandung niat berhitung / rumus
+      const adaNiatHitung = /hitung|berapa|jumlah|kalkulasi|tambah|kurang|kali|bagi|akar|pangkat|kuadrat|faktorial|fibonacci|prima|ternary|limit|deret|sinus|kosinus|tangen|logaritma|pwm|adc|ohm|energi|gaya|kalor|calculate|compute|math|plus|minus|times|divided|square root|power|factorial/i.test(gabung)
+        || /\d+\s*[\+\-\*\/x×÷:\^]\s*\d+/.test(teksAsli);
+
+      if (!adaNiatHitung) return null;
+
+      // Jika user menulis langsung simbol matematika di dalam kalimat (misal: "hitung 578-5287265+977651893:87266526x83")
+      const ekstrakEkspresi = teksAsli.match(/([0-9a-zA-Z√\(\)\[\]\.\+\-\*\/x×÷:\^%,\s"]+)/g);
+      if (ekstrakEkspresi) {
+        const kandidat = ekstrakEkspresi.sort((a, b) => b.length - a.length)[0].trim();
+        if (/[0-9]/.test(kandidat) && /[\+\-\*\/x×÷:\^\(\)√]/.test(kandidat)) {
+          return kandidat;
+        }
+      }
+
+      // Terjemahkan kata-kata operasi matematika bahasa manusia ke simbol rumus
+      let bersih = teksAsli.toLowerCase()
+        .replace(/tolong|coba|hitunglah|hitungkan|hitung|berapakah|berapa|hasil dari|nilai dari|calculate|what is|compute/g, '')
+        .replace(/\bditambah\b|\btambah\b|\bplus\b/g, '+')
+        .replace(/\bdikurangi\b|\bdikurang\b|\bkurang\b|\bminus\b/g, '-')
+        .replace(/\bdikalikan\b|\bdikali\b|\bkali\b|\btimes\b|\bmultiplied by\b/g, '*')
+        .replace(/\bdibagi\b|\bbagi\b|\bdivided by\b/g, '/')
+        .replace(/\bpangkat\b|\bto the power of\b/g, '^')
+        .replace(/\bkuadrat\b|\bsquared\b/g, '^2')
+        .replace(/\bkubik\b|\bcubed\b/g, '^3')
+        .replace(/\bakar dari\b|\bakar kuadrat\b|\bakar\b|\bsquare root of\b/g, 'akar')
+        .replace(/\bfaktorial dari\b|\bfaktorial\b|\bfactorial\b/g, 'faktorial')
+        .replace(/\bfibonacci ke\b|\bfibonacci\b/g, 'fibonacci')
+        .replace(/\bcek prima\b|\bprima\b|\bprime\b/g, 'prima')
+        .replace(/\bkonversi ternary\b|\bternary\b/g, 'ternary')
+        .trim();
+
+      // Bungkus fungsi tanpa kurung (misal: "akar 144" -> "akar(144)", "faktorial 7" -> "faktorial(7)")
+      bersih = bersih.replace(/\b(akar|faktorial|fibonacci|prima|ternary|sin|cos|tan|log10|ln)\s+(-?\d+(\.\d+)?)/g, '$1($2)');
+
+      // Sisakan hanya karakter matematis yang valid
+      const hasilRumus = bersih.replace(/[^0-9a-zA-Z\.\+\-\*\/\(\)\^\s]/g, '').trim();
+      return /[0-9]/.test(hasilRumus) ? hasilRumus : null;
+    };
+    // Pantau setiap kali Kartu 1 selesai menganalisis kalimat
+    const jembatanObserver = new MutationObserver(() => {
+      const isiKata = hasilKataBox.innerHTML || '';
+      if (!isiKata.includes('Pemahaman Niat') || hasilKataBox.dataset.jembatanAktif) return;
+
+      hasilKataBox.dataset.jembatanAktif = '1';
+      setTimeout(() => { delete hasilKataBox.dataset.jembatanAktif; }, 600);
+
+      const teksAsli = inputKalimat.value.trim();
+      const teksTerjemah = hasilKataBox.querySelector('b[style*="#f8fafc"]')?.textContent?.replace(/"/g, '') || teksAsli;
+      const ekspresiSiap = window.konversiKalimatKeRumus(teksAsli, teksTerjemah);
+
+      if (ekspresiSiap) {
+        // Masukkan rumus otomatis ke Kartu 2 dan langsung tekan tombol Hitung
+        inputRumus.value = ekspresiSiap;
+        hasilKataBox.innerHTML += `<br><span style="color:#fbbf24;">⚡ Meneruskan rumus "${ekspresiSiap}" ke Kartu 2...</span>`;
+
+        setTimeout(() => {
+          btnHitung.click();
+
+          // Bacakan hasil perhitungan secara lisan setelah Kartu 2 selesai menghitung
+          setTimeout(() => {
+            const hasilCalc = document.getElementById('hasilRumus')?.querySelector('b')?.textContent;
+            if (hasilCalc && window.zetaBicara) {
+              window.zetaBicara(`Hasil perhitungan adalah ${hasilCalc}`);
+            }
+          }, 150);
+        }, 120);
+      }
+    });
+
+    jembatanObserver.observe(hasilKataBox, { childList: true });
+  }, 3100);
+});
+</script>
 
 </body>
 </html>
