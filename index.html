@@ -7083,27 +7083,19 @@ window.addEventListener('load', () => {
   }, 1800);
 });
 
-// Sistem Suara ZETA (Kompatibel Chrome & APK WebView)
 function bicaraZeta(teksManual) {
-  // Ambil teks dari hasil analisis biru muda, atau dari kotak ketik
   const kotakHasil = document.querySelector('#hasilKosakata, .terminal-output, pre');
   const kotakInput = document.querySelector('input[type="text"]');
   
   let teks = teksManual || (kotakHasil && kotakHasil.innerText.trim()) || (kotakInput && kotakInput.value.trim()) || "Sistem Zeta siap";
-  
-  // Rapikan teks agar enak dibaca suara
   teks = teks.replace(/[\[\]\=\|\_\-\>\<\*\#]/g, ' ').replace(/\s+/g, ' ').trim();
 
-  // LAPIS 1: Coba pakai suara bawaan HP (Chrome / WebView yang mendukung)
+  // LAPIS 1: Suara bawaan HP
   if ('speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
       const ucapan = new SpeechSynthesisUtterance(teks);
       ucapan.lang = 'id-ID';
-      ucapan.rate = 1.0;
-      ucapan.pitch = 0.9;
-      
-      // Cek apakah mesin suara benar-benar tersedia di APK
       if (window.speechSynthesis.getVoices().length > 0) {
         window.speechSynthesis.speak(ucapan);
         return;
@@ -7111,20 +7103,20 @@ function bicaraZeta(teksManual) {
     } catch (e) {}
   }
 
-  // LAPIS 2: Pemutar Audio TTS khusus APK WebView (Butuh internet)
+  // LAPIS 2: Suara Online Google Translate TTS (Aman untuk APK)
   try {
     const teksPendek = encodeURIComponent(teks.substring(0, 180));
-        const audio = new Audio("https://google.com" + teksPendek);
-
+    const urlSuara = "https://" + "https://google.com" + teksPendek;
+    const audio = new Audio(urlSuara);
     audio.play().catch(() => {
-      bunyiBeepZeta(); // Jika offline, pindah ke Lapis 3
+      bunyiBeepZeta();
     });
   } catch (e) {
     bunyiBeepZeta();
   }
 }
 
-// LAPIS 3: Suara Sintetis Offline (Jika HP tanpa internet)
+// LAPIS 3: Suara Sintetis Offline
 function bunyiBeepZeta() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -7142,14 +7134,30 @@ function bunyiBeepZeta() {
   } catch (e) {}
 }
 
-// Hubungkan otomatis ke tombol bicara biru (#btnBicara)
-document.addEventListener('DOMContentLoaded', () => {
-  const btnBicara = document.getElementById('btnBicara');
-  if (btnBicara) {
-    btnBicara.onclick = () => bicaraZeta();
+// Tangkap klik tombol biru secara langsung
+(function pasangTombolSuara() {
+  const btn = document.getElementById('btnBicara');
+  if (btn) {
+    btn.removeAttribute('onclick');
+    btn.addEventListener('click', (e) => { e.preventDefault(); bicaraZeta(); });
   }
-});
+
+  document.addEventListener('click', function(e) {
+    const tombol = e.target.closest('button');
+    if (!tombol) return;
+    
+    const teksTombol = (tombol.innerHTML + tombol.id + tombol.className).toLowerCase();
+    const sebelahMerah = tombol.previousElementSibling && tombol.previousElementSibling.tagName === 'BUTTON';
+    
+    if (teksTombol.includes('bicara') || teksTombol.includes('suara') || teksTombol.includes('speak') || teksTombol.includes('volume') || sebelahMerah) {
+      e.preventDefault();
+      e.stopPropagation();
+      bicaraZeta();
+    }
+  }, true);
+})();
 </script>
+
 
 </body>
 </html>
