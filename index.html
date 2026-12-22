@@ -1504,6 +1504,16 @@ document.getElementById("btnLatihAi").onclick = function() {
 // Mesin Rumus Ternary (+1 Eksitasi, 0 Netral/Stabil, -1 Inhibisi/Mundur/Rem)
 function terapkanRumusTernaryOtomatis(teks) {
   const t = teks.toLowerCase();
+  // === JAWABAN MOBIL QYU DI KOTAK IJO ===
+if (t.includes("mobil")) {
+  let bersih = t.replace("tinggi", "penuh").replace("setabil", "stabil");
+  let h = aiJawabMobil(bersih);
+  let kotak = document.getElementById("jawabanAI");
+  if (kotak) {
+    kotak.style.display = "block";
+    kotak.innerText = "🤖 AI JAWAB: " + h.jawab + " | GAS=" + h.gas + " SETIR=" + h.setir;
+  }
+}
   const isBerhenti = /berhenti|stop|rem|diam|matikan|kunci/.test(t);
   const isMundur   = /mundur|balik|belakang|turun|negatif|tarik/.test(t);
   const isKiri     = /kiri/.test(t);
