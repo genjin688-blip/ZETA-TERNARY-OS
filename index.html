@@ -3244,6 +3244,122 @@ window.bukaZoomBlueprint = function(src) {
   modal.style.display = 'flex';
 };
 </script>
+<script>
+(function() {
+  const semuaTombol = Array.from(document.querySelectorAll('button'));
+  const btnLatih = semuaTombol.find(b => b.textContent.includes('LATIH AI'));
+  const btnPrediksi = semuaTombol.find(b => b.textContent.includes('PREDIKSI & ATUR'));
+  
+  const inputAI = Array.from(document.querySelectorAll('input')).find(i => 
+    (i.placeholder && i.placeholder.toLowerCase().includes('kata kunci')) ||
+    (i.value && i.value.includes('Mobil maju'))
+  );
+
+  if (!btnLatih || !btnPrediksi || !inputAI) return;
+
+  let kotakMemori = document.getElementById('daftar-memori-ai-zeta');
+  if (!kotakMemori) {
+    kotakMemori = document.createElement('div');
+    kotakMemori.id = 'daftar-memori-ai-zeta';
+    kotakMemori.style.cssText = 'margin-top:10px; padding:10px; background:#0a0a0a; border:1px solid #8e24aa; border-radius:8px; font-size:11px; color:#e0e0e0; font-family:monospace;';
+    btnPrediksi.parentNode.insertBefore(kotakMemori, btnPrediksi.nextSibling);
+  }
+
+  let memoriZeta = JSON.parse(localStorage.getItem('ZETA_AI_MEMORI') || '{}');
+
+  function bacaSakelarBlok() {
+    let hasil = [];
+    const kandidat = Array.from(document.querySelectorAll('button, span, div')).filter(el => {
+      const t = el.textContent.trim();
+      return (t === '+1' || t === '0' || t === '-1') && el.children.length === 0;
+    });
+
+    if (kandidat.length >= 7) {
+      kandidat.slice(0, 7).forEach(el => hasil.push(el.textContent.trim()));
+    } else {
+      hasil = window.statusBlokZeta || ['+1', '0', '+1', '0', '0', '-1', '+1'];
+    }
+    return hasil;
+  }
+
+  function terapkanKeSakelar(pola) {
+    window.statusBlokZeta = pola;
+    const kandidat = Array.from(document.querySelectorAll('button, span, div')).filter(el => {
+      const t = el.textContent.trim();
+      return (t === '+1' || t === '0' || t === '-1') && el.children.length === 0;
+    });
+
+    for (let i = 0; i < pola.length; i++) {
+      const targetNilai = pola[i];
+      const grup = kandidat.slice(i * 3, (i * 3) + 3);
+      const tombolTarget = grup.find(btn => btn.textContent.trim() === targetNilai);
+      if (tombolTarget) tombolTarget.click();
+    }
+  }
+
+  function tulisKeLogAtas(teks) {
+    const logBox = document.querySelector('pre, textarea, #log-output, .log-container');
+    const jam = new Date().toTimeString().split(' ')[0];
+    if (logBox) {
+      if ('value' in logBox) {
+        logBox.value = `[${jam}] ${teks}\n` + logBox.value;
+      } else {
+        logBox.innerHTML = `[${jam}] ${teks}<br>` + logBox.innerHTML;
+      }
+    }
+  }
+
+  function perbaruiTampilanMemori() {
+    const daftarKunci = Object.keys(memoriZeta);
+    if (daftarKunci.length === 0) {
+      kotakMemori.innerHTML = '<span style="color:#888;">🧠 Memori AI masih kosong. Ketik kata kunci lalu tekan LATIH AI.</span>';
+      return;
+    }
+    let html = '<div style="color:#e040fb; font-weight:bold; margin-bottom:5px;">🧠 INGATAN AI TERSIMPAN (' + daftarKunci.length + '):</div>';
+    daftarKunci.forEach(kunci => {
+      html += `<div style="padding:3px 0; border-bottom:1px solid #222;">• <b>"${kunci}"</b> ➔ [${memoriZeta[kunci].join(', ')}]</div>`;
+    });
+    kotakMemori.innerHTML = html;
+  }
+
+  btnLatih.onclick = function(e) {
+    e.preventDefault();
+    const kataKunci = inputAI.value.trim().toLowerCase();
+    if (!kataKunci) {
+      alert("Ketik kata kunci masalah terlebih dahulu!");
+      return;
+    }
+    const polaSekarang = bacaSakelarBlok();
+    memoriZeta[kataKunci] = polaSekarang;
+    localStorage.setItem('ZETA_AI_MEMORI', JSON.stringify(memoriZeta));
+    
+    perbaruiTampilanMemori();
+    tulisKeLogAtas(`[AI LATIH] Tersimpan "${kataKunci}" -> Pola [${polaSekarang.join(' ')}]`);
+  };
+
+  btnPrediksi.onclick = function(e) {
+    e.preventDefault();
+    const kataKunci = inputAI.value.trim().toLowerCase();
+    if (!kataKunci) {
+      alert("Ketik kata kunci yang ingin diprediksi!");
+      return;
+    }
+
+    const kunciCocok = Object.keys(memoriZeta).find(k => k.includes(kataKunci) || kataKunci.includes(k));
+    
+    if (kunciCocok) {
+      const polaDitemukan = memoriZeta[kunciCocok];
+      terapkanKeSakelar(polaDitemukan);
+      tulisKeLogAtas(`[AI PREDIKSI] "${kunciCocok}" dikenali! Sakelar diatur ke [${polaDitemukan.join(' ')}]`);
+    } else {
+      tulisKeLogAtas(`[AI PREDIKSI] Pola "${kataKunci}" belum dikenal. Silakan latih dulu.`);
+      alert(`Kata kunci "${kataKunci}" belum ada di memori. Atur sakelar dulu lalu tekan LATIH AI.`);
+    }
+  };
+
+  perbaruiTampilanMemori();
+})();
+</script>
 
 
 </body>
