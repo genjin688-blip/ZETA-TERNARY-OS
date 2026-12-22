@@ -1595,6 +1595,18 @@ document.getElementById("btnPrediksiAi").onclick = function() {
 
 </script>
 <script>
+// === MOBIL OTONOM ZETA QYU ===
+const dataMobilZeta = [
+  { kata: ["maju", "cepat", "penuh", "stabil", "lurus"], gas: 1, setir: 0, jawab: "[+1, 0] = MAJU PENUH, STABIL" },
+  { kata: ["berhenti", "merah", "stop", "parkir", "rem"], gas: 0, setir: 0, jawab: "[0, 0] = BERHENTI TOTAL" },
+  { kata: ["belok", "hindar", "putar", "kendali", "licin"], gas: 1, setir: -1, jawab: "[+1, -1] = MAJU SAMBIL BELOK" },
+];
+function aiJawabMobil(perintah) {
+  let p = perintah.toLowerCase();
+  if (p.includes("belok") || p.includes("hindar")) return dataMobilZeta[2];
+  if (p.includes("berhenti") || p.includes("merah")) return dataMobilZeta[1];
+  return dataMobilZeta[0];
+}  
   // DATASET LATIH BAWAAN AI MINI TERNARY (+1 / 0 / -1 UNTUK 31 BLOK)
   const datasetBawaanZeta = [
     { kata: ["manusia", "otak", "kognitif", "keputusan", "komunikasi", "sosial"], blokIds: [1, 6, 20, 24] },
