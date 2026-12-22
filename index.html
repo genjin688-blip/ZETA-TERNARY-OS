@@ -3470,7 +3470,7 @@ window.bukaZoomBlueprint = function(src) {
   }
 </style>
 <script>
-  window.addEventListener('load', () => {
+    window.addEventListener('load', () => {
     // 1. Pindahkan HANYA kartu Uji Kecepatan ke ruang LAB
     const semuaKartu = Array.from(document.querySelectorAll('.card, .panel, .box, div')).filter(el => {
       const teks = el.textContent || '';
@@ -3483,13 +3483,27 @@ window.bukaZoomBlueprint = function(src) {
       ruangLab.insertBefore(kartuUjiKecepatan, ruangLab.firstChild);
     }
 
-    // 2. Perbaiki teks dropdown Multi-Core yang terpotong
+    // 2. Perbaiki kotak header ZETA agar melebar penuh di atas (tidak terhimpit di kiri)
+    const teksHeader = Array.from(document.querySelectorAll('div, header')).find(el => 
+      el.textContent.includes('TERNARY CORE OS') && el.offsetHeight < 250
+    );
+    if (teksHeader) {
+      teksHeader.style.width = '100%';
+      teksHeader.style.maxWidth = '100%';
+      teksHeader.style.flex = 'none';
+      if (teksHeader.parentElement) {
+        teksHeader.parentElement.style.display = 'flex';
+        teksHeader.parentElement.style.flexDirection = 'column';
+      }
+    }
+
+    // 3. Perbaiki teks dropdown Multi-Core yang terpotong
     const opsiWorker = Array.from(document.querySelectorAll('option')).find(o => o.textContent.includes('MULTI-CORE'));
     if (opsiWorker) {
       opsiWorker.textContent = '🔥 MULTI-CORE (Web Worker)';
     }
 
-    // 3. Kunci bilah navigasi bawah saja (tanpa menyembunyikan isi halaman)
+    // 4. Kunci bilah navigasi bawah & sembunyikan saat mengetik
     const semuaTombol = Array.from(document.querySelectorAll('button, a, div'));
     const tombolLab = semuaTombol.find(b => b.textContent.trim().includes('LAB') && b.offsetHeight < 80);
 
@@ -3505,10 +3519,24 @@ window.bukaZoomBlueprint = function(src) {
           wadahNav.classList.remove('zeta-nav-hidden');
         }
       });
+
+      document.addEventListener('focusin', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+          wadahNav.classList.add('zeta-nav-hidden');
+        }
+      });
+
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          const aktif = document.activeElement;
+          if (!aktif || (aktif.tagName !== 'INPUT' && aktif.tagName !== 'TEXTAREA')) {
+            wadahNav.classList.remove('zeta-nav-hidden');
+          }
+        }, 150);
+      });
     }
   });
 </script>
-
 
 </body>
 </html>
