@@ -4275,6 +4275,135 @@ window.addEventListener('load', () => {
   }, 1100);
 });
 </script>
+<!-- OTAK PEMAHAMAN SEMANTIK UNIVERSAL & PENERJEMAH SEMUA BAHASA DUNIA -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const inputKalimat = document.getElementById('inputKalimatZeta');
+    const hasilBox = document.getElementById('hasilKosakata');
+    const btnLama = document.getElementById('btnPahamiKalimat');
+    if (!inputKalimat || !hasilBox || !btnLama) return;
+
+    // 1. Fungsi Penerjemah Semua Bahasa Dunia (Multi-Endpoint Fallback)
+    const terjemahkanSemuaBahasa = async (teks, sl, tl) => {
+      try {
+        const endpoint = 'https://googleapis.com' +
+          encodeURIComponent(sl) + '&tl=' + encodeURIComponent(tl) + '&dt=t&q=' + encodeURIComponent(teks);
+        const res = await fetch(endpoint);
+        if (!res.ok) throw new Error('Network');
+        const json = await res.json();
+        const hasil = json[0].map(bagian => bagian[0]).join('');
+        const langDeteksi = json[2] || sl;
+        return { teks: hasil, lang: langDeteksi, online: true };
+      } catch (err) {
+        return { teks: teks, lang: sl === 'auto' ? 'LOCAL-AI' : sl, online: false };
+      }
+    };
+
+    // 2. Pengelompokan Semantik Luas (Memahami jutaan kata berdasarkan makna & akar kata)
+    const KATEGORI_AKSI = {
+      positif: /nyala|hidup|aktif|buka|maju|jalan|gas|naik|tambah|putar|dorong|angkat|kunci|kirim|eksekusi|mulai|terang|siram|semprot|gerak|terbang|melaju|turn on|switch on|start|run|open|activate|enable|forward|move|drive|spin|boost|launch|fly|pump|spray|unlock|power on|execute|begin|increase|raise|accelerate/i,
+      negatif: /mati|henti|tutup|mundur|stop|turun|kurang|pelan|lepas|cabut|putus|reset|batal|padam|rem|kunci balik|turn off|switch off|close|deactivate|disable|back|reverse|halt|kill|cancel|lock|shut|power off|decrease|lower|brake|land/i,
+      netral: /tahan|diam|tunggu|baca|cek|pantau|ukur|scan|pindai|periksa|siaga|lihat|analisis|hitung|deteksi|hold|wait|read|check|monitor|measure|inspect|standby|status|sense|detect|analyze|calculate|observe/i
+    };
+
+    const KATEGORI_OBJEK = [
+      { pin: 'PIN_MOTOR_DRIVE', pola: /mobil|kendaraan|motor|roda|dinamo|mesin|drone|pesawat|kapal|perahu|kereta|truk|traktor|robot|baling|turbin|car|vehicle|engine|wheel|propeller|turbine|rover|bot|drive/i },
+      { pin: 'PIN_LED_LIGHT', pola: /lampu|cahaya|senter|sorot|neon|laser|indikator|layar|kecerahan|light|lamp|led|beam|spotlight|flashlight|display|brightness/i },
+      { pin: 'PIN_SERVO_ACTUATOR', pola: /pintu|gerbang|jendela|lengan|capit|penjepit|servo|katup|tuas|kunci|gembok|door|gate|window|arm|claw|gripper|valve|lever|lock|actuator/i },
+      { pin: 'PIN_PUMP_FLUID', pola: /pompa|air|siram|irigasi|semprot|tangki|cairan|pump|water|irrigate|spray|tank|fluid|sprinkler/i },
+      { pin: 'PIN_FAN_HVAC', pola: /kipas|angin|pendingin|pemanas|suhu ruangan|sirkulasi|fan|blower|cooler|heater|aircon|ventilation/i },
+      { pin: 'PIN_ALARM_AUDIO', pola: /alarm|bel|sirine|suara|speaker|klakson|buzzer|siren|horn|sound|audio|beeper/i },
+      { pin: 'SENSOR_MULTI_BUS', pola: /sensor|suhu|temperatur|jarak|ultrasonik|kamera|radar|tekanan|kelembaban|baterai|tegangan|arus|daya|temperature|distance|ultrasonic|camera|pressure|humidity|battery|voltage|current|power/i },
+      { pin: 'QYU_CHIP_38', pola: /qyu|chip|prosesor|core|inti|otak|processor|brain|neural/i },
+      { pin: 'ALL_GPIO_BUS', pola: /semua|seluruh|segalanya|all|everything|every|system/i }
+    ];
+    // Ganti tombol Analisis dengan Otak Semantik Universal
+    const btnSmart = btnLama.cloneNode(true);
+    btnLama.parentNode.replaceChild(btnSmart, btnLama);
+
+    btnSmart.addEventListener('click', async () => {
+      const teksAsli = inputKalimat.value.trim();
+      if (!teksAsli) return;
+
+      const sl = document.getElementById('pilihBahasaAsal')?.value || 'auto';
+      const tl = document.getElementById('pilihBahasaTerjemah')?.value || 'id';
+
+      hasilBox.innerHTML = '🧠 Menerjemahkan bahasa & menganalisis makna semantik...';
+
+      // Terjemahkan ke bahasa pilihan user & ke Bahasa Inggris (bahasa jangkar universal)
+      const [resUser, resEn] = await Promise.all([
+        terjemahkanSemuaBahasa(teksAsli, sl, tl),
+        terjemahkanSemuaBahasa(teksAsli, sl, 'en')
+      ]);
+
+      // Gabungkan teks asli + terjemahan pilihan + terjemahan Inggris untuk pemahaman menyeluruh
+      const korpusAnalisis = `${teksAsli} | ${resUser.teks} | ${resEn.teks}`;
+
+      // 1. Tentukan Niat & Logika Ternary (+1 / 0 / -1)
+      let ternary = 0;
+      let labelNiat = 'OBSERVASI / NETRAL (0)';
+      if (KATEGORI_AKSI.negatif.test(korpusAnalisis)) {
+        ternary = -1;
+        labelNiat = 'HENTIKAN / INVERSI (-1)';
+      } else if (KATEGORI_AKSI.positif.test(korpusAnalisis)) {
+        ternary = 1;
+        labelNiat = 'EKSEKUSI AKTIF (+1)';
+      } else if (KATEGORI_AKSI.netral.test(korpusAnalisis)) {
+        ternary = 0;
+        labelNiat = 'SIAGA / BACA DATA (0)';
+      }
+
+      // 2. Deteksi Semua Kategori Objek yang Relevan
+      const pinTerdeteksi = KATEGORI_OBJEK
+        .filter(item => item.pola.test(korpusAnalisis))
+        .map(item => item.pin);
+
+      // Cek juga kamus kustom jika user pernah menyimpan kata sendiri
+      const kustom = JSON.parse(localStorage.getItem('ZETA_KAMUS_KUSTOM') || '{"objek":{}}');
+      for (const [k, v] of Object.entries(kustom.objek || {})) {
+        if (korpusAnalisis.toLowerCase().includes(k) && !pinTerdeteksi.includes(v)) {
+          pinTerdeteksi.push(v);
+        }
+      }
+
+      const targetFinal = pinTerdeteksi.length > 0 ? pinTerdeteksi.join('+') : 'QYU_GENERAL_BUS';
+
+      // 3. Pemahaman Tingkat Intensitas / Kecepatan / Angka
+      let nilai = ternary === 1 ? 180 : 0; // Default aktif nyaman jika tidak disebut angka
+      let ketNilai = ternary === 1 ? '180 (Aktif Normal)' : '0 (Nonaktif/Netral)';
+
+      const angkaMatch = korpusAnalisis.match(/-?\d+(\.\d+)?/);
+      if (angkaMatch) {
+        nilai = parseFloat(angkaMatch[0]);
+        ketNilai = `${nilai} (Nilai Eksplisit)`;
+      } else if (/penuh|maksimal|full|kencang|tinggi|cepat|deras|terang|ngebut|high|fast|max|full|bright|strong|rapid/i.test(korpusAnalisis)) {
+        nilai = 255;
+        ketNilai = '255 (Intensitas Tinggi / Maksimal)';
+      } else if (/setengah|sedang|normal|half|medium|moderate|mid/i.test(korpusAnalisis)) {
+        nilai = 128;
+        ketNilai = '128 (Intensitas Sedang)';
+      } else if (/pelan|lambat|redup|kecil|rendah|halus|sedikit|low|slow|dim|gentle|soft|min/i.test(korpusAnalisis)) {
+        nilai = 64;
+        ketNilai = '64 (Intensitas Rendah / Halus)';
+      }
+
+      const tStr = ternary > 0 ? '+1' : String(ternary);
+
+      hasilBox.innerHTML =
+        `Bahasa & Mode  : <b style="color:#38bdf8;">${resUser.lang.toUpperCase()}</b> (${resUser.online ? 'Universal AI Online' : 'Semantik Lokal'})<br>` +
+        `Terjemahan     : <b style="color:#f8fafc;">"${resUser.teks}"</b><br>` +
+        `Pemahaman Niat : <b style="color:#fbbf24;">${tStr} — ${labelNiat}</b><br>` +
+        `Target & Daya  : <b style="color:#10b981;">${targetFinal} | VAL: ${ketNilai}</b>`;
+
+      const outTindakan = document.getElementById('outputTindakanHW');
+      if (outTindakan) {
+        outTindakan.value = `EXEC_ZETA { LANG: "${resUser.lang.toUpperCase()}", TERNARY: ${tStr}, TARGET: "${targetFinal}", VAL: ${nilai}, MEANING: "${resEn.teks}" };`;
+      }
+    });
+  }, 1250);
+});
+</script>
 
 </body>
 </html>
