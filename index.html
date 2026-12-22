@@ -3468,15 +3468,21 @@ window.bukaZoomBlueprint = function(src) {
   .zeta-nav-hidden {
     display: none !important;
   }
-    /* 5. Buka kunci scroll halaman agar tidak macet */
-  html, body, #utama, #ruang-utama, .tab-content, .room-container {
-    overflow-y: auto !important;
+      /* 5. Buka kunci scroll untuk SEMUA pembungkus halaman */
+  html, body, main, section, #app, .app, .container, .main-content, [id*="ruang"], [id*="tab"], [class*="ruang"], [class*="tab"], [class*="page"], [class*="view"] {
+    position: static !important;
+    overflow-y: visible !important;
     overflow-x: hidden !important;
     height: auto !important;
-    min-height: 100vh !important;
+    max-height: none !important;
+  }
+
+  body {
+    overflow-y: auto !important;
     padding-bottom: 110px !important;
     -webkit-overflow-scrolling: touch !important;
   }
+
 
 </style>
 <script>
