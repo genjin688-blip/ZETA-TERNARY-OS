@@ -1579,6 +1579,7 @@ if (teks.toLowerCase().includes("mobil")) {
   if (kotakP) {
     kotakP.style.display = "block";
     kotakP.innerText = "🤖 AI JAWAB: " + hP.jawab + " | GAS=" + hP.gas + " SETIR=" + hP.setir;
+    return;
   }
 }
   if (!teks) { tulisLog("[AI TNN] Ketik perintah dulu untuk diprediksi."); return; }
