@@ -3741,6 +3741,167 @@ window.addEventListener('load', () => {
 });
 </script>
 
+<!-- MODUL 3 OTAK INTI ZETA (PENGGANTI BLOK 1-31, LOG TETAP UTUH) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const ruangBlok = document.getElementById('ruangGudang') || document.getElementById('ruangBlok');
+    const tabBlok = document.getElementById('tabGudang') || Array.from(document.querySelectorAll('button, div')).find(el => el.textContent.trim().includes('BLOK') && el.offsetHeight < 70);
+    if (!ruangBlok || document.getElementById('modulOtakZeta')) return;
 
+    // Ubah label tombol tab BLOK menjadi OTAK
+    if (tabBlok && tabBlok.innerHTML.includes('BLOK')) {
+      tabBlok.innerHTML = tabBlok.innerHTML.replace('BLOK', 'OTAK');
+    }
+
+    // 1. Rapikan ruang BLOK: Hapus angka "2. " pada Log Eksekusi, lalu hapus kotak cari & BLOK 1-31
+    Array.from(ruangBlok.children).forEach(anak => {
+      const teks = anak.textContent || '';
+      if (teks.includes('LOG EKSEKUSI CORE & TRANSMISI')) {
+        const judulLog = anak.querySelector('.card-title') || anak;
+        judulLog.innerHTML = judulLog.innerHTML.replace(/^2\.\s*/, '').replace('2. LOG EKSEKUSI', 'LOG EKSEKUSI');
+      } else if (
+        teks.includes('Cari nama blok') ||
+        anak.querySelector('input[placeholder*="Cari nama blok"]') ||
+        /BLOK\s*\d+\s*:/.test(teks)
+      ) {
+        anak.remove();
+      }
+    });
+
+    // 2. Pasang 3 Mesin Otak ZETA di bawah kartu Log Eksekusi
+    const wadahOtak = document.createElement('div');
+    wadahOtak.id = 'modulOtakZeta';
+    wadahOtak.style.cssText = 'display:flex; flex-direction:column; gap:12px; margin-top:12px;';
+    wadahOtak.innerHTML = `
+      <!-- 1. MESIN KOSAKATA & PEMAHAMAN -->
+      <div class="card" style="border:1.5px solid #f59e0b; background:#121417;">
+        <div class="card-title" style="color:#f59e0b;">🗣️ 1. MESIN KOSAKATA & PEMAHAMAN</div>
+        <p style="font-size:11px; color:#94a3b8; margin:4px 0 8px;">Ketik perintah bahasa manusia untuk dianalisis menjadi logika Ternary (+1 / 0 / -1):</p>
+        <input type="text" id="inputKalimatZeta" placeholder="Contoh: nyalakan motor utama kecepatan 80" style="width:100%; box-sizing:border-box; padding:10px; background:#0b0d10; color:#f8fafc; border:1px solid #334155; border-radius:8px; font-size:12px;">
+        <button type="button" id="btnPahamiKalimat" style="width:100%; margin-top:8px; padding:10px; background:#f59e0b; color:#000; font-weight:bold; border:none; border-radius:8px; font-size:12px;">🧠 ANALISIS KOSAKATA & NIAT</button>
+        <div id="hasilKosakata" style="margin-top:8px; padding:8px; background:#07090b; border:1px solid #1e293b; border-radius:8px; font-family:monospace; font-size:11px; color:#38bdf8;">Menunggu masukan kalimat...</div>
+      </div>
+
+      <!-- 2. OTAK RUMUS & LOGIKA HITUNG -->
+      <div class="card" style="border:1.5px solid #38bdf8; background:#121417;">
+        <div class="card-title" style="color:#38bdf8;">🧮 2. OTAK RUMUS & LOGIKA HITUNG</div>
+        <p style="font-size:11px; color:#94a3b8; margin:4px 0 8px;">Hitung ekspresi Matematika, Fisika, atau konversi PWM/ADC:</p>
+        <select id="pilihPresetRumus" style="width:100%; margin-bottom:6px; padding:8px; background:#0b0d10; color:#e2e8f0; border:1px solid #334155; border-radius:8px; font-size:11px;">
+          <option value="CUSTOM">-- Pilih Rumus Cepat --</option>
+          <option value="OHM">⚡ Hukum Ohm (V = I * R)</option>
+          <option value="DAYA">🔋 Daya Listrik (P = V * I)</option>
+          <option value="PWM">🎛️ Konversi Persen ke PWM (0-255)</option>
+          <option value="JARAK">📡 Jarak Ultrasonik (t * 0.034 / 2)</option>
+        </select>
+        <input type="text" id="inputRumusZeta" value="(12 * 0.5) + 24" placeholder="Ketik hitungan (misal: 80 * 255 / 100)" style="width:100%; box-sizing:border-box; padding:10px; background:#0b0d10; color:#fbbf24; border:1px solid #334155; border-radius:8px; font-family:monospace; font-size:12px;">
+        <button type="button" id="btnHitungRumus" style="width:100%; margin-top:8px; padding:10px; background:#0284c7; color:#fff; font-weight:bold; border:none; border-radius:8px; font-size:12px;">⚙️ PROSES RUMUS & LOGIKA</button>
+        <div id="hasilRumus" style="margin-top:8px; padding:8px; background:#07090b; border:1px solid #1e293b; border-radius:8px; font-family:monospace; font-size:11px; color:#10b981;">Hasil kalkulasi siap...</div>
+      </div>
+
+      <!-- 3. PENGHUBUNG TINDAKAN OTOMATIS KE HARDWARE -->
+      <div class="card" style="border:1.5px solid #10b981; background:#121417;">
+        <div class="card-title" style="color:#10b981;">⚡ 3. TINDAKAN OTOMATIS KE HARDWARE</div>
+        <p style="font-size:11px; color:#94a3b8; margin:4px 0 8px;">Gabungkan hasil Kosakata + Rumus menjadi instruksi QYU/ESP32 dan kirim ke Ruang UTAMA:</p>
+        <textarea id="outputTindakanHW" rows="3" readonly style="width:100%; box-sizing:border-box; padding:9px; background:#07090b; color:#10b981; border:1px solid #1e293b; border-radius:8px; font-family:monospace; font-size:11px;">[MENUNGGU SINKRONISASI KOSAKATA & RUMUS]</textarea>
+        <div style="display:flex; gap:6px; margin-top:8px;">
+          <button type="button" id="btnRakitTindakan" style="flex:1; padding:11px; background:#1e293b; color:#10b981; font-weight:bold; border:1px solid #10b981; border-radius:8px; font-size:11px;">🔗 RAKIT PERINTAH</button>
+          <button type="button" id="btnKirimLangsungHW" style="flex:1; padding:11px; background:#10b981; color:#000; font-weight:bold; border:none; border-radius:8px; font-size:11px;">🚀 KIRIM KE UTAMA & HW</button>
+        </div>
+      </div>
+    `;
+    ruangBlok.appendChild(wadahOtak);
+    let stateZeta = { niat: 'STANDBY', ternary: 0, targetPin: 'GPIO_AUTO', nilaiHitung: 0 };
+
+    const kamusPositif = ['nyalakan', 'hidupkan', 'aktifkan', 'buka', 'maju', 'jalankan', 'gas', 'naikkan', 'kirim', 'mulai'];
+    const kamusNegatif = ['matikan', 'hentikan', 'tutup', 'mundur', 'stop', 'turunkan', 'batal', 'putus', 'reset'];
+    const kamusObjek = {
+      'motor': 'PIN_MOTOR_1', 'lampu': 'PIN_LED_2', 'led': 'PIN_LED_2',
+      'pintu': 'PIN_SERVO_4', 'servo': 'PIN_SERVO_4', 'kipas': 'PIN_RELAY_5',
+      'pompa': 'PIN_RELAY_6', 'sensor': 'PIN_ADC_34', 'robot': 'QYU_CORE_ALL'
+    };
+
+    document.getElementById('btnPahamiKalimat').addEventListener('click', () => {
+      const teks = document.getElementById('inputKalimatZeta').value.toLowerCase().trim();
+      if (!teks) return;
+
+      let stateTernary = 0;
+      let labelNiat = 'NETRAL / OBSERVASI (0)';
+      if (kamusPositif.some(k => teks.includes(k))) {
+        stateTernary = 1;
+        labelNiat = 'EKSEKUSI POSITIF (+1)';
+      } else if (kamusNegatif.some(k => teks.includes(k))) {
+        stateTernary = -1;
+        labelNiat = 'INVERSI / HENTIKAN (-1)';
+      }
+
+      let objekDitemukan = 'PIN_GENERAL_0';
+      for (const [kata, pin] of Object.entries(kamusObjek)) {
+        if (teks.includes(kata)) { objekDitemukan = pin; break; }
+      }
+
+      const angkaMatch = teks.match(/-?\d+(\.\d+)?/);
+      const nilaiParam = angkaMatch ? parseFloat(angkaMatch[0]) : null;
+
+      stateZeta.niat = labelNiat;
+      stateZeta.ternary = stateTernary;
+      stateZeta.targetPin = objekDitemukan;
+      if (nilaiParam !== null) stateZeta.nilaiHitung = nilaiParam;
+
+      document.getElementById('hasilKosakata').innerHTML =
+        `Status Ternary : <b style="color:#fbbf24;">${stateTernary > 0 ? '+1' : stateTernary} (${labelNiat})</b><br>` +
+        `Target Objek   : <b>${objekDitemukan}</b><br>` +
+        `Parameter Angka: <b>${nilaiParam !== null ? nilaiParam : 'Tidak ada'}</b>`;
+    });
+
+    const presetRumus = document.getElementById('pilihPresetRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+
+    presetRumus.addEventListener('change', () => {
+      const p = presetRumus.value;
+      if (p === 'OHM') inputRumus.value = '2 * 100';
+      if (p === 'DAYA') inputRumus.value = '12 * 1.5';
+      if (p === 'PWM') inputRumus.value = 'Math.round(80 * 255 / 100)';
+      if (p === 'JARAK') inputRumus.value = '(1500 * 0.034) / 2';
+    });
+
+    document.getElementById('btnHitungRumus').addEventListener('click', () => {
+      const expr = inputRumus.value.trim();
+      try {
+        if (!/^[0-9+\-*/().\sMathroundfloorceilpowsqrt]+$/.test(expr)) {
+          throw new Error('Gunakan angka dan operator (+ - * /)');
+        }
+        const hasil = Function('"use strict";return (' + expr + ')')();
+        stateZeta.nilaiHitung = Number(hasil.toFixed(4));
+        const keputusan = stateZeta.nilaiHitung > 0 ? '+1 (VALID)' : (stateZeta.nilaiHitung < 0 ? '-1 (NEGATIF)' : '0 (NOL)');
+        document.getElementById('hasilRumus').innerHTML =
+          `Hasil Kalkulasi: <b style="color:#fbbf24; font-size:13px;">${stateZeta.nilaiHitung}</b><br>` +
+          `Evaluasi Logika: <b>${keputusan}</b>`;
+      } catch (e) {
+        document.getElementById('hasilRumus').textContent = 'Error Rumus: ' + e.message;
+      }
+    });
+
+    const rakitInstruksi = () => {
+      const kodeAksi = `EXEC_ZETA { TERNARY: ${stateZeta.ternary > 0 ? '+1' : stateZeta.ternary}, TARGET: "${stateZeta.targetPin}", VAL: ${stateZeta.nilaiHitung}, MODE: "AUTO_SYNC" };`;
+      document.getElementById('outputTindakanHW').value = kodeAksi;
+      return kodeAksi;
+    };
+
+    document.getElementById('btnRakitTindakan').addEventListener('click', rakitInstruksi);
+
+    document.getElementById('btnKirimLangsungHW').addEventListener('click', () => {
+      const skripSiap = rakitInstruksi();
+      const editorUtama = document.getElementById('inputProyekHW');
+      const btnKirimUtama = document.getElementById('btnKirimProyekHW');
+      if (editorUtama) editorUtama.value = skripSiap;
+      if (typeof bukaRuangan === 'function') bukaRuangan('UTAMA');
+      if (btnKirimUtama) btnKirimUtama.click();
+    });
+  }, 750);
+});
+</script>
+
+  
 </body>
 </html>
