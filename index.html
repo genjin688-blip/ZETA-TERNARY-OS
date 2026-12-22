@@ -5311,6 +5311,208 @@ window.addEventListener('load', () => {
   }, 2400);
 });
 </script>
+<!-- OTAK MATEMATIKA TAK TERHINGGA (INFINITY, LIMIT, DERET & BIGINT PRESISI TINGGI) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const presetSelect = document.getElementById('pilihPresetRumus');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    const btnHitungLama = document.getElementById('btnHitungRumus');
+    const hasilRumusBox = document.getElementById('hasilRumus');
+    if (!presetSelect || !inputRumus || !btnHitungLama || !hasilRumusBox) return;
+
+    // 1. Pustaka Matematika Tak Terhingga & Presisi Tanpa Batas
+    window.ZetaInfinityMath = {
+      // Faktorial Presisi Tak Terhingga (BigInt - ratusan digit utuh tanpa Infinity error)
+      faktorialBesar: (n) => {
+        n = BigInt(Math.floor(Math.abs(Number(n))));
+        let hasil = 1n;
+        for (let i = 2n; i <= n; i++) hasil *= i;
+        return hasil.toString();
+      },
+      // Pangkat Raksasa Presisi Utuh (BigInt)
+      pangkatBesar: (basis, eksponen) => {
+        return (BigInt(Math.floor(basis)) ** BigInt(Math.floor(eksponen))).toString();
+      },
+      // Limit Fungsi Menuju Titik atau Tak Terhingga ("inf" / "-inf")
+      limit: (fungsiStr, target) => {
+        const f = Function('x', `return (${fungsiStr.replace(/\^/g, '**')});`);
+        const t = String(target).toLowerCase();
+        if (t === 'inf' || t === '∞' || t === '+inf') {
+          const v1 = f(1e6), v2 = f(1e9);
+          if (Math.abs(v2) > 1e15) return v2 > 0 ? '+∞ (Tak Terhingga Positif)' : '-∞ (Tak Terhingga Negatif)';
+          return Number(v2.toFixed(6));
+        } else if (t === '-inf' || t === '-∞') {
+          const v2 = f(-1e9);
+          if (Math.abs(v2) > 1e15) return v2 > 0 ? '+∞' : '-∞';
+          return Number(v2.toFixed(6));
+        } else {
+          const x0 = Number(target);
+          const kiri = f(x0 - 1e-7);
+          const kanan = f(x0 + 1e-7);
+          return Number(((kiri + kanan) / 2).toFixed(6));
+        }
+      },
+      // Penjumlahan Deret Sigma / Tak Terhingga (Konvergensi)
+      deret: (rumusSukuN, mulai = 1, sampai = 500) => {
+        const f = Function('n', `return (${rumusSukuN.replace(/\^/g, '**')});`);
+        let total = 0;
+        for (let n = mulai; n <= sampai; n++) {
+          const val = f(n);
+          if (!isFinite(val)) break;
+          total += val;
+        }
+        return Number(total.toFixed(8));
+      }
+    };
+
+    // 2. Tambahkan Katalog Matematika Tak Terhingga ke paling atas Dropdown
+    if (!document.getElementById('grupInfinityZeta')) {
+      const grupInf = document.createElement('optgroup');
+      grupInf.id = 'grupInfinityZeta';
+      grupInf.label = '♾️ MATEMATIKA TAK TERHINGGA, LIMIT, DERET & PRESISI RAKSASA';
+      grupInf.innerHTML = `
+        <option value="INF_CAMPURAN">Hitung Campuran (x & :): 578-5287265+977651893:87266526x83</option>
+        <option value="INF_LIMIT">Limit Tak Terhingga lim(x→∞): limit("(3*x^2 + 5) / (2*x^2 - 1)", "inf")</option>
+        <option value="INF_DERET_E">Deret Tak Hingga Bilangan Euler (e): deret("1 / window.ZetaMathLib.faktorial(n)", 0, 50)</option>
+        <option value="INF_DERET_GEO">Deret Geometri Tak Hingga ∑(1/2^n): deret("1 / (2^n)", 1, 500)</option>
+        <option value="INF_FAKTORIAL">Faktorial Raksasa 100! (Full Digit): faktorialBesar(100)</option>
+        <option value="INF_PANGKAT">Pangkat Tak Terbatas 2^256 (Full Digit): pangkatBesar(2, 256)</option>
+        <option value="INF_PHI">Rasio Emas (Golden Ratio φ) & Konstanta e: phi + e</option>
+      `;
+      presetSelect.insertBefore(grupInf, presetSelect.options[1]);
+    }
+
+    const CONTOH_INF = {
+      INF_CAMPURAN: '578-5287265+977651893:87266526x83',
+      INF_LIMIT: 'limit("(3*x^2 + 5) / (2*x^2 - 1)", "inf")',
+      INF_DERET_E: 'deret("1 / window.ZetaMathLib.faktorial(n)", 0, 50)',
+      INF_DERET_GEO: 'deret("1 / (2^n)", 1, 500)',
+      INF_FAKTORIAL: 'faktorialBesar(100)',
+      INF_PANGKAT: 'pangkatBesar(2, 256)',
+      INF_PHI: 'phi + e'
+    };
+
+    presetSelect.addEventListener('change', () => {
+      if (CONTOH_INF[presetSelect.value]) {
+        inputRumus.value = CONTOH_INF[presetSelect.value];
+      }
+    });
+
+    // Ganti tombol Hitung menjadi Mesin Evaluasi Utama Terakhir (Menangani semua simbol & Tak Terhingga)
+    const btnFinal = btnHitungLama.cloneNode(true);
+    btnHitungLama.parentNode.replaceChild(btnFinal, btnHitungLama);
+
+    btnFinal.addEventListener('click', () => {
+      const mentah = inputRumus.value.trim();
+      if (!mentah) return;
+
+      try {
+        // 1. Pisahkan bagian teks dalam tanda kutip "..." agar simbol x di dalam fungsi limit("x^2") tidak rusak
+        const bagianTeks = [];
+        let sementara = mentah.replace(/"([^"]*)"/g, (_, isi) => {
+          bagianTeks.push(isi);
+          return `__STR_${bagianTeks.length - 1}__`;
+        });
+
+        // 2. Bersihkan semua simbol operator keyboard HP (x, ×, :, ÷, %, ², ³, √, ∞)
+        sementara = sementara
+          .replace(/[÷:]/g, '/')                             // Ubah semua : dan ÷ menjadi /
+          .replace(/(\d|\))\s*[x×]\s*(\d|\()/gi, '$1 * $2') // Ubah 87266526x83 atau 6x8 menjadi *
+          .replace(/(\d+(\.\d+)?)\s*%/g, '($1 / 100)')
+          .replace(/²/g, '**2')
+          .replace(/³/g, '**3')
+          .replace(/∞/g, 'Infinity')
+          .replace(/\binf\b/gi, 'Infinity')
+          .replace(/√\s*\(([^)]+)\)/g, 'Math.sqrt($1)')
+          .replace(/√\s*(\d+(\.\d+)?)/g, 'Math.sqrt($1)')
+          .replace(/\^/g, '**')
+          .replace(/\bpi\b/gi, 'Math.PI')
+          .replace(/\bphi\b/gi, '1.618033988749895')
+          .replace(/\be\b/g, 'Math.E')
+          .replace(/\bc\b/g, '299792458')
+          .replace(/\bG\b/g, '6.6743e-11')
+          .replace(/\bh\b/g, '6.62607e-34')
+          .replace(/\bg\b/g, '9.80665')
+          .replace(/\bakar\s*\(/gi, 'Math.sqrt(')
+          .replace(/\bsqrt\s*\(/gi, 'Math.sqrt(')
+          .replace(/\blog10\s*\(/gi, 'Math.log10(')
+          .replace(/\bln\s*\(/gi, 'Math.log(')
+          .replace(/\bround\s*\(/gi, 'Math.round(')
+          .replace(/\babs\s*\(/gi, 'Math.abs(')
+          .replace(/\bsin\s*\(([^)]+)\)/gi, (_, d) => `Math.sin((${d}) * Math.PI / 180)`)
+          .replace(/\bcos\s*\(([^)]+)\)/gi, (_, d) => `Math.cos((${d}) * Math.PI / 180)`)
+          .replace(/\btan\s*\(([^)]+)\)/gi, (_, d) => `Math.tan((${d}) * Math.PI / 180)`)
+          .replace(/\bfaktorialBesar\s*\(/gi, 'window.ZetaInfinityMath.faktorialBesar(')
+          .replace(/\bpangkatBesar\s*\(/gi, 'window.ZetaInfinityMath.pangkatBesar(')
+          .replace(/\blimit\s*\(/gi, 'window.ZetaInfinityMath.limit(')
+          .replace(/\bderet\s*\(/gi, 'window.ZetaInfinityMath.deret(')
+          .replace(/\bfaktorial\s*\(/gi, 'window.ZetaMathLib.faktorial(')
+          .replace(/\bfibonacci\s*\(/gi, 'window.ZetaMathLib.fibonacci(')
+          .replace(/\bprima\s*\(/gi, 'window.ZetaMathLib.prima(')
+          .replace(/\bternary\s*\(/gi, 'window.ZetaMathLib.ternary(')
+          .replace(/\bfpb\s*\(/gi, 'window.ZetaAdvancedMath.fpb(')
+          .replace(/\bkpk\s*\(/gi, 'window.ZetaAdvancedMath.kpk(')
+          .replace(/\bkuadrat\s*\(/gi, 'window.ZetaAdvancedMath.akarKuadratEq(')
+          .replace(/\bturunan\s*\(/gi, 'window.ZetaAdvancedMath.turunan(')
+          .replace(/\bintegral\s*\(/gi, 'window.ZetaAdvancedMath.integral(')
+          .replace(/\bmean\s*\(/gi, 'window.ZetaAdvancedMath.mean(')
+          .replace(/\bstdev\s*\(/gi, 'window.ZetaAdvancedMath.stdev(')
+          .replace(/\bkombinasi\s*\(/gi, 'window.ZetaAdvancedMath.kombinasi(')
+          .replace(/\bpermutasi\s*\(/gi, 'window.ZetaAdvancedMath.permutasi(');
+
+        // Kembalikan teks dalam tanda kutip
+        const exprFinal = sementara.replace(/__STR_(\d+)__/g, (_, idx) => `"${bagianTeks[idx]}"`);
+
+        const hasilMentah = Function('"use strict"; return (' + exprFinal + ')')();
+
+        let nilaiAngka = 0;
+        let tampilanHasil = '';
+
+        if (hasilMentah === Infinity) {
+          tampilanHasil = '+∞ (Tak Terhingga Positif)';
+          nilaiAngka = 999999999;
+        } else if (hasilMentah === -Infinity) {
+          tampilanHasil = '-∞ (Tak Terhingga Negatif)';
+          nilaiAngka = -999999999;
+        } else if (typeof hasilMentah === 'string') {
+          // Untuk digit raksasa ratusan angka (BigInt) atau output teks
+          tampilanHasil = hasilMentah.length > 60 ? `${hasilMentah.slice(0, 45)}... (${hasilMentah.length} digit)` : hasilMentah;
+          nilaiAngka = hasilMentah.length;
+        } else if (typeof hasilMentah === 'number' && !isNaN(hasilMentah)) {
+          nilaiAngka = hasilMentah;
+          if (Math.abs(hasilMentah) > 0 && (Math.abs(hasilMentah) < 1e-4 || Math.abs(hasilMentah) >= 1e12)) {
+            tampilanHasil = hasilMentah.toExponential(6);
+          } else {
+            tampilanHasil = String(Number.isInteger(hasilMentah) ? hasilMentah : Number(hasilMentah.toFixed(6)));
+          }
+        } else {
+          throw new Error('Format hitungan tidak menghasilkan nilai');
+        }
+
+        const evalTernary = nilaiAngka > 0 ? '+1 (VALID / POSITIF)' : (nilaiAngka < 0 ? '-1 (INVERSI / NEGATIF)' : '0 (NOL / NETRAL)');
+
+        hasilRumusBox.innerHTML =
+          `Hasil Hitung & ∞ : <b style="color:#fbbf24; font-size:13px; word-break:break-all;">${tampilanHasil}</b><br>` +
+          `Evaluasi Logika  : <b style="color:#10b981;">${evalTernary}</b>`;
+
+        // Sambungkan otomatis ke Kartu 3 (Tindakan Otomatis ke Hardware)
+        if (window.zetaOtakTerpadu) {
+          window.zetaOtakTerpadu.hasilRumus = Number(nilaiAngka.toPrecision(6));
+          window.zetaOtakTerpadu.ekspresiRumus = mentah;
+          window.zetaOtakTerpadu.pakaiHasilRumus = true;
+          window.zetaOtakTerpadu.ternary = nilaiAngka > 0 ? '+1' : (nilaiAngka < 0 ? '-1' : '0');
+          if (window.perbaruiKartuTindakan) window.perbaruiKartuTindakan();
+          hasilRumusBox.innerHTML += `<br><span style="color:#38bdf8;">🔗 Tersambung ke Kartu 3 (VAL: ${nilaiAngka})</span>`;
+        }
+      } catch (err) {
+        hasilRumusBox.innerHTML = `<span style="color:#f87171;">⚠️ Error Hitung: ${err.message}</span>`;
+      }
+    });
+  }, 2800);
+});
+</script>
+
 
 </body>
 </html>
