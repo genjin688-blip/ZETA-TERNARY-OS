@@ -3555,6 +3555,17 @@ window.bukaZoomBlueprint = function(src) {
         }, 150);
       });
     }
+  
+      // 5. Buka paksa kunci scroll & lepaskan penahan sentuhan layar (touchmove)
+    document.documentElement.style.setProperty('overflow-y', 'auto', 'important');
+    document.body.style.setProperty('overflow-y', 'auto', 'important');
+    document.documentElement.style.setProperty('height', 'auto', 'important');
+    document.body.style.setProperty('height', 'auto', 'important');
+
+    // Hapus blokir sentuhan jari jika ada
+    window.addEventListener('touchmove', (e) => {
+      e.stopPropagation();
+    }, { capture: true, passive: true });
   });
 </script>
 
