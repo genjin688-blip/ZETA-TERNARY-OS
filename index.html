@@ -5601,6 +5601,131 @@ window.addEventListener('load', () => {
   }, 3100);
 });
 </script>
+<!-- MESIN KONVERSI BILANGAN TERBILANG (KATA -> DIGIT) & PEMAHAMAN HITUNG BAHASA -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const inputKalimat = document.getElementById('inputKalimatZeta');
+    const inputRumus = document.getElementById('inputRumusZeta');
+    const btnHitung = document.getElementById('btnHitungRumus');
+    if (!inputKalimat || !inputRumus || !btnHitung) return;
+
+    // 1. Konverter Kata Bilangan Terbilang (Indonesia & Inggris) -> Angka Digital
+    window.terbilangKeAngka = (kalimat) => {
+      const satuanID = {
+        'nol': 0, 'kosong': 0, 'satu': 1, 'se': 1, 'dua': 2, 'tiga': 3, 'empat': 4,
+        'lima': 5, 'enam': 6, 'tujuh': 7, 'delapan': 8, 'sembilan': 9,
+        'sepuluh': 10, 'sebelas': 11, 'seratus': 100, 'seribu': 1000, 'sejuta': 1000000,
+        'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
+        'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+        'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14, 'fifteen': 15,
+        'sixteen': 16, 'seventeen': 17, 'eighteen': 18, 'nineteen': 19,
+        'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50,
+        'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90
+      };
+      const pengali = {
+        'belas': 10, 'puluh': 10, 'ratus': 100, 'hundred': 100,
+        'ribu': 1000, 'thousand': 1000, 'juta': 1000000, 'million': 1000000,
+        'miliar': 1000000000, 'billion': 1000000000, 'triliun': 1000000000000
+      };
+
+      const tokens = kalimat.toLowerCase().replace(/[,?]/g, ' ').split(/\s+/);
+      let hasilTokens = [];
+      let totalBesar = 0;
+      let blokSekarang = 0;
+      let sedangBacaAngka = false;
+
+      for (let i = 0; i < tokens.length; i++) {
+        const w = tokens[i];
+        if (w === 'koma' || w === 'point' || w === 'dot') {
+          if (sedangBacaAngka) {
+            hasilTokens.push(String(totalBesar + blokSekarang) + '.');
+            totalBesar = 0; blokSekarang = 0; sedangBacaAngka = false;
+          } else {
+            hasilTokens.push(w);
+          }
+          continue;
+        }
+
+        if (satuanID[w] !== undefined) {
+          if (w === 'seratus' || w === 'seribu' || w === 'sejuta') {
+            if (satuanID[w] >= 1000) { totalBesar += satuanID[w]; }
+            else { blokSekarang += satuanID[w]; }
+          } else {
+            blokSekarang += satuanID[w];
+          }
+          sedangBacaAngka = true;
+        } else if (pengali[w] !== undefined) {
+          sedangBacaAngka = true;
+          if (w === 'belas') {
+            blokSekarang = (blokSekarang || 1) + 10;
+          } else if (pengali[w] === 10 || pengali[w] === 100) {
+            blokSekarang = (blokSekarang || 1) * pengali[w];
+          } else {
+            totalBesar += (blokSekarang || 1) * pengali[w];
+            blokSekarang = 0;
+          }
+        } else {
+          if (sedangBacaAngka) {
+            hasilTokens.push(String(totalBesar + blokSekarang));
+            totalBesar = 0; blokSekarang = 0; sedangBacaAngka = false;
+          }
+          hasilTokens.push(w);
+        }
+      }
+      if (sedangBacaAngka) hasilTokens.push(String(totalBesar + blokSekarang));
+      return hasilTokens.join(' ').replace(/\.\s+/g, '.');
+    };
+
+    // 2. Perbarui konversi kalimat ke rumus agar mendukung bilangan terbilang & variasi ejaan spasi
+    window.konversiKalimatKeRumus = (teksAsli, teksTerjemah) => {
+      // Ubah dulu kata bilangan (lima, dua puluh, seratus, dll) menjadi digit
+      const kalimatAngka = window.terbilangKeAngka(teksAsli);
+      const gabung = `${kalimatAngka} ${teksTerjemah}`.toLowerCase();
+
+      const adaNiatHitung = /hitung|berapa|jumlah|kalkulasi|tambah|kali|bagi|kurang|akar|pangkat|kuadrat|faktorial|fibonacci|prima|ternary|limit|deret|sin|cos|tan|log|pwm|adc|ohm|energi|gaya|kalor|setengah|seperempat|calculate|compute|plus|minus|times|divided|square/i.test(gabung)
+        || /\d+\s*[\+\-\*\/x×÷:\^]\s*\d+/.test(kalimatAngka);
+
+      if (!adaNiatHitung) return null;
+
+      let bersih = kalimatAngka.toLowerCase()
+        .replace(/tolong|coba|hitunglah|hitungkan|hitung|berapakah|berapa|hasil dari|nilai dari|sama dengan|itu|ya|dong|calculate|what is|compute/g, ' ')
+        .replace(/\bsetengah dari\b|\bsetengah\b|\bhalf of\b/g, '0.5 *')
+        .replace(/\bseperempat dari\b|\bseperempat\b|\bquarter of\b/g, '0.25 *')
+        .replace(/\bdi\s+tambah\b|\bditambah\b|\btambah\b|\bplus\b/g, ' + ')
+        .replace(/\bdi\s+kurangi?\b|\bdikurangi?\b|\bkurang\b|\bminus\b/g, ' - ')
+        .replace(/\bdi\s+kalikan\b|\bdi\s+kali\b|\bdikalikan\b|\bdikali\b|\bkali\b|\btimes\b|\bmultiplied by\b/g, ' * ')
+        .replace(/\bdi\s+bagi\b|\bdibagi\b|\bbagi\b|\bdivided by\b/g, ' / ')
+        .replace(/\bpangkat\b|\bto the power of\b/g, ' ^ ')
+        .replace(/\bkuadrat\b|\bsquared\b/g, '^2')
+        .replace(/\bkubik\b|\bcubed\b/g, '^3')
+        .replace(/\bakar dari\b|\bakar kuadrat\b|\bakar\b|\bsquare root of\b/g, 'akar')
+        .replace(/\bfaktorial dari\b|\bfaktorial\b|\bfactorial\b/g, 'faktorial')
+        .replace(/\bfibonacci ke\b|\bfibonacci\b/g, 'fibonacci')
+        .replace(/\bcek prima\b|\bprima\b|\bprime\b/g, 'prima')
+        .replace(/\bkonversi ternary\b|\bternary\b/g, 'ternary')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      // Bungkus fungsi tanpa kurung (misal: "akar 144" -> "akar(144)")
+      bersih = bersih.replace(/\b(akar|faktorial|fibonacci|prima|ternary|sin|cos|tan|log10|ln)\s+(-?\d+(\.\d+)?)/g, '$1($2)');
+
+      // Sisakan hanya karakter matematis yang valid
+      const hasilRumus = bersih.replace(/[^0-9a-zA-Z√\.\+\-\*\/x×÷:\(\)\^\s]/g, '').trim();
+      return /[0-9]/.test(hasilRumus) ? hasilRumus : null;
+    };
+
+    // Jika user langsung mengetik kata terbilang di Kartu 2 (misal: "lima di kali dua"), bersihkan juga sebelum dihitung
+    btnHitung.addEventListener('click', () => {
+      const valSekarang = inputRumus.value;
+      if (/[a-zA-Z]/.test(valSekarang) && !/akar|sqrt|sin|cos|tan|log|ln|round|abs|pi|phi|faktorial|fibonacci|prima|ternary|fpb|kpk|kuadrat|turunan|integral|mean|stdev|kombinasi|permutasi|limit|deret|besar/i.test(valSekarang)) {
+        const terjemahRumus = window.konversiKalimatKeRumus(valSekarang, '');
+        if (terjemahRumus) inputRumus.value = terjemahRumus;
+      }
+    }, true);
+  }, 3300);
+});
+</script>
 
 </body>
 </html>
