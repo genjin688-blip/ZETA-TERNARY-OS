@@ -7054,6 +7054,15 @@ window.addEventListener('load', () => {
       if (angka) dayaVal = parseFloat(angka[0]);
       else if (/penuh|maksimal|full|kencang|tinggi|cepat|fast|high/i.test(teks) && vektor[0] !== 0) dayaVal = 255;
       else if (/pelan|perlahan|lambat|slow|gently|low/i.test(teks) && vektor[0] !== 0) dayaVal = 64;
+      // 4. PRIORITAS KESELAMATAN (Rintangan / Bahaya selalu menang menurunkan kecepatan!)
+      if (/polisi tidur|speed bump|lubang|jalan rusak|licin|tikungan tajam|macet|ramai|anak-anak|pejalan kaki|nyebrang|menyeberang|rintangan|halangan|hujan deras|kabut/i.test(teks) && vektor[0] !== 0) {
+        dayaVal = 40;
+        namaAksi = namaAksi + ' + WASPADA RINTANGAN (PELAN)';
+      } else if (/bahaya|tabrakan|darurat|emergency|orang lewat|lampu merah/i.test(teks)) {
+        vektor = Array(0, 0);
+        dayaVal = 0;
+        namaAksi = 'REM DARURAT (PRIORITAS KESELAMATAN)';
+      }
 
       const vMotor = vektor[0] > 0 ? '+1' : String(vektor[0]);
       const vSetir = vektor[1] > 0 ? '+1' : String(vektor[1]);
