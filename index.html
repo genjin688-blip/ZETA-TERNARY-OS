@@ -3244,72 +3244,139 @@ window.bukaZoomBlueprint = function(src) {
   modal.style.display = 'flex';
 };
 </script>
-<!-- PERBAIKAN: NAVIGASI KAMAR QYU & AI MINI TERNARY (+1/0/-1) -->
+<!-- PERBAIKAN LENGKAP: KOLOM OTAK AI TERSIMPAN, SAKELAR (+1/0/-1), & TAB QYU -->
 <script>
 (function() {
-  // 1. Perbaikan Tombol Navigasi Bawah & Kamar QYU
+  const KUNCI_MEMORI = 'ZETA_AI_TERNARY_MEMORI';
+
+  // 1. Buat ulang tampilan Kotak "INGATAN AI TERSIMPAN" secara otomatis
+  function pasangKolomOtakAI() {
+    if (document.getElementById('kotak-otak-ai-zeta')) return;
+
+    const semuaTombol = Array.from(document.querySelectorAll('button'));
+    const btnPrediksi = semuaTombol.find(b => b.textContent.includes('PREDIKSI & ATUR BLOK'));
+    const btnLatih = semuaTombol.find(b => b.textContent.includes('LATIH AI DARI SAKELAR'));
+
+    if (!btnPrediksi) return;
+
+    const kotakOtak = document.createElement('div');
+    kotakOtak.id = 'kotak-otak-ai-zeta';
+    kotakOtak.style.cssText = 'margin-top:14px; padding:12px; background:#14151a; border:1px solid #8b2f5a; border-radius:10px; font-family:monospace; font-size:12px; color:#e5e7eb;';
+    btnPrediksi.parentNode.insertBefore(kotakOtak, btnPrediksi.nextSibling);
+
+    function ambilMemori() {
+      try {
+        return JSON.parse(localStorage.getItem(KUNCI_MEMORI) || '{}');
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function simpanMemori(data) {
+      localStorage.setItem(KUNCI_MEMORI, JSON.stringify(data));
+      renderKolomOtak();
+    }
+
+    function bacaSakelar() {
+      const sakelar = document.querySelectorAll('select[id*="blok"], select[id*="sakelar"], .sakelar-ternary');
+      const hasil = [];
+      sakelar.forEach(s => {
+        const v = parseInt(s.value, 10);
+        hasil.push(isNaN(v) ? 0 : v);
+      });
+      return hasil.length > 0 ? hasil : [1, 0, -1, 0, 1, 0, -1];
+    }
+
+    function aturSakelar(pola) {
+      const sakelar = document.querySelectorAll('select[id*="blok"], select[id*="sakelar"], .sakelar-ternary');
+      sakelar.forEach((s, i) => {
+        if (pola[i] !== undefined) {
+          s.value = String(pola[i]);
+          s.dispatchEvent(new Event('change'));
+        }
+      });
+    }
+
+    function cariInputTeksAI() {
+      const semuaInput = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'));
+      return semuaInput.find(inp => !inp.value.startsWith('http') && inp.offsetParent !== null) || semuaInput[semuaInput.length - 1];
+    }
+
+    function renderKolomOtak() {
+      const data = ambilMemori();
+      const daftarKunci = Object.keys(data);
+      let html = `<div style="color:#f472b6; font-weight:bold; margin-bottom:8px;">🧠 INGATAN AI TERSIMPAN (${daftarKunci.length}):</div>`;
+
+      if (daftarKunci.length === 0) {
+        html += `<div style="color:#9ca3af;">• Belum ada ingatan. Atur sakelar lalu tekan LATIH AI.</div>`;
+      } else {
+        daftarKunci.forEach(kunci => {
+          const teksPola = data[kunci].map(n => (n > 0 ? '+1' : String(n))).join(', ');
+          html += `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid #262932;">
+              <span>• "${kunci}" ➔ <b style="color:#facc15;">[${teksPola}]</b></span>
+              <button type="button" onclick="hapusIngatanZeta('${kunci.replace(/'/g, "\\'")}')" style="background:#7f1d1d; color:#fca5a5; border:none; border-radius:4px; padding:2px 6px; font-size:10px; cursor:pointer;">Hapus</button>
+            </div>`;
+        });
+      }
+      kotakOtak.innerHTML = html;
+    }
+
+    window.hapusIngatanZeta = function(kunci) {
+      const data = ambilMemori();
+      delete data[kunci];
+      simpanMemori(data);
+    };
+
+    if (btnLatih) {
+      btnLatih.onclick = function() {
+        const inp = cariInputTeksAI();
+        const teks = inp ? inp.value.trim().toLowerCase() : '';
+        if (!teks) return alert('Isi dulu nama perintah di kolom teks!');
+        const data = ambilMemori();
+        data[teks] = bacaSakelar();
+        simpanMemori(data);
+      };
+    }
+
+    btnPrediksi.onclick = function() {
+      const inp = cariInputTeksAI();
+      const teks = inp ? inp.value.trim().toLowerCase() : '';
+      const data = ambilMemori();
+      if (data[teks]) {
+        aturSakelar(data[teks]);
+      } else {
+        alert('Perintah "' + teks + '" belum dilatih di otak AI.');
+      }
+    };
+
+    renderKolomOtak();
+  }
+
+  // 2. Pastikan Navigasi Tab Bawah & QYU berfungsi normal
   window.bukaTabZeta = function(namaTab, elemenTombol) {
-    const semuaHalaman = document.querySelectorAll('.tab-content, .halaman-zeta, [id^="tab-"], [id^="kamar-"]');
-    semuaHalaman.forEach(el => {
+    document.querySelectorAll('.tab-content, .halaman-zeta, [id^="tab-"], [id^="kamar-"]').forEach(el => {
       el.style.display = 'none';
       el.classList.remove('active');
     });
-
-    const target = document.getElementById(namaTab) || 
-                   document.getElementById('tab-' + namaTab) || 
-                   document.getElementById('kamar-' + namaTab);
+    const target = document.getElementById(namaTab) || document.getElementById('tab-' + namaTab) || document.getElementById('kamar-' + namaTab);
     if (target) {
       target.style.display = 'block';
       target.classList.add('active');
     }
-
     if (elemenTombol) {
-      document.querySelectorAll('.nav-item, .btn-nav, nav button').forEach(btn => {
-        btn.classList.remove('active');
-      });
+      document.querySelectorAll('.nav-item, .btn-nav, nav button').forEach(btn => btn.classList.remove('active'));
       elemenTombol.classList.add('active');
     }
   };
 
-  // 2. Perbaikan Baca & Atur Sakelar Blok (+1 / 0 / -1) untuk AI Mini Ternary
-  window.ambilStatusSakelarSaatIni = function() {
-    const daftarSakelar = document.querySelectorAll('select[id*="blok"], select[id*="sakelar"], .sakelar-ternary');
-    const hasil = [];
-    daftarSakelar.forEach(s => {
-      const val = parseInt(s.value, 10);
-      hasil.push(isNaN(val) ? 0 : val);
-    });
-    return hasil.length > 0 ? hasil : [+1, 0, -1, 0, +1, 0, -1];
-  };
-
-  window.terapkanStatusSakelar = function(polaArray) {
-    const daftarSakelar = document.querySelectorAll('select[id*="blok"], select[id*="sakelar"], .sakelar-ternary');
-    daftarSakelar.forEach((s, idx) => {
-      if (polaArray[idx] !== undefined) {
-        s.value = String(polaArray[idx]);
-        s.dispatchEvent(new Event('change'));
-      }
-    });
-  };
-
-  // 3. Sinkronisasi Memori AI Tersimpan di LocalStorage
-  const KUNCI_MEMORI = 'ZETA_AI_TERNARY_MEMORI';
-  window.simpanMemoriTernary = function(kataKunci, pola) {
-    if (!kataKunci) return;
-    const data = JSON.parse(localStorage.getItem(KUNCI_MEMORI) || '{}');
-    data[kataKunci.trim().toLowerCase()] = pola;
-    localStorage.setItem(KUNCI_MEMORI, JSON.stringify(data));
-  };
-
-  window.ambilMemoriTernary = function(kataKunci) {
-    const data = JSON.parse(localStorage.getItem(KUNCI_MEMORI) || '{}');
-    return data[kataKunci.trim().toLowerCase()] || null;
-  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', pasangKolomOtakAI);
+  } else {
+    pasangKolomOtakAI();
+  }
 })();
 </script>
-
-
-
 
 </body>
 </html>
