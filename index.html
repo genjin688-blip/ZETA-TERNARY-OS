@@ -4538,6 +4538,150 @@ window.addEventListener('load', () => {
   }, 1400);
 });
 </script>
+<!-- MEGA-LEXICON ZETA: AUTO-STEMMER & KAMUS SEMANTIK UNIVERSAL -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const inputKalimat = document.getElementById('inputKalimatZeta');
+    const hasilBox = document.getElementById('hasilKosakata');
+    const btnLama = document.getElementById('btnPahamiKalimat');
+    if (!inputKalimat || !hasilBox || !btnLama) return;
+
+    // 1. Pengupas Imbuhan Otomatis (Mengenali ribuan variasi kata kerja & sifat)
+    const kupasKata = (teks) => {
+      return teks.toLowerCase().split(/[\s,.;!?]+/).map(kata => {
+        let akar = kata
+          .replace(/^(meng|meny|mem|men|me|peng|peny|pem|pen|per|ber|ter|di|ke|se)/, '')
+          .replace(/(kan|lah|kah|tah|nya|an|i)$/, '');
+        return akar.length >= 3 ? `${kata} ${akar}` : kata;
+      }).join(' ');
+    };
+
+    // 2. Penerjemah Online Penuh + Fallback Lokal
+    const terjemahGlobal = async (teks, sl, tl) => {
+      try {
+        const base = 'https://googleapis.com';
+        const query = `?client=gtx&sl=${encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(teks)}`;
+        const res = await fetch(base + query);
+        if (!res.ok) throw new Error('Offline');
+        const data = await res.json();
+        return { teks: data[0].map(x => x[0]).join(''), lang: data[2] || sl, online: true };
+      } catch (e) {
+        return { teks: teks, lang: sl === 'auto' ? 'SEMANTIK-LOKAL' : sl, online: false };
+      }
+    };
+
+    // 3. Mega-Kamus Aksi (+1 / -1 / 0)
+    const AKSI_MEGA = {
+      positif: /nyala|hidup|aktif|buka|maju|jalan|gas|naik|tambah|putar|dorong|angkat|kunci|kirim|eksekusi|mulai|terang|siram|semprot|gerak|terbang|laju|belok|geser|arahkan|luncur|pacu|panas|dingin|isi|rekam|tangkap|bidik|tembak|sorot|sambung|hubungkan|turn on|switch on|start|run|open|activate|enable|forward|move|drive|spin|boost|launch|fly|pump|spray|unlock|power on|execute|begin|increase|raise|accelerate|steer|turn|push|pull|lift|connect|record|shoot/i,
+      negatif: /mati|henti|tutup|mundur|stop|turun|kurang|lepas|cabut|putus|reset|batal|padam|rem|darurat|emergency|mendarat|tenggelam|kosong|buang|hapus|blokir|kunci balik|turn off|switch off|close|deactivate|disable|back|reverse|halt|kill|cancel|lock|shut|power off|decrease|lower|brake|land|abort|disconnect|clear/i,
+      netral: /tahan|diam|tunggu|baca|cek|pantau|ukur|scan|pindai|periksa|siaga|lihat|analisis|hitung|deteksi|cari|lacak|kalibrasi|uji|tes|status|info|laporan|hold|wait|read|check|monitor|measure|inspect|standby|status|sense|detect|analyze|calculate|observe|track|calibrate|test|scan/i
+    };
+
+    // 4. Mega-Kamus 14 Kategori Objek Hardware & Arah
+    const OBJEK_MEGA = [
+      { pin: 'PIN_SERVO_STEER_RIGHT', pola: /kanan|right|timur|east|searah jarum/i },
+      { pin: 'PIN_SERVO_STEER_LEFT', pola: /kiri|left|barat|west|berlawanan jarum/i },
+      { pin: 'PIN_SERVO_STEER_CENTER', pola: /lurus|tengah|center|straight|netral kemudi/i },
+      { pin: 'PIN_MOTOR_DRIVE', pola: /mobil|kendaraan|motor|roda|dinamo|mesin|drone|pesawat|kapal|perahu|kereta|truk|traktor|robot|baling|turbin|car|vehicle|engine|wheel|propeller|turbine|rover|bot|drive|thruster/i },
+      { pin: 'PIN_LED_LIGHT', pola: /lampu|cahaya|senter|sorot|neon|laser|indikator|layar|kecerahan|light|lamp|led|beam|spotlight|flashlight|display|brightness|illuminate/i },
+      { pin: 'PIN_SERVO_ACTUATOR', pola: /pintu|gerbang|jendela|lengan|capit|penjepit|servo|katup|tuas|kunci|gembok|door|gate|window|arm|claw|gripper|valve|lever|lock|actuator|hinge/i },
+      { pin: 'PIN_PUMP_FLUID', pola: /pompa|air|siram|irigasi|semprot|tangki|cairan|hujan|kabut|pump|water|irrigate|spray|tank|fluid|sprinkler|mist/i },
+      { pin: 'PIN_FAN_HVAC', pola: /kipas|angin|pendingin|pemanas|suhu ruangan|sirkulasi|ac|blower|fan|cooler|heater|aircon|ventilation|exhaust/i },
+      { pin: 'PIN_ALARM_AUDIO', pola: /alarm|sirine|suara|speaker|klakson|buzzer|nada|musik|siren|horn|sound|audio|beeper|speaker/i },
+      { pin: 'SENSOR_ENV_BUS', pola: /suhu|temperatur|kelembaban|tekanan|gas|asap|api|cahaya luar|hujan|temperature|humidity|pressure|smoke|fire|gas|weather/i },
+      { pin: 'SENSOR_NAV_CAM', pola: /sensor|jarak|ultrasonik|kamera|radar|lidar|gps|kompas|gyro|distance|ultrasonic|camera|radar|lidar|gps|compass/i },
+      { pin: 'POWER_BATT_BUS', pola: /baterai|tegangan|arus|daya|listrik|cas|charger|surya|panel|battery|voltage|current|power|charge|solar/i },
+      { pin: 'QYU_CHIP_38', pola: /qyu|chip|prosesor|core|inti|otak|memori|processor|brain|neural|memory/i },
+      { pin: 'ALL_GPIO_BUS', pola: /semua|seluruh|segalanya|total|all|everything|every|system/i }
+    ];
+    // Ganti handler analisis dengan Mesin Mega-Lexicon
+    const btnMega = btnLama.cloneNode(true);
+    btnLama.parentNode.replaceChild(btnMega, btnLama);
+
+    btnMega.addEventListener('click', async () => {
+      const teksAsli = inputKalimat.value.trim();
+      if (!teksAsli) return;
+
+      const sl = document.getElementById('pilihBahasaAsal')?.value || 'auto';
+      const tl = document.getElementById('pilihBahasaTerjemah')?.value || 'id';
+
+      hasilBox.innerHTML = '🧠 Mengupas struktur kata & menerjemahkan semantik...';
+
+      const [resUser, resEn] = await Promise.all([
+        terjemahGlobal(teksAsli, sl, tl),
+        terjemahGlobal(teksAsli, sl, 'en')
+      ]);
+
+      // Gabungkan teks asli + kupasan imbuhan + terjemahan Indonesia + terjemahan Inggris
+      const korpus = `${teksAsli} | ${kupasKata(teksAsli)} | ${resUser.teks} | ${kupasKata(resUser.teks)} | ${resEn.teks}`;
+
+      // 1. Tentukan Niat & Logika Ternary (+1 / 0 / -1)
+      let ternary = 0;
+      let labelNiat = 'OBSERVASI / NETRAL (0)';
+      if (AKSI_MEGA.negatif.test(korpus)) {
+        ternary = -1;
+        labelNiat = 'HENTIKAN / INVERSI (-1)';
+      } else if (AKSI_MEGA.positif.test(korpus)) {
+        ternary = 1;
+        labelNiat = 'EKSEKUSI AKTIF (+1)';
+      } else if (AKSI_MEGA.netral.test(korpus)) {
+        ternary = 0;
+        labelNiat = 'SIAGA / BACA DATA (0)';
+      }
+
+      // 2. Deteksi Semua Objek & Arah yang Relevan
+      const daftarPin = OBJEK_MEGA.filter(o => o.pola.test(korpus)).map(o => o.pin);
+
+      // Sertakan juga kamus kustom buatan pengguna jika ada
+      const kustom = JSON.parse(localStorage.getItem('ZETA_KAMUS_KUSTOM') || '{"objek":{}}');
+      for (const [k, v] of Object.entries(kustom.objek || {})) {
+        if (korpus.toLowerCase().includes(k) && !daftarPin.includes(v)) daftarPin.push(v);
+      }
+
+      const targetFinal = daftarPin.length > 0 ? daftarPin.join('+') : 'QYU_GENERAL_BUS';
+
+      // 3. Pemahaman 5 Tingkat Intensitas / Kecepatan / Angka
+      let nilai = ternary === 1 ? 180 : 0;
+      let ketNilai = ternary === 1 ? '180 (Aktif Standar)' : '0 (Nonaktif / Netral)';
+
+      const angkaMatch = korpus.match(/-?\d+(\.\d+)?/);
+      if (angkaMatch) {
+        nilai = parseFloat(angkaMatch[0]);
+        ketNilai = `${nilai} (Angka Eksplisit)`;
+      } else if (/sangat pelan|super pelan|minimal|mikro|merayap|bisik|tiny|crawl|micro/i.test(korpus)) {
+        nilai = 25;
+        ketNilai = '25 (Level 1: Sangat Halus)';
+      } else if (/pelan|perlahan|lahan|lambat|redup|kecil|rendah|halus|sedikit|santai|lembut|slow|gently|softly|low|dim|gentle|soft|min/i.test(korpus)) {
+        nilai = 64;
+        ketNilai = '64 (Level 2: Pelan / Halus)';
+      } else if (/setengah|sedang|normal|standar|wajar|tengah|half|medium|moderate|mid/i.test(korpus)) {
+        nilai = 128;
+        ketNilai = '128 (Level 3: Sedang)';
+      } else if (/cepat|kuat|terang|kencang|besar|tinggi|deras|keras|fast|strong|bright|high|rapid/i.test(korpus)) {
+        nilai = 200;
+        ketNilai = '200 (Level 4: Cepat / Kuat)';
+      } else if (/penuh|maksimal|maksimum|pol|ngebut|ekstrem|puncak|turbo|boost|full|max|ultra|overdrive/i.test(korpus)) {
+        nilai = 255;
+        ketNilai = '255 (Level 5: Maksimal / Turbo)';
+      }
+
+      const tStr = ternary > 0 ? '+1' : String(ternary);
+
+      hasilBox.innerHTML =
+        `Bahasa & Mode  : <b style="color:#38bdf8;">${resUser.lang.toUpperCase()}</b> (${resUser.online ? 'Universal AI Online' : 'Mega-Kamus Lokal'})<br>` +
+        `Terjemahan     : <b style="color:#f8fafc;">"${resUser.teks}"</b><br>` +
+        `Pemahaman Niat : <b style="color:#fbbf24;">${tStr} — ${labelNiat}</b><br>` +
+        `Target & Daya  : <b style="color:#10b981;">${targetFinal} | VAL: ${ketNilai}</b>`;
+
+      const outTindakan = document.getElementById('outputTindakanHW');
+      if (outTindakan) {
+        outTindakan.value = `EXEC_ZETA { LANG: "${resUser.lang.toUpperCase()}", TERNARY: ${tStr}, TARGET: "${targetFinal}", VAL: ${nilai}, MEANING: "${resEn.teks}" };`;
+      }
+    });
+  }, 1600);
+});
+</script>
 
 </body>
 </html>
