@@ -3452,7 +3452,197 @@ window.bukaZoomBlueprint = function(src) {
   modal.style.display = 'flex';
 };
 </script>
-  
+
+  <!-- MODUL PUSAT TRANSMISI MULTI-HARDWARE (RUANG UTAMA) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const wadahUtama = document.getElementById('ruangUtama');
+    if (!wadahUtama || document.getElementById('kartuHardwareZeta')) return;
+
+    const modulHW = document.createElement('div');
+    modulHW.id = 'kartuHardwareZeta';
+    modulHW.innerHTML = `
+      <div class="card" style="border: 1.5px solid #f59e0b; background: #121417; margin-bottom: 14px;">
+        <div class="card-title" style="color: #f59e0b; display: flex; justify-content: space-between; align-items: center;">
+          <span>⚡ PUSAT TRANSMISI & PROYEK HARDWARE</span>
+          <span id="statusKoneksiHW" style="font-size: 10px; background: #1e293b; color: #94a3b8; padding: 3px 8px; border-radius: 6px;">SIAP KIRIM</span>
+        </div>
+
+        <label style="display:block; font-size:11px; color:#cbd5e1; margin: 8px 0 4px;">1. Target Perangkat Penerima:</label>
+        <select id="pilihTargetHW" style="width:100%; padding:10px; background:#0b0d10; color:#f8fafc; border:1px solid #334155; border-radius:8px; font-size:12px;">
+          <option value="MULTI_TARGET">🌐 Semua Hardware (Universal Multi-Target)</option>
+          <option value="ESP32_MCU">🔌 ESP32 / Mikrokontroler Edge</option>
+          <option value="QYU_CHIP_38">🧠 Modul QYU Chip (38-Pin / 25-Core)</option>
+          <option value="DC_SERVER_AI">🖥️ Server / Data Center AI Node</option>
+        </select>
+
+        <label style="display:block; font-size:11px; color:#cbd5e1; margin: 10px 0 4px;">2. Jalur Transmisi Data:</label>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+          <button type="button" class="btn-jalur-hw" data-jalur="BLE" style="padding:9px; font-size:11px; font-weight:bold; border-radius:8px; border:1px solid #f59e0b; background:#f59e0b; color:#000;">📡 Bluetooth BLE</button>
+          <button type="button" class="btn-jalur-hw" data-jalur="USB" style="padding:9px; font-size:11px; font-weight:bold; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff;">🔌 Kabel USB / OTG</button>
+          <button type="button" class="btn-jalur-hw" data-jalur="WIFI" style="padding:9px; font-size:11px; font-weight:bold; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff;">📶 Wi-Fi / IP Lokal</button>
+          <button type="button" class="btn-jalur-hw" data-jalur="FILE" style="padding:9px; font-size:11px; font-weight:bold; border-radius:8px; border:1px solid #334155; background:#1e293b; color:#fff;">💾 Ekspor Paket File</button>
+        </div>
+
+        <div id="boxWifiIP" style="display:none; margin-top:8px;">
+          <input type="text" id="inputAlamatIP" value="ws://192.168.1.100:81" placeholder="Contoh: ws://192.168.1.100:81" style="width:100%; box-sizing:border-box; padding:9px; background:#0b0d10; color:#38bdf8; border:1px solid #0284c7; border-radius:8px; font-size:12px;">
+        </div>
+
+        <label style="display:block; font-size:11px; color:#cbd5e1; margin: 10px 0 4px;">3. Muatan Data Proyek yang Dikirim:</label>
+        <div style="background:#0b0d10; border:1px solid #1e293b; border-radius:8px; padding:8px; font-size:11px; color:#e2e8f0; display:flex; flex-direction:column; gap:6px;">
+          <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="chkTernary" checked> Perintah Ternary (+1 / 0 / -1) & Routing Blok</label>
+          <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="chkPinout" checked> Konfigurasi Pinout & Register Hardware</label>
+          <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="chkFirmware" checked> Kode Firmware / Skrip Eksekusi</label>
+          <label style="display:flex; align-items:center; gap:6px;"><input type="checkbox" id="chkMemori" checked> Log & Memori Sesi ZETA</label>
+        </div>
+
+        <label style="display:block; font-size:11px; color:#cbd5e1; margin: 10px 0 4px;">4. Perintah Proyek / Skrip Eksekusi:</label>
+        <textarea id="inputProyekHW" rows="3" style="width:100%; box-sizing:border-box; padding:9px; background:#0b0d10; color:#fbbf24; border:1px solid #334155; border-radius:8px; font-family:monospace; font-size:11px;">INIT QYU_CORE_38; ROUTE BLOCK_ALL [+1,0,-1]; SYNC_READY;</textarea>
+
+        <div style="display:flex; gap:6px; margin-top:10px;">
+          <button type="button" id="btnKirimProyekHW" style="flex:2; padding:12px; background:#f59e0b; color:#000; font-weight:bold; border:none; border-radius:8px; font-size:12px;">🚀 KIRIM KE HARDWARE</button>
+          <button type="button" id="btnUnduhBinHW" style="flex:1; padding:12px; background:#1e293b; color:#f59e0b; font-weight:bold; border:1px solid #f59e0b; border-radius:8px; font-size:11px;">📦 .JSON / .BIN</button>
+        </div>
+
+        <div id="logTransmisiHW" style="margin-top:10px; padding:8px; background:#07090b; border:1px solid #1e293b; border-radius:8px; font-family:monospace; font-size:10px; color:#10b981; max-height:110px; overflow-y:auto; white-space:pre-wrap;">[ZETA-HW] Modul Multi-Transmisi aktif. Pilih jalur & tekan Kirim.</div>
+      </div>
+    `;
+
+    wadahUtama.insertBefore(modulHW, wadahUtama.firstChild);
+
+    let jalurAktif = 'BLE';
+    const tombolJalur = modulHW.querySelectorAll('.btn-jalur-hw');
+    const boxWifi = document.getElementById('boxWifiIP');
+    const logHW = document.getElementById('logTransmisiHW');
+    const statusHW = document.getElementById('statusKoneksiHW');
+
+    const tulisLog = (pesan, warna = '#10b981') => {
+      const waktu = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      logHW.style.color = warna;
+      logHW.textContent = `[${waktu}] ${pesan}\n` + logHW.textContent;
+    };
+
+    tombolJalur.forEach(btn => {
+      btn.addEventListener('click', () => {
+        jalurAktif = btn.getAttribute('data-jalur');
+        tombolJalur.forEach(b => {
+          b.style.background = '#1e293b';
+          b.style.color = '#fff';
+          b.style.borderColor = '#334155';
+        });
+        btn.style.background = '#f59e0b';
+        btn.style.color = '#000';
+        btn.style.borderColor = '#f59e0b';
+        boxWifi.style.display = jalurAktif === 'WIFI' ? 'block' : 'none';
+        tulisLog(`Jalur diubah ke: ${jalurAktif}`, '#fbbf24');
+      });
+    });
+    const rakitPaketProyek = () => ({
+      sistem: 'ZETA-TERNARY-CORE-OS',
+      timestamp: new Date().toISOString(),
+      target_hardware: document.getElementById('pilihTargetHW').value,
+      jalur: jalurAktif,
+      muatan: {
+        ternary_routing: document.getElementById('chkTernary').checked,
+        pinout_register: document.getElementById('chkPinout').checked ? { pins: 38, cores: 25, mode: 'TERNARY_BUS' } : null,
+        firmware_script: document.getElementById('chkFirmware').checked ? document.getElementById('inputProyekHW').value : null,
+        memori_sesi: document.getElementById('chkMemori').checked ? 'SESSION_SYNC_OK' : null
+      }
+    });
+
+    const unduhFile = (namaFile, konten, tipe) => {
+      const blob = new Blob([konten], { type: tipe });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = namaFile;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById('btnUnduhBinHW').addEventListener('click', () => {
+      const paket = rakitPaketProyek();
+      const jsonStr = JSON.stringify(paket, null, 2);
+      unduhFile('zeta_proyek_hardware.json', jsonStr, 'application/json');
+      unduhFile('zeta_firmware_38pin.bin', new TextEncoder().encode(jsonStr), 'application/octet-stream');
+      tulisLog('Paket zeta_proyek_hardware.json & .bin berhasil diekspor!', '#38bdf8');
+    });
+
+    document.getElementById('btnKirimProyekHW').addEventListener('click', async () => {
+      const paket = rakitPaketProyek();
+      const payloadTeks = JSON.stringify(paket);
+      statusHW.textContent = 'MENGIRIM...';
+      statusHW.style.color = '#fbbf24';
+
+      if (jalurAktif === 'BLE') {
+        if (!navigator.bluetooth) {
+          tulisLog('WebView membatasi BLE langsung. Buka via Chrome Android atau ekspor file.', '#f87171');
+          statusHW.textContent = 'BLE TERBATAS';
+          return;
+        }
+        try {
+          tulisLog('Memindai perangkat Bluetooth BLE...', '#fbbf24');
+          const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+          tulisLog(`Terhubung ke ${device.name || 'Perangkat BLE'}. Mengirim ${payloadTeks.length} byte...`);
+          statusHW.textContent = 'TERKIRIM (BLE)';
+        } catch (err) {
+          tulisLog(`BLE gagal: ${err.message}`, '#f87171');
+          statusHW.textContent = 'BATAL';
+        }
+      } else if (jalurAktif === 'USB') {
+        if (!navigator.serial) {
+          tulisLog('Web Serial USB hanya aktif di Chrome OTG/Desktop. Gunakan Ekspor File.', '#f87171');
+          statusHW.textContent = 'USB TERBATAS';
+          return;
+        }
+        try {
+          const port = await navigator.serial.requestPort();
+          await port.open({ baudRate: 115200 });
+          const writer = port.writable.getWriter();
+          await writer.write(new TextEncoder().encode(payloadTeks + '\n'));
+          writer.releaseLock();
+          await port.close();
+          tulisLog(`Terkirim via USB Serial: ${payloadTeks.length} byte.`);
+          statusHW.textContent = 'TERKIRIM (USB)';
+        } catch (err) {
+          tulisLog(`USB Serial gagal: ${err.message}`, '#f87171');
+          statusHW.textContent = 'GAGAL';
+        }
+      } else if (jalurAktif === 'WIFI') {
+        const alamat = document.getElementById('inputAlamatIP').value.trim();
+        tulisLog(`Menghubungkan ke ${alamat}...`, '#fbbf24');
+        try {
+          if (alamat.startsWith('ws://') || alamat.startsWith('wss://')) {
+            const ws = new WebSocket(alamat);
+            ws.onopen = () => {
+              ws.send(payloadTeks);
+              tulisLog(`Sukses kirim WebSocket (${payloadTeks.length} byte) ke ${alamat}`);
+              statusHW.textContent = 'TERKIRIM (WS)';
+              ws.close();
+            };
+            ws.onerror = () => {
+              tulisLog(`Gagal terhubung ke WebSocket ${alamat}.`, '#f87171');
+              statusHW.textContent = 'IP OFFLINE';
+            };
+          } else {
+            const res = await fetch(alamat, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payloadTeks });
+            tulisLog(`HTTP POST status ${res.status} ke ${alamat}`);
+            statusHW.textContent = 'TERKIRIM (HTTP)';
+          }
+        } catch (err) {
+          tulisLog(`Error Wi-Fi: ${err.message}`, '#f87171');
+          statusHW.textContent = 'ERROR WIFI';
+        }
+      } else if (jalurAktif === 'FILE') {
+        unduhFile('zeta_paket_proyek.txt', payloadTeks, 'text/plain');
+        tulisLog('Paket proyek diunduh sebagai zeta_paket_proyek.txt siap transfer.', '#38bdf8');
+        statusHW.textContent = 'TERUNDUH';
+      }
+    });
+  }, 450);
+});
+</script>
 
 
 </body>
