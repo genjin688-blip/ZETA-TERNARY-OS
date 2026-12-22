@@ -3418,6 +3418,98 @@ window.bukaZoomBlueprint = function(src) {
   modal.style.display = 'flex';
 };
 </script>
-  
+  <!-- PERBAIKAN TATA LETAK NAVIGASI BAWAH & KEYBOARD -->
+<style>
+  /* 1. Pastikan seluruh konten tidak terpotong di bawah dan warna slider serasi */
+  body {
+    padding-bottom: 85px !important;
+    overflow-x: hidden !important;
+  }
+  input[type="range"] {
+    accent-color: #f59e0b !important;
+  }
+
+  /* 2. Kunci navBar menempel penuh di dasar layar (tidak melayang di tengah) */
+  .zeta-nav-fixed {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    border-top: 1.5px solid #f59e0b !important;
+    background-color: #121417 !important;
+    padding: 8px 6px !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 4px !important;
+    z-index: 99999 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 3. Rapikan 6 tombol tab agar muat satu baris penuh dan tidak terpotong */
+  .zeta-nav-fixed button {
+    flex: 1 !important;
+    font-size: 10px !important;
+    padding: 8px 2px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    text-align: center !important;
+    border-radius: 8px !important;
+  }
+
+  /* 4. Class otomatis untuk menyembunyikan navigasi saat mengetik */
+  .zeta-nav-hidden {
+    display: none !important;
+  }
+</style>
+
+<script>
+  window.addEventListener('load', () => {
+    // Cari tombol LAB untuk menemukan wadah navigasi bawaan Anda
+    const semuaTombol = Array.from(document.querySelectorAll('button'));
+    const tombolLab = semuaTombol.find(b => b.textContent && b.textContent.trim().endsWith('LAB'));
+
+    if (tombolLab && tombolLab.parentElement) {
+      const wadahNav = tombolLab.parentElement;
+      wadahNav.classList.add('zeta-nav-fixed');
+
+      // Deteksi otomatis saat kolom ketik diklik atau keyboard HP terbuka
+      const tinggiAwal = window.innerHeight;
+      window.addEventListener('resize', () => {
+        if (window.innerHeight < tinggiAwal * 0.75) {
+          wadahNav.classList.add('zeta-nav-hidden');
+        } else {
+          wadahNav.classList.remove('zeta-nav-hidden');
+        }
+      });
+
+      // Pengaman tambahan jika keyboard tidak memicu resize di WebView Android
+      document.addEventListener('focusin', (e) => {
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+          if (e.target.type !== 'range' && e.target.type !== 'checkbox') {
+            wadahNav.classList.add('zeta-nav-hidden');
+          }
+        }
+      });
+
+      document.addEventListener('focusout', () => {
+        setTimeout(() => {
+          const aktif = document.activeElement;
+          if (!aktif || (aktif.tagName !== 'INPUT' && aktif.tagName !== 'TEXTAREA')) {
+            wadahNav.classList.remove('zeta-nav-hidden');
+          }
+        }, 150);
+      });
+    }
+  });
+</script>
+
 </body>
 </html>
