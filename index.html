@@ -6988,6 +6988,92 @@ window.addEventListener('load', () => {
   }, 6000);
 });
 </script>
+<!-- SINKRONISASI OTAK DENGAN DATAMOBILZETA & LOGIKA 2-SUMBU [MOTOR, SETIR] -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const inputKalimat = document.getElementById('inputKalimatZeta');
+    const hasilBox = document.getElementById('hasilKosakata');
+    const btnLama = document.getElementById('btnPahamiKalimat');
+    if (!inputKalimat || !hasilBox || !btnLama) return;
+
+    // Kamus Manuver Lengkap (Sinkron dengan dataMobilZeta jika tersedia)
+           const KAMUS_MANUVER_OTAK = [
+      { pola: /parkir mundur|reverse park|mundur belok/i, vektor: Array(-1, -1), aksi: 'PARKIR MUNDUR BELOK', target: 'PIN_MOTOR_DRIVE+PIN_SERVO_STEER_LEFT', val: 110 },
+      { pola: /parkir maju|forward park/i, vektor: Array(1, 1), aksi: 'PARKIR MAJU BELOK', target: 'PIN_MOTOR_DRIVE+PIN_SERVO_STEER_RIGHT', val: 110 },
+      { pola: /lampu merah|red light|berhenti total|rem darurat/i, vektor: Array(0, 0), aksi: 'BERHENTI (LAMPU MERAH / REM)', target: 'PIN_MOTOR_DRIVE+PIN_BRAKE_LED', val: 0 },
+      { pola: /lampu kuning|yellow light|hati-hati|siap berhenti/i, vektor: Array(1, 0), aksi: 'PELANKAN LAJU (LAMPU KUNING)', target: 'PIN_MOTOR_DRIVE+PIN_LED_YELLOW', val: 64 },
+      { pola: /lampu hijau|green light|jalan terus/i, vektor: Array(1, 0), aksi: 'JALAN MAJU (LAMPU HIJAU)', target: 'PIN_MOTOR_DRIVE+PIN_LED_GREEN', val: 180 },
+      { pola: /mundur kanan|reverse right/i, vektor: Array(-1, 1), aksi: 'MUNDUR BELOK KANAN', target: 'PIN_MOTOR_DRIVE+PIN_SERVO_STEER_RIGHT', val: 120 },
+      { pola: /mundur kiri|reverse left/i, vektor: Array(-1, -1), aksi: 'MUNDUR BELOK KIRI', target: 'PIN_MOTOR_DRIVE+PIN_SERVO_STEER_LEFT', val: 120 },
+      { pola: /maju kanan|belok kanan|turn right/i, vektor: Array(1, 1), aksi: 'MAJU BELOK KANAN', target: 'PIN_MOTOR_DRIVE+PIN_SERVO_STEER_RIGHT', val: 160 },
+      { pola: /maju kiri|belok kiri|turn left/i, vektor: Array(1, -1), aksi: 'MAJU BELOK KIRI', target: 'PIN_MOTOR_DRIVE+PIN_SERVO_STEER_LEFT', val: 160 },
+      { pola: /mundur|reverse|atret/i, vektor: Array(-1, 0), aksi: 'MUNDUR LURUS', target: 'PIN_MOTOR_DRIVE', val: 120 },
+      { pola: /maju|jalan|gas|forward|drive/i, vektor: Array(1, 0), aksi: 'MAJU LURUS', target: 'PIN_MOTOR_DRIVE', val: 180 },
+      { pola: /parkir|berhenti|stop|rem|matikan/i, vektor: Array(0, 0), aksi: 'BERHENTI / PARKIR DIAM', target: 'PIN_MOTOR_DRIVE', val: 0 }
+    ];
+
+    const btnOtakBaru = btnLama.cloneNode(true);
+    btnLama.parentNode.replaceChild(btnOtakBaru, btnLama);
+
+    btnOtakBaru.addEventListener('click', () => {
+      const teksAsli = inputKalimat.value.trim();
+      if (!teksAsli) return;
+      const teks = teksAsli.toLowerCase();
+
+      let cocokGlobal = null;
+      if (typeof window.dataMobilZeta === 'object' && window.dataMobilZeta !== null) {
+        const daftarGlobal = Array.isArray(window.dataMobilZeta) ? window.dataMobilZeta : Object.entries(window.dataMobilZeta).map(([k, v]) => ({ kata: k, ...v }));
+        cocokGlobal = daftarGlobal.find(item => item.kata && teks.includes(item.kata.toLowerCase()));
+      }
+
+      const manuver = KAMUS_MANUVER_OTAK.find(m => m.pola.test(teks));
+
+      let vektor = Array(0, 0);
+      let namaAksi = 'OBSERVASI / SIAGA';
+
+
+
+      let targetPin = 'PIN_MOTOR_DRIVE';
+      let dayaVal = 0;
+
+      if (cocokGlobal && cocokGlobal.vektor) {
+        vektor = cocokGlobal.vektor;
+        namaAksi = cocokGlobal.aksi || teksAsli.toUpperCase();
+        targetPin = cocokGlobal.target || 'PIN_MOTOR_DRIVE+PIN_SERVO_STEER';
+        dayaVal = cocokGlobal.val !== undefined ? cocokGlobal.val : (vektor[0] !== 0 ? 120 : 0);
+      } else if (manuver) {
+        vektor = manuver.vektor;
+        namaAksi = manuver.aksi;
+        targetPin = manuver.target;
+        dayaVal = manuver.val;
+      }
+
+      // 3. Penyesuaian tingkat kecepatan jika disebutkan di kalimat
+      const angka = teks.match(/-?\d+(\.\d+)?/);
+      if (angka) dayaVal = parseFloat(angka[0]);
+      else if (/penuh|maksimal|full|kencang|tinggi|cepat|fast|high/i.test(teks) && vektor[0] !== 0) dayaVal = 255;
+      else if (/pelan|perlahan|lambat|slow|gently|low/i.test(teks) && vektor[0] !== 0) dayaVal = 64;
+
+      const vMotor = vektor[0] > 0 ? '+1' : String(vektor[0]);
+      const vSetir = vektor[1] > 0 ? '+1' : String(vektor[1]);
+      const statusMotor = vektor[0] === 1 ? 'MAJU (+1)' : (vektor[0] === -1 ? 'MUNDUR AKTIF (-1)' : 'DIAM (0)');
+      const statusSetir = vektor[1] === 1 ? 'KANAN (+1)' : (vektor[1] === -1 ? 'KIRI (-1)' : 'LURUS (0)');
+
+      hasilBox.innerHTML =
+        `Sumber Otak    : <b style="color:#38bdf8;">${cocokGlobal ? 'dataMobilZeta (Sinkron)' : 'OTAK-MANUVER-2D'}</b><br>` +
+        `Vektor Ternary : <b style="color:#fbbf24; font-size:13px;">[${vMotor}, ${vSetir}] = ${namaAksi}</b><br>` +
+        `Rincian Sumbu  : <b>Motor: ${statusMotor} | Setir: ${statusSetir}</b><br>` +
+        `Target & Daya  : <b style="color:#10b981;">${targetPin} | VAL: ${dayaVal} ${dayaVal > 0 ? '(Tenaga Aktif)' : '(Berhenti)'}</b>`;
+
+      const outTindakan = document.getElementById('outputTindakanHW');
+      if (outTindakan) {
+        outTindakan.value = `EXEC_ZETA { VECTOR: [${vMotor}, ${vSetir}], ACTION: "${namaAksi}", TARGET: "${targetPin}", VAL: ${dayaVal}, CMD: "${teksAsli}" };`;
+      }
+    });
+  }, 1800);
+});
+</script>
 
 </body>
 </html>
