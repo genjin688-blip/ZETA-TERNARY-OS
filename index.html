@@ -1571,6 +1571,16 @@ if (t.includes("mobil")) {
 // 2. PROSES INFERENSI / PREDIKSI TERNARY OTOMATIS
 document.getElementById("btnPrediksiAi").onclick = function() {
   const teks = document.getElementById("inputLatihAi").value.trim();
+  // === PAKSA JAWAB MOBIL - JANGAN DI-SKIP ===
+if (teks.toLowerCase().includes("mobil")) {
+  let bersih = teks.toLowerCase().replace("tinggi","penuh").replace("setabil","stabil").replace("cepat","penuh");
+  let hP = aiJawabMobil(bersih);
+  let kotakP = document.getElementById("jawabanAI");
+  if (kotakP) {
+    kotakP.style.display = "block";
+    kotakP.innerText = "🤖 AI JAWAB: " + hP.jawab + " | GAS=" + hP.gas + " SETIR=" + hP.setir;
+  }
+}
   if (!teks) { tulisLog("[AI TNN] Ketik perintah dulu untuk diprediksi."); return; }
 
   const kataKunci = ekstrakKata(teks);
