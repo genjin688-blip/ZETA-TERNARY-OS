@@ -3146,37 +3146,38 @@ Sifat       : Dokumen Rahasia HKI (Tanpa Kode Sumber)
     btnQyu.style.color = '#ccc';
     navBar.appendChild(btnQyu);
 
-    // Simpan referensi konten asli halaman
-    const kontenAsli = Array.from(document.body.children).filter(
-      el => el !== kamarQyu && el.tagName !== 'SCRIPT' && !el.contains(navBar)
-    );
+                // PERBAIKAN FINAL: SERAHKAN KE SISTEM TAB BAWAAN
+                  const kartuBawaan = document.querySelectorAll('body > .card, body > div > .card');
+      document.head.insertAdjacentHTML('beforeend', '<style>[data-qyu-hide="1"]{display:none !important;}</style>');
 
-    btnQyu.onclick = function(e) {
-      e.stopPropagation();
-      kontenAsli.forEach(el => {
-        if (!el.dataset.origDisplay) el.dataset.origDisplay = el.style.display || 'block';
-        el.style.display = 'none';
-      });
-      kamarQyu.style.display = 'block';
-      Array.from(navBar.children).forEach(b => { b.style.background = 'transparent'; b.style.color = '#ccc'; });
-      btnQyu.style.background = '#d4af37';
-      btnQyu.style.color = '#000';
-      const kartuRekor = document.getElementById('kartuRekorLab');
-      if (kartuRekor) kartuRekor.style.display = 'none';
-    };
+      btnQyu.onclick = function(e) {
+        e.stopPropagation();
+        kartuBawaan.forEach(el => {
+          if (!kamarQyu.contains(el)) el.setAttribute('data-qyu-hide', '1');
+        });
+        kamarQyu.style.display = 'block';
+        Array.from(navBar.children).forEach(b => {
+          b.style.background = 'transparent';
+          b.style.color = '#ccc';
+        });
+        btnQyu.style.background = '#d4af37';
+        btnQyu.style.color = '#000';
+        window.scrollTo(0, 0);
+      };
 
-    // Kembalikan tampilan asli jika tombol tab lain diketuk
-    Array.from(navBar.children).forEach(btnLain => {
-      if (btnLain === btnQyu) return;
-      btnLain.addEventListener('click', () => {
-        kamarQyu.style.display = 'none';
-        btnQyu.style.background = 'transparent';
-        btnQyu.style.color = '#ccc';
-        kontenAsli.forEach(el => {
-          if (el.dataset.origDisplay) el.style.display = el.dataset.origDisplay;
+      Array.from(navBar.children).forEach(btnLain => {
+        if (btnLain === btnQyu) return;
+        btnLain.addEventListener('click', () => {
+          kamarQyu.style.display = 'none';
+          btnQyu.style.background = 'transparent';
+          btnQyu.style.color = '#ccc';
+          document.querySelectorAll('[data-qyu-hide]').forEach(el => {
+            el.removeAttribute('data-qyu-hide');
+          });
         });
       });
-    });
+
+
   }
 
   updateSimulasiQyu();
