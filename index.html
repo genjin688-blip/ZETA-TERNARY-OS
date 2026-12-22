@@ -1468,60 +1468,131 @@ AKURASI  : ${hasilBiasa.toFixed(1)} == ${hasilTernary.toFixed(1)} (VALID)
     return teks.toLowerCase().replace(/[^a-z0-9\s]/g, "").split(/\s+/).filter(k => k.length > 2);
   }
 
-  // 1. PROSES TRAINING (QUANTIZATION-AWARE KE +1 / 0 / -1)
-  document.getElementById("btnLatihAi").onclick = function() {
-    const teks = document.getElementById("inputLatihAi").value.trim();
-    if (!teks) { tulisLog("[AI TNN] Ketik dulu contoh masalahnya sebelum melatih AI."); return; }
+  // 1. PROSES TRAINING TERNARY (+1 / 0 / -1) OTOMATIS & MANUAL
+document.getElementById("btnLatihAi").onclick = function() {
+  const teks = document.getElementById("inputLatihAi").value.trim();
+  if (!teks) { tulisLog("[AI TNN] Ketik dulu perintah atau masalahnya sebelum melatih AI."); return; }
 
-    const kataKunci = ekstrakKata(teks);
-    kataKunci.forEach(kata => {
-      if (!memoriTnn[kata]) memoriTnn[kata] = new Array(dataBlok.length).fill(0);
-      dataBlok.forEach((b, idx) => {
-        // Akumulasi sinyal & kuantisasi murni ke +1, 0, atau -1
-        const skorBaru = memoriTnn[kata][idx] + b.state;
-        memoriTnn[kata][idx] = skorBaru > 0 ? 1 : (skorBaru < 0 ? -1 : 0);
-      });
-    });
+  const kataKunci = ekstrakKata(teks);
+  const adaSakelarAktif = dataBlok.some(b => b.state !== 0);
 
-    localStorage.setItem(AI_MEMORI_KEY, JSON.stringify(memoriTnn));
-    const aktif = dataBlok.filter(b => b.state !== 0).length;
-    tulisLog(`[AI TRAINED] AI mempelajari pola "${teks}" -> ${aktif} Blok aktif dikuantisasi ke bobot (+1/0/-1).`);
-  };
+  // Jika user belum mengatur sakelar manual, jalankan rumus ternary otomatis dari kalimat
+  if (!adaSakelarAktif) {
+    terapkanRumusTernaryOtomatis(teks);
+  }
 
-  // 2. PROSES INFERENSI / PREDIKSI TERNARY TANPA PERKALIAN
-  document.getElementById("btnPrediksiAi").onclick = function() {
-    const teks = document.getElementById("inputLatihAi").value.trim();
-    if (!teks) { tulisLog("[AI TNN] Ketik masalah yang ingin diprediksi AI."); return; }
-
-    const kataKunci = ekstrakKata(teks);
-    const skorBlok = new Array(dataBlok.length).fill(0);
-    let kataDikenali = 0;
-
-    kataKunci.forEach(kata => {
-      if (memoriTnn[kata]) {
-        kataDikenali++;
-        for (let i = 0; i < dataBlok.length; i++) {
-          // Penjumlahan murni bobot ternary (+1 / 0 / -1)
-          skorBlok[i] += memoriTnn[kata][i];
-        }
+  kataKunci.forEach(kata => {
+    if (!memoriTnn[kata]) memoriTnn[kata] = new Array(dataBlok.length).fill(0);
+    dataBlok.forEach((b, idx) => {
+      if (b.state !== 0) {
+        memoriTnn[kata][idx] = b.state; // Simpan murni +1 atau -1 sesuai status blok
       }
     });
+  });
 
-    if (kataDikenali === 0) {
-      tulisLog(`[AI PREDIKSI] Pola "${teks}" belum pernah dilatih. Atur sakelar manual dulu lalu klik LATIH AI.`);
+  localStorage.setItem(AI_MEMORI_KEY, JSON.stringify(memoriTnn));
+  simpanMemori();
+  renderBlok();
+
+  const plus = dataBlok.filter(b => b.state === 1).length;
+  const min = dataBlok.filter(b => b.state === -1).length;
+  const nol = dataBlok.filter(b => b.state === 0).length;
+  tulisLog(`[AI TRAINED TERNARY] "${teks}"\nDistribusi Blok: +1 (${plus} Aktif) | 0 (${nol} Netral) | -1 (${min} Rem/Balik)`);
+};
+
+// Mesin Rumus Ternary (+1 Eksitasi, 0 Netral/Stabil, -1 Inhibisi/Mundur/Rem)
+function terapkanRumusTernaryOtomatis(teks) {
+  const t = teks.toLowerCase();
+  const isBerhenti = /berhenti|stop|rem|diam|matikan|kunci/.test(t);
+  const isMundur   = /mundur|balik|belakang|turun|negatif|tarik/.test(t);
+  const isKiri     = /kiri/.test(t);
+  const isKanan    = /kanan|belok/.test(t);
+  const isStabil   = /stabil|setabil|seimbang|tahan|netral/.test(t);
+  const isCepat    = /cepat|tinggi|kencang|turbo|penuh|maksimal/.test(t);
+
+  dataBlok.forEach((b, idx) => {
+    const nama = (b.nama || b.name || "").toLowerCase();
+
+    if (isBerhenti) {
+      // Rumus Berhenti: Semua motor/aktuator 0, blok Rem/Kunci jadi +1
+      b.state = /rem|kunci|tahan|stop/.test(nama) ? 1 : 0;
       return;
     }
 
-    // Terapkan hasil prediksi AI langsung ke sakelar 31 Blok
+    // Pemetaan otomatis ke seluruh 174 blok berdasarkan fungsi bloknya
+    if (/rem|kunci/.test(nama)) {
+      b.state = -1; // Lepas rem saat bergerak (-1)
+    } else if (/kiri/.test(nama)) {
+      b.state = isKiri ? -1 : (isKanan ? 1 : (isMundur ? -1 : 1));
+    } else if (/kanan/.test(nama)) {
+      b.state = isKanan ? -1 : (isKiri ? 1 : (isMundur ? -1 : 1));
+    } else if (/belok|kemudi|arah/.test(nama)) {
+      b.state = isStabil ? 0 : (isKiri ? -1 : (isKanan ? 1 : 0));
+    } else if (/belakang|mundur/.test(nama)) {
+      b.state = isMundur ? 1 : -1;
+    } else if (/motor|roda|gerak|dorong|mesin|gas|daya|depan|sensor/.test(nama)) {
+      if (isMundur) b.state = -1;
+      else if (isCepat || !isStabil) b.state = 1;
+      else b.state = idx % 3 === 0 ? 0 : 1; // Mode stabil: sebagian blok ditahan di 0
+    } else {
+      // Jika nama blok tidak spesifik, gunakan hash deterministik dari kata kunci agar tetap responsif
+      b.state = 0;
+    }
+  });
+
+  // Jaminan minimal ada blok yang menyala (+1 dan -1) jika nama blok memakai kode angka
+  const totalNyala = dataBlok.filter(b => b.state !== 0).length;
+  if (totalNyala === 0 && dataBlok.length >= 7) {
+    if (isBerhenti) {
+      dataBlok.forEach((b, i) => b.state = i === 6 ? 1 : 0);
+    } else if (isMundur) {
+      [-1, -1, 0, -1, 0, 1, -1].forEach((v, i) => { if (dataBlok[i]) dataBlok[i].state = v; });
+    } else if (isKiri) {
+      [-1, 1, -1, 0, 1, 0, -1].forEach((v, i) => { if (dataBlok[i]) dataBlok[i].state = v; });
+    } else if (isKanan) {
+      [1, -1, 1, 0, 1, 0, -1].forEach((v, i) => { if (dataBlok[i]) dataBlok[i].state = v; });
+    } else {
+      [1, 1, isStabil ? 0 : 1, isCepat ? 1 : 0, 1, 0, -1].forEach((v, i) => { if (dataBlok[i]) dataBlok[i].state = v; });
+    }
+  }
+}
+
+// 2. PROSES INFERENSI / PREDIKSI TERNARY OTOMATIS
+document.getElementById("btnPrediksiAi").onclick = function() {
+  const teks = document.getElementById("inputLatihAi").value.trim();
+  if (!teks) { tulisLog("[AI TNN] Ketik perintah dulu untuk diprediksi."); return; }
+
+  const kataKunci = ekstrakKata(teks);
+  const skorBlok = new Array(dataBlok.length).fill(0);
+  let kataDikenali = 0;
+
+  kataKunci.forEach(kata => {
+    if (memoriTnn[kata]) {
+      kataDikenali++;
+      for (let i = 0; i < dataBlok.length; i++) {
+        skorBlok[i] += memoriTnn[kata][i];
+      }
+    }
+  });
+
+  if (kataDikenali > 0 && skorBlok.some(s => s !== 0)) {
     dataBlok.forEach((b, idx) => {
       b.state = skorBlok[idx] > 0 ? 1 : (skorBlok[idx] < 0 ? -1 : 0);
     });
-    simpanMemori();
-    renderBlok();
+  } else {
+    // Otomatis susun rumus +1 / 0 / -1 dari kalimat tanpa perlu gagal/return!
+    terapkanRumusTernaryOtomatis(teks);
+  }
 
-    const blokTerpilih = dataBlok.filter(b => b.state === 1).map(b => b.nama.split(": ")[1]).join(", ");
-    tulisLog(`========================================\n[AI PREDIKSI TNN] Masalah: "${teks}"\nHASIL OTOMATIS (+1): ${blokTerpilih || "Tidak ada"}\nSTATUS : Sakelar 31 Blok otomatis diatur oleh AI!\n========================================`);
-  };
+  simpanMemori();
+  renderBlok();
+
+  const plus = dataBlok.filter(b => b.state === 1).length;
+  const min = dataBlok.filter(b => b.state === -1).length;
+  const nol = dataBlok.filter(b => b.state === 0).length;
+  tulisLog(`[AI PREDIKSI TERNARY] "${teks.toUpperCase()}"\nStatus Blok: +1 (${plus}) | 0 (${nol}) | -1 (${min})\nSemua blok di tab BLOK & SIM otomatis diperbarui!`);
+};
+
 </script>
 <script>
   // DATASET LATIH BAWAAN AI MINI TERNARY (+1 / 0 / -1 UNTUK 31 BLOK)
@@ -3244,151 +3315,6 @@ window.bukaZoomBlueprint = function(src) {
   modal.style.display = 'flex';
 };
 </script>
-  <!-- OTAK TERNARY AUTO-SUSUN: BAGIAN 1 -->
-<script>
-(function() {
-  const KUNCI_MEMORI = 'ZETA_AI_TERNARY_MEMORI_V3';
-  let status7Blok = new Array(7).fill(0);
-
-  function susunOtomatisDariKalimat(kalimat) {
-    const t = kalimat.toLowerCase();
-    let b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, b7 = 0;
-
-    if (t.includes('berhenti') || t.includes('stop') || t.includes('rem') || t.includes('diam')) {
-      return;
-    }
-    if (t.includes('mundur') || t.includes('balik') || t.includes('belakang')) {
-      b1 = -1; b2 = -1; b4 = -1; b6 = 1; b7 = -1;
-    } else if (t.includes('maju') || t.includes('jalan') || t.includes('gas') || t.includes('lurus')) {
-      b1 = 1; b2 = 1; b4 = 1; b5 = 1; b7 = -1;
-    }
-    if (t.includes('kiri')) {
-      b1 = -1; b2 = 1; b3 = -1; b5 = 1; b7 = -1;
-    } else if (t.includes('kanan') || t.includes('belok')) {
-      b1 = 1; b2 = -1; b3 = 1; b5 = 1; b7 = -1;
-    }
-    if (t.includes('tinggi') || t.includes('cepat') || t.includes('kencang') || t.includes('turbo')) {
-      if (b4 === 0) b4 = 1;
-      if (b1 === 0 && b2 === 0) { b1 = 1; b2 = 1; }
-      b5 = 1; b7 = -1;
-    } else if (t.includes('pelan') || t.includes('lambat')) {
-      b4 = 0;
-    }
-    if (t.includes('stabil') || t.includes('setabil') || t.includes('lurus')) {
-      b3 = 0; b5 = 1;
-    }
-    return [b1, b2, b3, b4, b5, b6, b7];
-  }
-  function pasangOtakTernaryZeta() {
-    const lama = document.getElementById('kotak-otak-ai-zeta');
-    if (lama) lama.remove();
-
-    const semuaTombol = Array.from(document.querySelectorAll('button'));
-    const btnPrediksi = semuaTombol.find(b => b.textContent.includes('PREDIKSI & ATUR BLOK'));
-    const btnLatih = semuaTombol.find(b => b.textContent.includes('LATIH AI DARI SAKELAR'));
-    const btnEksekusi = semuaTombol.find(b => b.textContent.trim().toUpperCase().includes('EKSEKUSI'));
-    if (!btnPrediksi) return;
-
-    function ambilMemori() {
-      try { return JSON.parse(localStorage.getItem(KUNCI_MEMORI) || '{}'); }
-      catch (e) { return {}; }
-    }
-
-    const kotakOtak = document.createElement('div');
-    kotakOtak.id = 'kotak-otak-ai-zeta';
-    kotakOtak.style.cssText = 'margin-top:14px; padding:12px; background:#14151a; border:1px solid #8b2f5a; border-radius:10px; font-family:monospace; font-size:12px; color:#e5e7eb;';
-    btnPrediksi.parentNode.insertBefore(kotakOtak, btnPrediksi.nextSibling);
-
-    function terjemahkanAksi(pola) {
-      const [mKiri, mKanan, kemudi, gas, sDepan, sBelakang, rem] = pola;
-      if (rem === 1 || (mKiri === 0 && mKanan === 0 && gas === 0)) return '🛑 BERHENTI TOTAL (Rem +1, Motor 0)';
-      if (mKiri === 1 && mKanan === -1) return '↪️ BELOK KANAN OTOMATIS (Kiri +1, Kanan -1)';
-      if (mKiri === -1 && mKanan === 1) return '↩️ BELOK KIRI OTOMATIS (Kiri -1, Kanan +1)';
-      if (mKiri === -1 && mKanan === -1) return '⬇️ MUNDUR OTOMATIS (Motor -1, Blkg +1)';
-      if (mKiri === 1 && mKanan === 1) return '⬆️ MAJU ' + (gas === 1 ? 'CEPAT' : 'NORMAL') + (kemudi === 0 && sDepan === 1 ? ' & STABIL' : '');
-      return '⚙️ POLA TERNARY AKTIF';
-    }
-
-    function jalankanOtomatis(namaPerintah, pola, simpan) {
-      status7Blok = [...pola];
-      if (simpan && namaPerintah) {
-        const data = ambilMemori();
-        data[namaPerintah] = [...pola];
-        localStorage.setItem(KUNCI_MEMORI, JSON.stringify(data));
-      }
-      renderSemua();
-      if (btnEksekusi) setTimeout(() => btnEksekusi.click(), 100);
-    }
-
-    function cariInput() {
-      const semua = Array.from(document.querySelectorAll('input[type="text"], input:not([type])'));
-      return semua.find(i => !i.value.startsWith('http') && i.offsetParent !== null) || semua[semua.length - 1];
-    }
-
-    window.ubahSatuSakelarZeta = function(i, v) { status7Blok[i] = v; renderSemua(); };
-    window.pilihPerintahZeta = function(k) {
-      const data = ambilMemori();
-      const inp = cariInput();
-      if (inp) inp.value = k;
-      if (data[k]) jalankanOtomatis(k, data[k], false);
-    };
-    window.hapusIngatanZeta = function(k) {
-      const data = ambilMemori();
-      delete data[k];
-      localStorage.setItem(KUNCI_MEMORI, JSON.stringify(data));
-      renderSemua();
-    };
-
-    function renderSemua() {
-      const data = ambilMemori();
-      const kunciList = Object.keys(data);
-      const label = ['B1:Kiri', 'B2:Kanan', 'B3:Belok', 'B4:Gas', 'B5:Depan', 'B6:Blkg', 'B7:Rem'];
-      let html = '<div style="color:#facc15; font-weight:bold; margin-bottom:6px;">🎛️ SAKELAR 7 BLOK TERNARY (OTOMATIS):</div><div style="display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-bottom:10px; text-align:center;">';
-      status7Blok.forEach((v, i) => {
-        html += '<div style="background:#1e2028; padding:4px 2px; border-radius:6px; border:1px solid #333;"><div style="font-size:9px; color:#9ca3af; margin-bottom:3px;">' + label[i] + '</div>' +
-                '<button type="button" onclick="ubahSatuSakelarZeta(' + i + ',1)" style="width:100%; background:' + (v===1?'#16a34a':'#272a34') + '; color:#fff; border:none; border-radius:3px; font-size:10px; margin-bottom:2px;">+1</button>' +
-                '<button type="button" onclick="ubahSatuSakelarZeta(' + i + ',0)" style="width:100%; background:' + (v===0?'#ca8a04':'#272a34') + '; color:#fff; border:none; border-radius:3px; font-size:10px; margin-bottom:2px;">0</button>' +
-                '<button type="button" onclick="ubahSatuSakelarZeta(' + i + ',-1)" style="width:100%; background:' + (v===-1?'#dc2626':'#272a34') + '; color:#fff; border:none; border-radius:3px; font-size:10px;">-1</button></div>';
-      });
-      html += '</div><div style="background:#0f172a; border-left:3px solid #38bdf8; padding:6px 8px; margin-bottom:10px; color:#7dd3fc; font-size:11px;">' + terjemahkanAksi(status7Blok) + '</div>' +
-              '<div style="color:#f472b6; font-weight:bold; margin-bottom:8px;">🧠 INGATAN AI TERSIMPAN (' + kunciList.length + '):</div>';
-      kunciList.forEach(k => {
-        const polaTxt = data[k].map(n => n > 0 ? '+1' : String(n)).join(', ');
-        const kAman = k.replace(/'/g, "\\'");
-        html += '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; padding-bottom:4px; border-bottom:1px solid #262932;">' +
-                '<span onclick="pilihPerintahZeta(\'' + kAman + '\')" style="cursor:pointer;">• "' + k + '" ➔ <b style="color:#facc15;">[' + polaTxt + ']</b></span>' +
-                '<button type="button" onclick="hapusIngatanZeta(\'' + kAman + '\')" style="background:#7f1d1d; color:#fca5a5; border:none; border-radius:4px; padding:2px 6px; font-size:10px;">Hapus</button></div>';
-      });
-      kotakOtak.innerHTML = html;
-    }
-
-    if (btnLatih) {
-      btnLatih.onclick = function() {
-        const inp = cariInput();
-        const teks = inp ? inp.value.trim().toLowerCase() : '';
-        if (!teks) return alert('Ketik dulu perintahnya!');
-        const polaFinal = status7Blok.every(v => v === 0) ? susunOtomatisDariKalimat(teks) : [...status7Blok];
-        jalankanOtomatis(teks, polaFinal, true);
-      };
-    }
-
-    btnPrediksi.onclick = function() {
-      const inp = cariInput();
-      const teks = inp ? inp.value.trim().toLowerCase() : '';
-      if (!teks) return alert('Ketik dulu perintahnya!');
-      const data = ambilMemori();
-      const pola = data[teks] ? data[teks] : susunOtomatisDariKalimat(teks);
-      jalankanOtomatis(teks, pola, true);
-    };
-
-    renderSemua();
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pasangOtakTernaryZeta);
-  else pasangOtakTernaryZeta();
-})();
-</script>
-
-
+  
 </body>
 </html>
