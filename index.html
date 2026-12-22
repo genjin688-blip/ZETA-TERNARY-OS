@@ -3902,6 +3902,30 @@ window.addEventListener('load', () => {
 });
 </script>
 
-  
+ <!-- PEMBERSIH SISA KOTAK CARI & BLOK 1-31 -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const ruangBlok = document.getElementById('ruangGudang') || document.getElementById('ruangBlok');
+    if (!ruangBlok) return;
+
+    // 1. Hapus kotak input pencarian blok beserta pembungkusnya
+    const inputCari = ruangBlok.querySelector('input[placeholder*="Cari nama blok"]');
+    if (inputCari) {
+      const pembungkusCari = inputCari.closest('.card') || inputCari.parentElement;
+      if (pembungkusCari && pembungkusCari !== ruangBlok) pembungkusCari.remove();
+    }
+
+    // 2. Hapus semua kartu BLOK 1 sampai BLOK 31
+    ruangBlok.querySelectorAll('.card').forEach(kartu => {
+      const teks = kartu.textContent || '';
+      if (/BLOK\s*\d+\s*:/.test(teks) && !kartu.closest('#modulOtakZeta')) {
+        kartu.remove();
+      }
+    });
+  }, 900);
+});
+</script>
+ 
 </body>
 </html>
