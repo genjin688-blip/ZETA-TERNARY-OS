@@ -3472,7 +3472,7 @@ window.bukaZoomBlueprint = function(src) {
 
 <script>
   window.addEventListener('load', () => {
-    // Cari tombol LAB untuk menemukan wadah navigasi bawaan Anda
+    // 1. Kunci bilah navigasi bawah & sembunyikan saat mengetik
     const semuaTombol = Array.from(document.querySelectorAll('button'));
     const tombolLab = semuaTombol.find(b => b.textContent && b.textContent.trim().endsWith('LAB'));
 
@@ -3480,7 +3480,6 @@ window.bukaZoomBlueprint = function(src) {
       const wadahNav = tombolLab.parentElement;
       wadahNav.classList.add('zeta-nav-fixed');
 
-      // Deteksi otomatis saat kolom ketik diklik atau keyboard HP terbuka
       const tinggiAwal = window.innerHeight;
       window.addEventListener('resize', () => {
         if (window.innerHeight < tinggiAwal * 0.75) {
@@ -3490,12 +3489,9 @@ window.bukaZoomBlueprint = function(src) {
         }
       });
 
-      // Pengaman tambahan jika keyboard tidak memicu resize di WebView Android
       document.addEventListener('focusin', (e) => {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
-          if (e.target.type !== 'range' && e.target.type !== 'checkbox') {
-            wadahNav.classList.add('zeta-nav-hidden');
-          }
+        if ((e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') && e.target.type !== 'range' && e.target.type !== 'checkbox') {
+          wadahNav.classList.add('zeta-nav-hidden');
         }
       });
 
@@ -3507,6 +3503,26 @@ window.bukaZoomBlueprint = function(src) {
           }
         }, 150);
       });
+    }
+
+    // 2. Pindahkan kartu UJI KECEPATAN BRANCHLESS ke ruang LAB
+    const semuaKartu = Array.from(document.querySelectorAll('.card, div'));
+    const kartuUjiKecepatan = semuaKartu.find(el => {
+      const judul = el.querySelector('.card-title, h2, h3');
+      return judul && judul.textContent.includes('UJI KECEPATAN BRANCHLESS');
+    });
+
+    const ruangLab = document.querySelector('[data-ruang="lab"], [data-tab="lab"], #kamarLab, #ruangLab, #tab-lab') 
+                  || Array.from(document.querySelectorAll('div')).find(d => d.id && d.id.toLowerCase().includes('lab') && d.children.length > 0);
+
+    if (kartuUjiKecepatan && ruangLab) {
+      ruangLab.insertBefore(kartuUjiKecepatan, ruangLab.firstChild);
+    }
+
+    // 3. Perbaiki teks dropdown Multi-Core yang terpotong
+    const opsiWorker = Array.from(document.querySelectorAll('option')).find(opt => opt.textContent.includes('MULTI-CORE WORKER'));
+    if (opsiWorker) {
+      opsiWorker.textContent = '🔥 MULTI-CORE (8 Inti CPU Aktif)';
     }
   });
 </script>
