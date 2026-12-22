@@ -7082,41 +7082,71 @@ window.addEventListener('load', () => {
     });
   }, 1800);
 });
-</script>
-<!-- PERBAIKAN SUARA SPEAKER LANGSUNG UNTUK OTAK-MANUVER-2D -->
-<script>
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    const btnAnalisis = document.getElementById('btnPahamiKalimat');
-    const btnSpeaker = document.getElementById('btnSpeakerZeta');
-    const hasilBox = document.getElementById('hasilKosakata');
 
-    const bacakanHasilOtak = () => {
-      if (!hasilBox || !('speechSynthesis' in window)) return;
-      const teks = hasilBox.innerText || '';
-      const barisVektor = teks.split('\n').find(b => b.includes('Vektor Ternary')) || '';
-      const barisDaya = teks.split('\n').find(b => b.includes('Target & Daya')) || '';
+// Sistem Suara ZETA (Kompatibel Chrome & APK WebView)
+function bicaraZeta(teksManual) {
+  // Ambil teks dari hasil analisis biru muda, atau dari kotak ketik
+  const kotakHasil = document.querySelector('#hasilKosakata, .terminal-output, pre');
+  const kotakInput = document.querySelector('input[type="text"]');
+  
+  let teks = teksManual || (kotakHasil && kotakHasil.innerText.trim()) || (kotakInput && kotakInput.value.trim()) || "Sistem Zeta siap";
+  
+  // Rapikan teks agar enak dibaca suara
+  teks = teks.replace(/[\[\]\=\|\_\-\>\<\*\#]/g, ' ').replace(/\s+/g, ' ').trim();
 
-      const aksi = barisVektor.split('=')[1]?.trim() || 'Siap';
-      const valMatch = barisDaya.match(/VAL:\s*(\d+)/);
-      const daya = valMatch ? `tenaga ${valMatch[1]}` : '';
-
+  // LAPIS 1: Coba pakai suara bawaan HP (Chrome / WebView yang mendukung)
+  if ('speechSynthesis' in window) {
+    try {
       window.speechSynthesis.cancel();
-      const suara = new SpeechSynthesisUtterance(`${aksi}. ${daya}`);
-      suara.lang = 'id-ID';
-      suara.rate = 1.05;
-      window.speechSynthesis.speak(suara);
-    };
+      const ucapan = new SpeechSynthesisUtterance(teks);
+      ucapan.lang = 'id-ID';
+      ucapan.rate = 1.0;
+      ucapan.pitch = 0.9;
+      
+      // Cek apakah mesin suara benar-benar tersedia di APK
+      if (window.speechSynthesis.getVoices().length > 0) {
+        window.speechSynthesis.speak(ucapan);
+        return;
+      }
+    } catch (e) {}
+  }
 
-    if (btnAnalisis) {
-      btnAnalisis.addEventListener('click', () => setTimeout(bacakanHasilOtak, 120));
-    }
-    if (btnSpeaker) {
-      btnSpeaker.addEventListener('click', () => {
-        if (btnSpeaker.innerHTML.includes('🔊')) bacakanHasilOtak();
-      });
-    }
-  }, 2100);
+  // LAPIS 2: Pemutar Audio TTS khusus APK WebView (Butuh internet)
+  try {
+    const teksPendek = encodeURIComponent(teks.substring(0, 180));
+    const audio = new Audio(`https://google.com{teksPendek}`);
+    audio.play().catch(() => {
+      bunyiBeepZeta(); // Jika offline, pindah ke Lapis 3
+    });
+  } catch (e) {
+    bunyiBeepZeta();
+  }
+}
+
+// LAPIS 3: Suara Sintetis Offline (Jika HP tanpa internet)
+function bunyiBeepZeta() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, ctx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.15);
+    gain.gain.setValueAtTime(0.3, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.25);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.25);
+  } catch (e) {}
+}
+
+// Hubungkan otomatis ke tombol bicara biru (#btnBicara)
+document.addEventListener('DOMContentLoaded', () => {
+  const btnBicara = document.getElementById('btnBicara');
+  if (btnBicara) {
+    btnBicara.onclick = () => bicaraZeta();
+  }
 });
 </script>
 
