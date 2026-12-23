@@ -8778,6 +8778,7 @@ function terjemahkanKeKode() {
 
   const baris = teks.split("\n");
   let hasilBaris = [];
+  let pakaiServo = false;
 
   baris.forEach(kalimat => {
     kalimat = kalimat.trim();
@@ -8813,6 +8814,52 @@ function terjemahkanKeKode() {
       return;
     }
 
+    const matchTernary = kalimat.match(/ternary\s*([+-]?1|0|maju|mundur|diam|netral)/);
+    if (matchTernary) {
+      let valT = 0;
+      const kata = matchTernary[1];
+      if (kata === "+1" || kata === "1" || kata === "maju") valT = 1;
+      else if (kata === "-1" || kata === "mundur") valT = -1;
+
+      if (bahasa === "cpp") {
+        hasilBaris.push(`// Logika Ternary ZETA (+1 Maju, 0 Diam, -1 Mundur)\n  int stateTernary = ${valT};\n  if (stateTernary == 1) { digitalWrite(12, HIGH); digitalWrite(14, LOW); }\n  else if (stateTernary == -1) { digitalWrite(12, LOW); digitalWrite(14, HIGH); }\n  else { digitalWrite(12, LOW); digitalWrite(14, LOW); }`);
+      } else if (bahasa === "python") {
+        hasilBaris.push(`# Logika Ternary ZETA (+1 Maju, 0 Diam, -1 Mundur)\nstate_ternary = ${valT}\nPin(12, Pin.OUT).value(1 if state_ternary == 1 else 0)\nPin(14, Pin.OUT).value(1 if state_ternary == -1 else 0)`);
+      } else {
+        hasilBaris.push(`// Logika Ternary ZETA\n  const stateTernary = ${valT};\n  kirimTernaryZeta(stateTernary);`);
+      }
+      return;
+    }
+
+    const matchSensor = kalimat.match(/baca\s+sensor(?:\s+(\w+))?\s+(?:di\s+)?pin\s+(\d+)/);
+    if (matchSensor) {
+      const namaSensor = matchSensor[1] || "zeta";
+      const pin = matchSensor[2];
+      if (bahasa === "cpp") {
+        hasilBaris.push(`// Baca Sensor ${namaSensor.toUpperCase()} di Pin ${pin}\n  int nilai_${namaSensor} = analogRead(${pin});\n  Serial.println("Sensor ${namaSensor}: " + String(nilai_${namaSensor}));`);
+      } else if (bahasa === "python") {
+        hasilBaris.push(`# Baca Sensor ${namaSensor.toUpperCase()} di Pin ${pin}\nsensor_${namaSensor} = ADC(Pin(${pin})).read()\nprint("Sensor ${namaSensor}:", sensor_${namaSensor})`);
+      } else {
+        hasilBaris.push(`// Baca Sensor ${namaSensor.toUpperCase()} di Pin ${pin}\n  const nilai_${namaSensor} = await bacaSensorZeta(${pin});`);
+      }
+      return;
+    }
+
+    const matchServo = kalimat.match(/(?:gerak(?:kan)?|putar)\s+servo\s+(?:pin\s+(\d+)\s+)?(?:ke\s+)?(\d+)(?:\s*derajat)?/);
+    if (matchServo) {
+      pakaiServo = true;
+      const pin = matchServo[1] || "18";
+      const sudut = Math.min(180, Math.max(0, parseInt(matchServo[2])));
+      if (bahasa === "cpp") {
+        hasilBaris.push(`// Gerak Servo Pin ${pin} ke ${sudut} derajat\n  servoZeta.attach(${pin});\n  servoZeta.write(${sudut});`);
+      } else if (bahasa === "python") {
+        const duty = Math.round(26 + (sudut / 180) * 102);
+        hasilBaris.push(`# Gerak Servo Pin ${pin} ke ${sudut} derajat\nservo_${pin} = PWM(Pin(${pin}), freq=50, duty=${duty})`);
+      } else {
+        hasilBaris.push(`// Gerak Servo Pin ${pin} ke ${sudut} derajat\n  gerakServoZeta(${pin}, ${sudut});`);
+      }
+      return;
+    }
     const matchPin = kalimat.match(/(nyalakan|hidupkan|matikan)\s+pin\s+(\d+)/);
     if (matchPin) {
       const status = (matchPin[1] === "nyalakan" || matchPin[1] === "hidupkan") ? 1 : 0;
@@ -8848,9 +8895,10 @@ function terjemahkanKeKode() {
 
   let kodeFinal = "";
   if (bahasa === "cpp") {
-    kodeFinal = `#include <Arduino.h>\n// FUSI OTAK ZETA | Skema: ${otak.infoGambar}\nfloat NILAI_RUMUS_ZETA = ${otak.nilaiRumus};\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  ${hasilBaris.join("\n  ")}\n}`;
+    const headerServo = pakaiServo ? "#include <ESP32Servo.h>\nServo servoZeta;\n" : "";
+    kodeFinal = `#include <Arduino.h>\n${headerServo}// FUSI OTAK ZETA | Skema: ${otak.infoGambar}\nfloat NILAI_RUMUS_ZETA = ${otak.nilaiRumus};\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  ${hasilBaris.join("\n  ")}\n}`;
   } else if (bahasa === "python") {
-    kodeFinal = `import time\nfrom machine import Pin, PWM\n# FUSI OTAK ZETA | Skema: ${otak.infoGambar}\nNILAI_RUMUS_ZETA = ${otak.nilaiRumus}\n\n${hasilBaris.join("\n")}`;
+    kodeFinal = `import time\nfrom machine import Pin, PWM, ADC\n# FUSI OTAK ZETA | Skema: ${otak.infoGambar}\nNILAI_RUMUS_ZETA = ${otak.nilaiRumus}\n\n${hasilBaris.join("\n")}`;
   } else {
     kodeFinal = `// FUSI OTAK ZETA | Skema: ${otak.infoGambar}\nconst NILAI_RUMUS_ZETA = ${otak.nilaiRumus};\n\nasync function jalankanZeta() {\n  ${hasilBaris.join("\n  ")}\n}\njalankanZeta();`;
   }
@@ -8914,6 +8962,7 @@ async function bagikanHasilLainnya() {
   }
 }
 </script>
+
 
   
 </body>
