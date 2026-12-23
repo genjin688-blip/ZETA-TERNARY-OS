@@ -8441,6 +8441,102 @@ window.addEventListener('load', () => {
   }, 1800);
 });
 </script>
+<!-- PENGGANTI POPUP SIMPAN & EDIT MEMORI GAMBAR (ANTI-MACET DI ACODE) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const kartuGambar = document.getElementById('kartuGambarZeta');
+    const canvas = document.getElementById('kanvasZeta');
+    const dropMemori = document.getElementById('pilihMemoriGambar');
+    const statusImg = document.getElementById('statusGambarZeta');
+    const btnSimpanLama = document.getElementById('btnAjarkanGambar');
+    const btnEditLama = document.getElementById('btnEditMemoriGambar');
+    if (!kartuGambar || !canvas || !dropMemori || !btnSimpanLama || document.getElementById('panelNamaMemori')) return;
+
+    // Buat panel ketik nama langsung di dalam kartu (menggantikan prompt bawaan)
+    const panelNama = document.createElement('div');
+    panelNama.id = 'panelNamaMemori';
+    panelNama.style.cssText = 'display:none; gap:6px; margin-top:8px; padding:8px; background:#0b0d10; border:1px solid #0284c7; border-radius:8px;';
+    panelNama.innerHTML = `
+      <input type="text" id="inputNamaMemoriZeta" placeholder="Ketik nama gambar/skema di sini..." style="flex:1; padding:8px; background:#121417; color:#fff; border:1px solid #334155; border-radius:6px; font-size:12px;">
+      <button type="button" id="btnKonfirmasiSimpanMemori" style="padding:8px 12px; background:#10b981; color:#000; font-weight:bold; border:none; border-radius:6px; font-size:11px;">✅ OK</button>
+      <button type="button" id="btnBatalSimpanMemori" style="padding:8px 10px; background:#334155; color:#fff; border:none; border-radius:6px; font-size:11px;">✖</button>
+    `;
+    kartuGambar.appendChild(panelNama);
+
+    const inputNama = document.getElementById('inputNamaMemoriZeta');
+    let modePanel = 'SIMPAN'; // 'SIMPAN' atau 'EDIT'
+
+    const segarkanDropdown = (pilihOtomatis = '') => {
+      const mem = JSON.parse(localStorage.getItem('ZETA_MEMORI_GAMBAR') || '{}');
+      const keys = Object.keys(mem);
+      dropMemori.innerHTML = `<option value="">📂 -- Memori Gambar ZETA (${keys.length}) --</option>`;
+      keys.forEach(k => {
+        const o = document.createElement('option');
+        o.value = k;
+        o.textContent = '🖼️ ' + k.toUpperCase();
+        dropMemori.appendChild(o);
+      });
+      if (pilihOtomatis && mem[pilihOtomatis]) dropMemori.value = pilihOtomatis;
+    };
+
+    // Ganti tombol SIMPAN agar membuka kotak ketik di dalam kartu
+    const btnSimpanBaru = btnSimpanLama.cloneNode(true);
+    btnSimpanLama.parentNode.replaceChild(btnSimpanBaru, btnSimpanLama);
+    btnSimpanBaru.addEventListener('click', () => {
+      modePanel = 'SIMPAN';
+      inputNama.value = document.getElementById('inputPromptGambar')?.value.trim() || '';
+      panelNama.style.display = 'flex';
+      inputNama.focus();
+    });
+
+    // Ganti tombol EDIT agar mengubah nama langsung di kotak ketik
+    const btnEditBaru = btnEditLama.cloneNode(true);
+    btnEditLama.parentNode.replaceChild(btnEditBaru, btnEditLama);
+    btnEditBaru.addEventListener('click', () => {
+      if (!dropMemori.value) {
+        statusImg.textContent = 'PILIH MEMORI DULU';
+        return;
+      }
+      modePanel = 'EDIT';
+      inputNama.value = dropMemori.value;
+      panelNama.style.display = 'flex';
+      inputNama.focus();
+    });
+
+    // Tombol Konfirmasi OK
+    document.getElementById('btnKonfirmasiSimpanMemori').addEventListener('click', () => {
+      const nama = inputNama.value.trim().toLowerCase();
+      if (!nama) return;
+      const mem = JSON.parse(localStorage.getItem('ZETA_MEMORI_GAMBAR') || '{}');
+
+      if (modePanel === 'SIMPAN') {
+        mem[nama] = canvas.toDataURL('image/png');
+        localStorage.setItem('ZETA_MEMORI_GAMBAR', JSON.stringify(mem));
+        segarkanDropdown(nama);
+        statusImg.textContent = 'TERSIMPAN: ' + nama.toUpperCase();
+      } else if (modePanel === 'EDIT') {
+        const lama = dropMemori.value;
+        if (lama && mem[lama]) {
+          mem[nama] = mem[lama];
+          if (nama !== lama) delete mem[lama];
+          localStorage.setItem('ZETA_MEMORI_GAMBAR', JSON.stringify(mem));
+          segarkanDropdown(nama);
+          statusImg.textContent = 'DIUBAH KE: ' + nama.toUpperCase();
+        }
+      }
+      panelNama.style.display = 'none';
+    });
+
+    // Tombol Batal
+    document.getElementById('btnBatalSimpanMemori').addEventListener('click', () => {
+      panelNama.style.display = 'none';
+    });
+
+    segarkanDropdown();
+  }, 2000);
+});
+</script>
 
   
 </body>
