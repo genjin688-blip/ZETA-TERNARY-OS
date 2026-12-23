@@ -7742,6 +7742,84 @@ window.addEventListener('load', () => {
 });
 </script>
 
+  <!-- PERBAIKAN FINAL TOMBOL RAKIT PERINTAH (KAMAR OTAK) & PENGAMAN DARURAT -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const tombolLama = document.getElementById('btnRakitTindakan');
+    const out3 = document.getElementById('outputTindakanHW');
+    if (!tombolLama || !out3) return;
+
+    // 1. Ganti tombol dengan klon bersih agar bebas dari blokir event lama & naikkan posisi layar (z-index)
+    const btnRakit = tombolLama.cloneNode(true);
+    btnRakit.style.cssText = 'flex:1; padding:12px; background:#1e293b; color:#10b981; font-weight:bold; border:1.5px solid #10b981; border-radius:8px; font-size:11px; position:relative; z-index:50; touch-action:manipulation; cursor:pointer;';
+    tombolLama.parentNode.replaceChild(btnRakit, tombolLama);
+
+    const eksekusiRakitDarurat = (e) => {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+
+      // Jalankan ulang analisis Kartu 1 & hitungan Kartu 2
+      const input1 = document.getElementById('inputKalimatZeta')?.value.trim() || '';
+      const input2 = document.getElementById('inputRumusZeta')?.value.trim() || '';
+      if (input1) document.getElementById('btnPahamiKalimat')?.click();
+      if (input2) document.getElementById('btnHitungRumus')?.click();
+
+      setTimeout(() => {
+        const teks1 = document.getElementById('hasilKosakata')?.textContent || '';
+        const teks2 = document.getElementById('hasilRumus')?.textContent || '';
+
+        // Ambil status Ternary (+1 / 0 / -1)
+        let ternary = '0';
+        const mT = teks1.match(/([+-]?1|0)/);
+        if (mT) ternary = mT[1] === '1' ? '+1' : mT[1];
+
+        // Ambil target pin/modul
+        let target = 'ZETA_UNIVERSAL_BUS';
+        const mPin = teks1.match(/\(([^)]+)\)/);
+        if (mPin && !mPin[1].includes('VALID') && !mPin[1].includes('AKTIF')) {
+          target = mPin[1].trim();
+        }
+
+        // Ambil hasil hitung Kartu 2
+        let calcMurni = 0;
+        const mCalc = teks2.match(/Hasil\s*(?:Fisika\/Hitung|Kalkulasi)\s*:\s*(-?\d+(\.\d+)?)/i);
+        if (mCalc) calcMurni = parseFloat(mCalc[1]);
+
+        let valAman = Math.max(-255, Math.min(255, Math.round(calcMurni)));
+
+        // PENGAMAN DARURAT: Jika perintah adalah Berhenti/Stop/Mati atau TERNARY === '0', paksa VAL = 0!
+        const isDaruratStop = /berhenti|stop|mati|diam|halt|rem|emergency|darurat/i.test(input1) || ternary === '0';
+        if (isDaruratStop) {
+          ternary = '0';
+          valAman = 0;
+        }
+
+        const cmdPart = input1 ? `CMD: "${input1}", ` : '';
+        out3.value = `EXEC_ZETA { ${cmdPart}TERNARY: ${ternary}, TARGET: "${target}", VAL: ${valAman}, CALC_RES: ${calcMurni}, MODE: "${isDaruratStop ? 'SAFE_STOP_LOCK' : 'FUSION_1_2'}" };`;
+
+        // Efek klik visual agar terlihat jelas tombol berfungsi
+        btnRakit.textContent = isDaruratStop ? '🛑 DARURAT: VAL = 0!' : '✅ PERINTAH TERAKIT!';
+        btnRakit.style.background = isDaruratStop ? '#dc2626' : '#10b981';
+        btnRakit.style.color = isDaruratStop ? '#fff' : '#000';
+        out3.style.borderColor = '#fbbf24';
+
+        setTimeout(() => {
+          btnRakit.textContent = '🔗 RAKIT PERINTAH';
+          btnRakit.style.background = '#1e293b';
+          btnRakit.style.color = '#10b981';
+          out3.style.borderColor = '#1e293b';
+        }, 1200);
+      }, 150);
+    };
+
+    btnRakit.addEventListener('click', eksekusiRakitDarurat);
+  }, 3000);
+});
+</script>
+
   
 </body>
 </html>
