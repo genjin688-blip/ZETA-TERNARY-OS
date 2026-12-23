@@ -7278,83 +7278,132 @@ window.addEventListener('load', () => {
 });
 </script>
 
-<!-- EKSTENSI OTAK-MANUVER-3D (MENDUKUNG TERBANG, NAIK, TURUN & DRONE/PESAWAT) -->
+<!-- OTAK UTAMA ZETA FINAL: ANTI-MACET & KOTAK ISI ILMU MANDIRI -->
 <script>
 window.addEventListener('load', () => {
   setTimeout(() => {
     const inputKalimat = document.getElementById('inputKalimatZeta');
     const hasilBox = document.getElementById('hasilKosakata');
+    const btnAnalisis = document.getElementById('btnPahamiKalimat');
     const outTindakan = document.getElementById('outputTindakanHW');
-    if (!inputKalimat || !hasilBox) return;
+    if (!inputKalimat || !hasilBox || !btnAnalisis) return;
 
-    const cekManuver3D = () => {
-      const teks = (inputKalimat.value || '').toLowerCase().trim();
+    // 1. Putus total semua skrip lama yang bikin macet menggunakan jalur prioritas (Capture)
+    btnAnalisis.addEventListener('click', async (e) => {
+      e.stopImmediatePropagation();
+      e.preventDefault();
+
+      const teks = inputKalimat.value.trim();
       if (!teks) return;
+      hasilBox.innerHTML = '⚡ Otak ZETA sedang memproses...';
 
-      // Deteksi apakah kalimat berisi perintah gerak vertikal / udara / drone / pesawat
-      const isUdara = /\b(terbang|naik|menanjak|lepas landas|takeoff|take off|hover|melayang|turun|menukik|mendarat|landing|drone|pesawat|helikopter|ketinggian|altitude|climb|descend|fly)\b/i.test(teks);
-      if (!isUdara) return;
+      const sl = document.getElementById('pilihBahasaAsal')?.value || 'auto';
+      const tl = document.getElementById('pilihBahasaTerjemah')?.value || 'id';
 
-      // Sumbu 1: Dorong / Motor (Maju +1, Mundur -1, Melayang/Diam 0)
-      let sumbuDorong = 0;
-      if (/maju|terbang|lepas landas|takeoff|gas|forward|fly/i.test(teks) && !/melayang|hover|diam/i.test(teks)) sumbuDorong = 1;
-      else if (/mundur|reverse|back/i.test(teks)) sumbuDorong = -1;
+      // Terjemahan cepat dengan batas waktu 2 detik (anti-hang)
+      let terjemahan = teks, bahasa = sl === 'auto' ? 'ZETA-CORE' : sl;
+      try {
+        const ctrl = new AbortController();
+        setTimeout(() => ctrl.abort(), 2000);
+        const res = await fetch(`https://googleapis.com{encodeURIComponent(sl)}&tl=${encodeURIComponent(tl)}&dt=t&q=${encodeURIComponent(teks)}`, { signal: ctrl.signal });
+        if (res.ok) {
+          const data = await res.json();
+          terjemahan = data[0].map(x => x[0]).join('');
+          bahasa = data[2] || bahasa;
+        }
+      } catch (_) {}
 
-      // Sumbu 2: Arah / Yaw (Kanan +1, Kiri -1, Lurus 0)
-      let sumbuArah = 0;
-      if (/kanan|right/i.test(teks)) sumbuArah = 1;
-      else if (/kiri|left/i.test(teks)) sumbuArah = -1;
+      const gabung = `${teks} ${terjemahan}`.toLowerCase();
 
-      // Sumbu 3: Ketinggian / Altitude (Naik +1, Turun/Mendarat -1, Tahan 0)
-      let sumbuTinggi = 0;
-      if (/naik|menanjak|lepas landas|takeoff|tinggi|climb|up/i.test(teks)) sumbuTinggi = 1;
-      else if (/turun|menukik|mendarat|landing|rendah|descend|land|down/i.test(teks)) sumbuTinggi = -1;
+      // Cek apakah cocok dengan "Bank Ilmu & Kosakata" yang kamu ajarkan
+      const bankIlmu = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+      const ilmuCocok = bankIlmu.find(item => gabung.includes(item.kunci.toLowerCase()));
 
-      // Jika hanya menyebut "terbang" tanpa arah lain, aktifkan dorong & naik (+1)
-      if (sumbuDorong === 0 && sumbuTinggi === 0 && /terbang|fly/i.test(teks)) {
-        sumbuDorong = 1;
-        sumbuTinggi = 1;
+      if (ilmuCocok) {
+        hasilBox.innerHTML =
+          `📚 <b>Basis Ilmu ZETA Ditemukan:</b> <span style="color:#fbbf24;">${ilmuCocok.kunci.toUpperCase()}</span><br>` +
+          `💡 <b>Pemahaman:</b> <span style="color:#f8fafc;">${ilmuCocok.isi}</span><br>` +
+          `⚡ <b>Logika Ternary:</b> <b style="color:#10b981;">${ilmuCocok.ternary} (${ilmuCocok.target})</b>`;
+        if (outTindakan) outTindakan.value = `EXEC_ZETA { KNOWLEDGE: "${ilmuCocok.kunci}", TERNARY: ${ilmuCocok.ternary}, TARGET: "${ilmuCocok.target}", VAL: ${ilmuCocok.val} };`;
+        if (window.zetaBicara) window.zetaBicara(ilmuCocok.isi, tl);
+        return;
       }
 
-      // Tentukan nilai daya (VAL)
-      let val = 180;
-      const angka = teks.match(/-?\d+(\.\d+)?/);
-      if (angka) val = Math.max(-255, Math.min(255, Math.round(parseFloat(angka[0]))));
-      else if (/penuh|maksimal|kencang|cepat|full|max|fast/i.test(teks)) val = 255;
-      else if (/pelan|perlahan|lambat|halus|slow|gently/i.test(teks)) val = 64;
-      else if (/mendarat|landing|mati|stop/i.test(teks)) val = 50;
+      // Analisis Gerak 3D & Perintah Umum
+      let x = 0, y = 0, z = 0;
+      if (/maju|jalan|gas|terbang|lepas landas|forward|fly|drive/i.test(gabung)) x = 1;
+      else if (/mundur|reverse|back/i.test(gabung)) x = -1;
+      if (/kanan|right/i.test(gabung)) y = 1;
+      else if (/kiri|left/i.test(gabung)) y = -1;
+      if (/naik|menanjak|angkat|climb|up|lift/i.test(gabung)) z = 1;
+      else if (/turun|mendarat|jongkok|descend|land|down/i.test(gabung)) z = -1;
 
-      const fStr = (n) => (n > 0 ? '+1' : String(n));
-      const ketTinggi = sumbuTinggi === 1 ? 'NAIK (+1)' : (sumbuTinggi === -1 ? 'TURUN (-1)' : 'TAHAN (0)');
-      const ketDorong = sumbuDorong === 1 ? 'MAJU (+1)' : (sumbuDorong === -1 ? 'MUNDUR (-1)' : 'HOVER (0)');
-      const ketArah = sumbuArah === 1 ? 'KANAN (+1)' : (sumbuArah === -1 ? 'KIRI (-1)' : 'LURUS (0)');
+      let ternary = 0;
+      if (/mati|henti|rem|stop|turun|mendarat|off|brake|land/i.test(gabung) || x === -1 || z === -1) ternary = -1;
+      else if (/nyala|hidup|aktif|buka|maju|jalan|gas|naik|terbang|belok|capit|start|on|run|fly|steer/i.test(gabung) || x === 1 || y !== 0 || z === 1) ternary = 1;
 
-      const statusUtama = (sumbuTinggi === -1 && /mendarat|landing/.test(teks))
-        ? 'PROSES MENDARAT (-1)'
-        : 'EKSEKUSI TERBANG 3D (+1)';
+      let val = ternary === 1 ? 180 : 0;
+      const num = gabung.match(/-?\d+(\.\d+)?/);
+      if (num) val = Math.max(-255, Math.min(255, Math.round(parseFloat(num[0]))));
+      else if (/pelan|perlahan|lambat|halus|slow|gently/i.test(gabung)) val = 64;
+      else if (/cepat|penuh|maksimal|tinggi|kencang|fast|full|max/i.test(gabung)) val = 255;
 
-      const htmlBaru =
-        `Sumber Otak    : <b style="color:#38bdf8;">OTAK-MANUVER-3D (AERO)</b><br>` +
-        `Vektor Ternary : <b style="color:#fbbf24;">[${fStr(sumbuDorong)}, ${fStr(sumbuArah)}, ${fStr(sumbuTinggi)}] = ${statusUtama}</b><br>` +
-        `Rincian Sumbu  : <b>Dorong: ${ketDorong} | Arah: ${ketArah} | Tinggi: ${ketTinggi}</b><br>` +
-        `Target & Daya  : <b style="color:#10b981;">AERO_FLIGHT_CTRL | VAL: ${val}</b>`;
+      const target = /terbang|drone|pesawat|naik|mendarat|fly/i.test(gabung) ? 'AERO_FLIGHT_3D'
+        : /robot|capit|lengan|sendi|arm|gripper/i.test(gabung) ? 'ROBOT_KINEMATICS'
+        : /mobil|motor|mesin|roda|belok|car|engine/i.test(gabung) ? 'AUTO_DRIVE_BUS'
+        : 'QYU_UNIVERSAL_CORE';
 
-      if (hasilBox.innerHTML !== htmlBaru) {
-        hasilBox.innerHTML = htmlBaru;
-      }
+      const f = (n) => n > 0 ? '+1' : String(n);
+      const status = ternary === 1 ? 'EKSEKUSI (+1)' : (ternary === -1 ? 'HENTI/INVERSI (-1)' : 'SIAGA (0)');
 
-      if (outTindakan) {
-        outTindakan.value = `EXEC_ZETA { ENGINE: "MANUVER_3D", VECTOR: [${fStr(sumbuDorong)}, ${fStr(sumbuArah)}, ${fStr(sumbuTinggi)}], TARGET: "AERO_FLIGHT_CTRL", VAL: ${val}, CMD: "${inputKalimat.value}" };`;
-      }
-    };
+      hasilBox.innerHTML =
+        `Bahasa & Target : <b style="color:#38bdf8;">${bahasa.toUpperCase()}</b> → <b style="color:#10b981;">${target}</b><br>` +
+        `Terjemahan      : <b style="color:#f8fafc;">"${terjemahan}"</b><br>` +
+        `Vektor [X,Y,Z]  : <b style="color:#fbbf24;">[${f(x)}, ${f(y)}, ${f(z)}] | ${status} | VAL: ${val}</b>`;
 
-    const observer3D = new MutationObserver(() => {
-      cekManuver3D();
-    });
-    observer3D.observe(hasilBox, { childList: true });
-  }, 2500);
+      if (outTindakan) outTindakan.value = `EXEC_ZETA { TERNARY: ${f(ternary)}, VECTOR: [${f(x)},${f(y)},${f(z)}], TARGET: "${target}", VAL: ${val}, CMD: "${teks}" };`;
+      if (window.zetaBicara) window.zetaBicara(`${status}. ${terjemahan}`, tl);
+    }, true);
+
+    // 2. Tambahkan Kotak "ISI ILMU & KOSAKATA BARU" langsung di dalam Kartu 1 (tanpa perlu edit kode lagi!)
+    if (!document.getElementById('boxIsiIlmuZeta')) {
+      const boxIlmu = document.createElement('div');
+      boxIlmu.id = 'boxIsiIlmuZeta';
+      boxIlmu.style.cssText = 'margin-top:10px; padding:10px; background:#0b0d10; border:1px dashed #38bdf8; border-radius:8px;';
+      boxIlmu.innerHTML = `
+        <div style="font-size:11px; font-weight:bold; color:#38bdf8; margin-bottom:6px;">📚 AJARKAN ILMU & KOSAKATA BARU KE OTAK ZETA:</div>
+        <input type="text" id="ilmuKataKunci" placeholder="Kata kunci / Istilah (misal: gravitasi, hukum ohm, terbang)" style="width:100%; box-sizing:border-box; padding:8px; margin-bottom:6px; background:#121417; color:#fff; border:1px solid #334155; border-radius:6px; font-size:11px;">
+        <textarea id="ilmuPenjelasan" rows="2" placeholder="Isi ilmu / rumus / penjelasan yang harus dipahami ZETA..." style="width:100%; box-sizing:border-box; padding:8px; margin-bottom:6px; background:#121417; color:#fbbf24; border:1px solid #334155; border-radius:6px; font-size:11px;"></textarea>
+        <div style="display:flex; gap:6px;">
+          <select id="ilmuTernary" style="flex:1; padding:8px; background:#121417; color:#10b981; border:1px solid #334155; border-radius:6px; font-size:11px;">
+            <option value="+1">Aksi: +1 (Aktif/Eksekusi)</option>
+            <option value="0">Aksi: 0 (Teori/Observasi)</option>
+            <option value="-1">Aksi: -1 (Rem/Inversi)</option>
+          </select>
+          <button type="button" id="btnSimpanIlmu" style="flex:1; padding:8px; background:#0284c7; color:#fff; font-weight:bold; border:none; border-radius:6px; font-size:11px;">💾 SIMPAN KE OTAK</button>
+        </div>
+      `;
+      hasilBox.parentNode.appendChild(boxIlmu);
+
+      document.getElementById('btnSimpanIlmu').addEventListener('click', () => {
+        const kunci = document.getElementById('ilmuKataKunci').value.trim();
+        const isi = document.getElementById('ilmuPenjelasan').value.trim();
+        const ternary = document.getElementById('ilmuTernary').value;
+        if (!kunci || !isi) return;
+
+        const bank = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+        bank.unshift({ kunci, isi, ternary, target: 'ZETA_KNOWLEDGE_CORE', val: ternary === '+1' ? 200 : 0 });
+        localStorage.setItem('ZETA_BANK_ILMU', JSON.stringify(bank));
+
+        document.getElementById('ilmuKataKunci').value = '';
+        document.getElementById('ilmuPenjelasan').value = '';
+        hasilBox.innerHTML = `✅ Ilmu <b style="color:#fbbf24;">"${kunci}"</b> berhasil ditanam ke Otak ZETA! Coba ketik kata itu di atas.`;
+      });
+    }
+  }, 1600);
 });
 </script>
+
 
 
 </body>
