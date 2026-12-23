@@ -9130,122 +9130,70 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 
   <script>
-document.addEventListener("DOMContentLoaded", function() {
-  const btnSimpanOtak = Array.from(document.querySelectorAll("button")).find(b => 
-    b.textContent.includes("SIMPAN KE OTAK")
-  );
+document.addEventListener("click", function(e) {
+  const btn = e.target.closest("button");
+  if (!btn || !btn.textContent.includes("SIMPAN KE OTAK")) return;
 
-  if (btnSimpanOtak) {
-    btnSimpanOtak.addEventListener("click", function(e) {
-      // Cari input kata kunci & isi ilmu di dalam kotak yang sama
-      const card = btnSimpanOtak.closest("div[style]")?.parentElement;
-      if (!card) return;
-      const inputKey = card.querySelector("input[type='text']");
-      const inputVal = card.querySelector("textarea");
-
-      if (!inputKey || !inputVal) return;
-      const teksKunci = inputKey.value.trim();
-      const teksIsi = inputVal.value.trim();
-
-      // Cek apakah user menempel banyak baris sekaligus (ada tanda | berulang atau Enter)
-      const gabungan = teksKunci + "\n" + teksIsi;
-      const baris = gabungan.split(/\r?\n/).map(b => b.trim()).filter(b => b.includes("|"));
-
-      if (baris.length > 1) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-
-        let tersimpan = 0;
-        baris.forEach(item => {
-          const bagian = item.split("|").map(s => s.trim());
-          if (bagian.length >= 2) {
-            inputKey.value = bagian[0];
-            inputVal.value = bagian[1];
-            // Jalankan klik simpan asli untuk tiap baris
-            btnSimpanOtak.click();
-            tersimpan++;
-          }
-        });
-
-        inputKey.value = "";
-        inputVal.value = "";
-        alert("✅ Berhasil memecah & menyimpan " + tersimpan + " perintah ke Otak ZETA!");
-      }
-    }, true);
+  let container = btn.parentElement;
+  while (container && (!container.querySelector("input") || !container.querySelector("textarea"))) {
+    container = container.parentElement;
   }
-});
-</script>
+  if (!container) return;
 
-  <script>
-document.addEventListener("DOMContentLoaded", function() {
-  const btnSimpanOtak = Array.from(document.querySelectorAll("button")).find(b => 
-    b.textContent.includes("SIMPAN KE OTAK")
-  );
+  const inputKey = container.querySelector("input");
+  const inputVal = container.querySelector("textarea");
+  const dropdownIsi = Array.from(container.querySelectorAll("select")).pop();
 
-  if (btnSimpanOtak) {
-    btnSimpanOtak.addEventListener("click", function(e) {
-      // Cari pembungkus terdekat yang memiliki input & textarea sekaligus
-      let container = btnSimpanOtak.parentElement;
-      while (container && (!container.querySelector("input") || !container.querySelector("textarea"))) {
-        container = container.parentElement;
-      }
-      if (!container) return;
+  const gabungan = (inputKey.value + "\n" + inputVal.value).trim();
+  const baris = gabungan.split(/\r?\n/).map(b => b.trim()).filter(b => b.includes("|"));
 
-      const inputKey = container.querySelector("input");
-      const inputVal = container.querySelector("textarea");
-      const dropdownIsi = Array.from(container.querySelectorAll("select")).pop();
+  if (baris.length > 1) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
 
-      const gabungan = (inputKey.value + "\n" + inputVal.value).trim();
-      const baris = gabungan.split(/\r?\n/).map(b => b.trim()).filter(b => b.includes("|"));
+    const sudahAda = dropdownIsi 
+      ? Array.from(dropdownIsi.options).map(opt => opt.textContent.toLowerCase()) 
+      : [];
 
-      if (baris.length > 1) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
+    let tersimpan = 0;
+    let dilewati = 0;
 
-        const sudahAda = dropdownIsi 
-          ? Array.from(dropdownIsi.options).map(opt => opt.textContent.toLowerCase()) 
-          : [];
+    baris.forEach(item => {
+      const bagian = item.split("|").map(s => s.trim());
+      if (bagian.length >= 2 && bagian[0] && bagian[1]) {
+        const kunciBaru = bagian[0].toLowerCase();
+        const isDobel = sudahAda.some(teksLama => teksLama.includes(kunciBaru));
 
-        let tersimpan = 0;
-        let dilewati = 0;
-
-        baris.forEach(item => {
-          const bagian = item.split("|").map(s => s.trim());
-          if (bagian.length >= 2 && bagian[0] && bagian[1]) {
-            const kunciBaru = bagian[0].toLowerCase();
-            const isDobel = sudahAda.some(teksLama => teksLama.includes(kunciBaru));
-
-            if (isDobel) {
-              dilewati++;
-            } else {
-              inputKey.value = bagian[0];
-              inputVal.value = bagian[1];
-              inputKey.dispatchEvent(new Event("input", { bubbles: true }));
-              inputVal.dispatchEvent(new Event("input", { bubbles: true }));
-              btnSimpanOtak.click();
-              sudahAda.push(kunciBaru);
-              tersimpan++;
-            }
+        if (isDobel) {
+          dilewati++;
+        } else {
+          inputKey.value = bagian[0];
+          inputVal.value = bagian[1];
+          // Eksekusi langsung fungsi onclick asli tombol
+          if (typeof btn.onclick === "function") {
+            btn.onclick();
           }
-        });
-
-        inputKey.value = "";
-        inputVal.value = "";
-
-        // Tampilkan info hasil langsung di atas tombol agar terlihat jelas di Acode
-        let infoBox = document.getElementById("info-batch-otak");
-        if (!infoBox) {
-          infoBox = document.createElement("div");
-          infoBox.id = "info-batch-otak";
-          infoBox.style.cssText = "margin-top:8px; padding:8px; border-radius:6px; background:#064e3b; color:#6ee7b7; font-size:12px; font-weight:bold;";
-          container.appendChild(infoBox);
+          sudahAda.push(kunciBaru);
+          tersimpan++;
         }
-        infoBox.textContent = `✅ Berhasil: ${tersimpan} perintah masuk | Dilewati (dobel): ${dilewati}`;
       }
-    }, true);
+    });
+
+    inputKey.value = "";
+    inputVal.value = "";
+
+    let infoBox = document.getElementById("info-batch-otak");
+    if (!infoBox) {
+      infoBox = document.createElement("div");
+      infoBox.id = "info-batch-otak";
+      infoBox.style.cssText = "margin-top:8px; padding:8px; border-radius:6px; background:#064e3b; color:#6ee7b7; font-size:12px; font-weight:bold;";
+      container.appendChild(infoBox);
+    }
+    infoBox.textContent = `✅ Berhasil: ${tersimpan} perintah masuk | Dilewati (dobel): ${dilewati}`;
   }
-});
+}, true);
 </script>
+
 
 
   
