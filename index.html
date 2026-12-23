@@ -7962,6 +7962,168 @@ window.addEventListener('load', () => {
 });
 </script>
 
+  <!-- KONTROL LENGKAP JUDUL FOLDER: TAMBAH/SIMPAN, EDIT & HAPUS INLINE -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const barisFolder = document.getElementById('barisFolderIlmu');
+    const selectKategori = document.getElementById('pilihKategoriIlmu');
+    const hasilBox = document.getElementById('hasilKosakata');
+    if (!barisFolder || !selectKategori || document.getElementById('btnEditJudulFolder')) return;
+
+    // Rapikan tombol pada baris Judul: Dropdown + Tambah + Edit + Hapus
+    const btnTambah = document.getElementById('btnTambahKategori');
+    if (btnTambah) {
+      btnTambah.textContent = '➕';
+      btnTambah.title = 'Tambah Judul Baru';
+      btnTambah.style.flex = 'none';
+      btnTambah.style.padding = '8px 10px';
+    }
+
+    const btnEditJudul = document.createElement('button');
+    btnEditJudul.id = 'btnEditJudulFolder';
+    btnEditJudul.type = 'button';
+    btnEditJudul.textContent = '✏️';
+    btnEditJudul.title = 'Edit Nama Judul';
+    btnEditJudul.style.cssText = 'padding:8px 10px; background:#f59e0b; color:#000; font-weight:bold; border:none; border-radius:6px; font-size:11px;';
+
+    const btnHapusJudul = document.createElement('button');
+    btnHapusJudul.id = 'btnHapusJudulFolder';
+    btnHapusJudul.type = 'button';
+    btnHapusJudul.textContent = '🗑️';
+    btnHapusJudul.title = 'Hapus Judul';
+    btnHapusJudul.style.cssText = 'padding:8px 10px; background:#dc2626; color:#fff; font-weight:bold; border:none; border-radius:6px; font-size:11px;';
+
+    barisFolder.appendChild(btnEditJudul);
+    barisFolder.appendChild(btnHapusJudul);
+
+    // Pastikan baris input inline (Simpan / Batal) tersedia untuk mode Tambah & Edit
+    let boxInline = document.getElementById('boxInputJudulInline');
+    if (!boxInline) {
+      boxInline = document.createElement('div');
+      boxInline.id = 'boxInputJudulInline';
+      boxInline.style.cssText = 'display:none; gap:6px; margin-bottom:8px;';
+      boxInline.innerHTML = `
+        <input type="text" id="inputNamaJudulBaru" placeholder="Ketik nama judul..." style="flex:2; padding:8px; background:#121417; color:#fbbf24; border:1px solid #f59e0b; border-radius:6px; font-size:11px;">
+        <button type="button" id="btnSimpanJudulBaru" style="padding:8px 10px; background:#10b981; color:#000; font-weight:bold; border:none; border-radius:6px; font-size:11px;">✅ SIMPAN</button>
+        <button type="button" id="btnBatalJudulBaru" style="padding:8px 8px; background:#334155; color:#fff; font-weight:bold; border:none; border-radius:6px; font-size:11px;">✖</button>
+      `;
+      barisFolder.parentNode.insertBefore(boxInline, barisFolder.nextSibling);
+    }
+
+    const inputJudul = document.getElementById('inputNamaJudulBaru');
+    const btnSimpanJudul = document.getElementById('btnSimpanJudulBaru');
+    let modeJudul = 'TAMBAH'; // 'TAMBAH' atau 'EDIT'
+    let judulLamaEdit = '';
+
+    // Mode Tambah Judul Baru
+    btnTambah?.addEventListener('click', () => {
+      modeJudul = 'TAMBAH';
+      inputJudul.value = '';
+      inputJudul.placeholder = 'Ketik judul baru (misal: HP, MOBIL)...';
+      boxInline.style.display = 'flex';
+      inputJudul.focus();
+    }, true);
+
+    // Mode Edit Nama Judul Aktif
+    btnEditJudul.addEventListener('click', () => {
+      judulLamaEdit = selectKategori.value;
+      if (!judulLamaEdit) return;
+      modeJudul = 'EDIT';
+      inputJudul.value = judulLamaEdit;
+      boxInline.style.display = 'flex';
+      inputJudul.focus();
+    });
+
+    // Simpan (Untuk Tambah Baru maupun Update Nama Edit)
+    const btnSimpanClean = btnSimpanJudul.cloneNode(true);
+    btnSimpanJudul.parentNode.replaceChild(btnSimpanClean, btnSimpanJudul);
+
+    btnSimpanClean.addEventListener('click', () => {
+      const namaBaru = inputJudul.value.trim().toUpperCase();
+      if (!namaBaru) return;
+
+      let daftarFolder = JSON.parse(localStorage.getItem('ZETA_DAFTAR_FOLDER') || '["DRONE"]');
+      let bank = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+
+      if (modeJudul === 'EDIT' && judulLamaEdit) {
+        daftarFolder = daftarFolder.map(f => f === judulLamaEdit ? namaBaru : f);
+        bank = bank.map(item => (item.kategori || 'DRONE') === judulLamaEdit ? { ...item, kategori: namaBaru } : item);
+        localStorage.setItem('ZETA_BANK_ILMU', JSON.stringify(bank));
+      } else {
+        if (!daftarFolder.includes(namaBaru)) daftarFolder.push(namaBaru);
+      }
+
+      localStorage.setItem('ZETA_DAFTAR_FOLDER', JSON.stringify([...new Set(daftarFolder)]));
+      localStorage.setItem('ZETA_KATEGORI_AKTIF', namaBaru);
+
+      // Perbarui opsi dropdown
+      selectKategori.innerHTML = '';
+      [...new Set(daftarFolder)].forEach(kat => {
+        const jml = bank.filter(b => (b.kategori || 'DRONE') === kat).length;
+        const opt = document.createElement('option');
+        opt.value = kat;
+        opt.textContent = `📂 Judul: ${kat} (${jml})`;
+        selectKategori.appendChild(opt);
+      });
+      selectKategori.value = namaBaru;
+      selectKategori.dispatchEvent(new Event('change'));
+
+      boxInline.style.display = 'none';
+      if (hasilBox) {
+        hasilBox.innerHTML = modeJudul === 'EDIT'
+          ? `✏️ Judul <b style="color:#fbbf24;">"${judulLamaEdit}"</b> diubah menjadi <b style="color:#10b981;">"${namaBaru}"</b>!`
+          : `📂 Judul baru <b style="color:#10b981;">"${namaBaru}"</b> berhasil disimpan!`;
+      }
+    });
+
+    // Hapus Judul Aktif (Klik 2x untuk konfirmasi cepat tanpa popup)
+    let konfirmasiHapus = false;
+    btnHapusJudul.addEventListener('click', () => {
+      const targetHapus = selectKategori.value;
+      if (!targetHapus) return;
+
+      if (!konfirmasiHapus) {
+        konfirmasiHapus = true;
+        btnHapusJudul.textContent = 'YAKIN?';
+        setTimeout(() => {
+          konfirmasiHapus = false;
+          btnHapusJudul.textContent = '🗑️';
+        }, 2500);
+        return;
+      }
+
+      konfirmasiHapus = false;
+      btnHapusJudul.textContent = '🗑️';
+
+      let daftarFolder = JSON.parse(localStorage.getItem('ZETA_DAFTAR_FOLDER') || '["DRONE"]').filter(f => f !== targetHapus);
+      if (daftarFolder.length === 0) daftarFolder = ['UMUM'];
+
+      let bank = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]').filter(b => (b.kategori || 'DRONE') !== targetHapus);
+
+      localStorage.setItem('ZETA_DAFTAR_FOLDER', JSON.stringify(daftarFolder));
+      localStorage.setItem('ZETA_BANK_ILMU', JSON.stringify(bank));
+      localStorage.setItem('ZETA_KATEGORI_AKTIF', daftarFolder[0]);
+
+      selectKategori.innerHTML = '';
+      daftarFolder.forEach(kat => {
+        const jml = bank.filter(b => (b.kategori || 'DRONE') === kat).length;
+        const opt = document.createElement('option');
+        opt.value = kat;
+        opt.textContent = `📂 Judul: ${kat} (${jml})`;
+        selectKategori.appendChild(opt);
+      });
+      selectKategori.value = daftarFolder[0];
+      selectKategori.dispatchEvent(new Event('change'));
+
+      if (hasilBox) {
+        hasilBox.innerHTML = `🗑️ Judul <b style="color:#f87171;">"${targetHapus}"</b> beserta isinya telah dihapus.`;
+      }
+    });
+  }, 3100);
+});
+</script>
+
   
 </body>
 </html>
