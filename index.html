@@ -8963,6 +8963,21 @@ async function bagikanHasilLainnya() {
 }
 </script>
 
+<script>
+// Otomatis pindahkan & kunci Kartu 4 ke dalam kamar OTAK (di bawah Kartu 3)
+window.addEventListener("DOMContentLoaded", () => {
+  const kartu4 = document.getElementById("kartu4OtakOnly") || Array.from(document.querySelectorAll("div")).find(d => d.innerHTML.includes("4. OTAK CODING & FUSI"));
+  const tombolKartu3 = Array.from(document.querySelectorAll("button")).find(b => b.innerText.includes("KIRIM KE UTAMA & HW"));
+
+  if (kartu4 && tombolKartu3) {
+    // Cari kotak Kartu 3 lalu sisipkan Kartu 4 tepat di bawahnya (masih di dalam kamar OTAK)
+    const kotakKartu3 = tombolKartu3.closest("div[style*='border']") || tombolKartu3.parentElement.parentElement;
+    if (kotakKartu3 && kotakKartu3.parentElement) {
+      kotakKartu3.parentElement.insertBefore(kartu4, kotakKartu3.nextSibling);
+    }
+  }
+});
+</script>
 
   
 </body>
