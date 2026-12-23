@@ -3125,9 +3125,10 @@ Sifat       : Dokumen Rahasia HKI (Tanpa Kode Sumber)
     if (running) return;
     running = true;
       const boxMatriks = document.getElementById('zeta-matrix-canvas')?.closest('div[style]');
-if (boxMatriks && boxMatriks.parentElement) {
-  boxMatriks.parentElement.style.display = 'block';
+if (boxMatriks) {
+  boxMatriks.style.display = 'block';
 }
+
 
     const btn = document.getElementById('btn-run-train');
     btn.textContent = '⏳ MELATIH & MENYUSUN SINYAL...';
