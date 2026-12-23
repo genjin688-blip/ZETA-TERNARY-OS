@@ -7487,6 +7487,92 @@ window.addEventListener('load', () => {
   }, 2000);
 });
 </script>
+<!-- PENGELOLA BANK ILMU ZETA (LIHAT, EDIT & HAPUS ILMU) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const boxIlmu = document.getElementById('boxIsiIlmuZeta');
+    const hasilBox = document.getElementById('hasilKosakata');
+    const btnSimpan = document.getElementById('btnSimpanIlmu');
+    if (!boxIlmu || !btnSimpan || document.getElementById('barisKelolaIlmu')) return;
+
+    // Tambahkan baris Lihat / Edit / Hapus Ilmu di bagian bawah kotak ajar ilmu
+    const barisKelola = document.createElement('div');
+    barisKelola.id = 'barisKelolaIlmu';
+    barisKelola.style.cssText = 'display:flex; gap:6px; margin-top:8px; padding-top:8px; border-top:1px solid #1e293b;';
+    barisKelola.innerHTML = `
+      <select id="pilihIlmuTersimpan" style="flex:2; padding:8px; background:#121417; color:#e2e8f0; border:1px solid #334155; border-radius:6px; font-size:11px;">
+        <option value="">-- Daftar Ilmu (0) --</option>
+      </select>
+      <button type="button" id="btnEditIlmu" style="padding:8px 10px; background:#f59e0b; color:#000; font-weight:bold; border:none; border-radius:6px; font-size:11px;">✏️ EDIT</button>
+      <button type="button" id="btnHapusIlmu" style="padding:8px 10px; background:#dc2626; color:#fff; font-weight:bold; border:none; border-radius:6px; font-size:11px;">🗑️</button>
+    `;
+    boxIlmu.appendChild(barisKelola);
+
+    const dropdownIlmu = document.getElementById('pilihIlmuTersimpan');
+
+    const segarkanDaftarIlmu = () => {
+      const bank = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+      dropdownIlmu.innerHTML = `<option value="">-- Daftar Ilmu (${bank.length}) --</option>`;
+      bank.forEach((item, idx) => {
+        const opt = document.createElement('option');
+        opt.value = String(idx);
+        opt.textContent = `📘 ${item.kunci} [${item.ternary}]`;
+        dropdownIlmu.appendChild(opt);
+      });
+    };
+
+    // Jika menyimpan kata kunci yang sudah ada, otomatis perbarui (timpa) agar tidak ganda
+    btnSimpan.addEventListener('click', () => {
+      setTimeout(() => {
+        const bank = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+        const unik = [];
+        const kunciSudahAda = new Set();
+        for (const item of bank) {
+          const k = item.kunci.toLowerCase();
+          if (!kunciSudahAda.has(k)) {
+            kunciSudahAda.add(k);
+            unik.push(item);
+          }
+        }
+        localStorage.setItem('ZETA_BANK_ILMU', JSON.stringify(unik));
+        segarkanDaftarIlmu();
+      }, 80);
+    });
+
+    // Muat ilmu terpilih ke form untuk diedit
+    document.getElementById('btnEditIlmu').addEventListener('click', () => {
+      const idx = dropdownIlmu.value;
+      if (idx === '') return;
+      const bank = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+      const item = bank[Number(idx)];
+      if (!item) return;
+
+      document.getElementById('ilmuKataKunci').value = item.kunci;
+      document.getElementById('ilmuPenjelasan').value = item.isi;
+      document.getElementById('ilmuTernary').value = item.ternary;
+      if (hasilBox) {
+        hasilBox.innerHTML = `✏️ Mengedit ilmu <b style="color:#fbbf24;">"${item.kunci}"</b>. Ubah teksnya lalu tekan <b>SIMPAN KE OTAK</b>.`;
+      }
+    });
+
+    // Hapus ilmu terpilih
+    document.getElementById('btnHapusIlmu').addEventListener('click', () => {
+      const idx = dropdownIlmu.value;
+      if (idx === '') return;
+      const bank = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+      const terhapus = bank.splice(Number(idx), 1)[0];
+      localStorage.setItem('ZETA_BANK_ILMU', JSON.stringify(bank));
+      segarkanDaftarIlmu();
+      if (hasilBox && terhapus) {
+        hasilBox.innerHTML = `🗑️ Ilmu <b style="color:#f87171;">"${terhapus.kunci}"</b> berhasil dihapus dari Otak ZETA.`;
+      }
+    });
+
+    segarkanDaftarIlmu();
+  }, 2200);
+});
+</script>
 
 
 </body>
