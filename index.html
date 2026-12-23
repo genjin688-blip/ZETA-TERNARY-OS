@@ -7820,6 +7820,148 @@ window.addEventListener('load', () => {
 });
 </script>
 
+  <!-- SISTEM FOLDER / JUDUL KATEGORI BANK ILMU ZETA (DRONE, HP, MOBIL, DLL) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const boxIlmu = document.getElementById('boxIsiIlmuZeta');
+    const dropdownIlmu = document.getElementById('pilihIlmuTersimpan');
+    const btnSimpan = document.getElementById('btnSimpanIlmu');
+    const btnEditLama = document.getElementById('btnEditIlmu');
+    const btnHapusLama = document.getElementById('btnHapusIlmu');
+    const hasilBox = document.getElementById('hasilKosakata');
+    if (!boxIlmu || !dropdownIlmu || !btnSimpan || document.getElementById('barisFolderIlmu')) return;
+
+    // 1. Pindahkan 8 ilmu lama yang belum punya folder ke folder default "DRONE"
+    let bankAwal = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+    let adaPerubahan = false;
+    bankAwal = bankAwal.map(item => {
+      if (!item.kategori) {
+        adaPerubahan = true;
+        return { ...item, kategori: 'DRONE' };
+      }
+      return item;
+    });
+    if (adaPerubahan) localStorage.setItem('ZETA_BANK_ILMU', JSON.stringify(bankAwal));
+
+    // 2. Buat baris pemilih Judul / Folder di bagian paling atas kotak Ajarkan Ilmu
+    const barisFolder = document.createElement('div');
+    barisFolder.id = 'barisFolderIlmu';
+    barisFolder.style.cssText = 'display:flex; gap:6px; margin-bottom:8px;';
+    barisFolder.innerHTML = `
+      <select id="pilihKategoriIlmu" style="flex:2; padding:8px; background:#121417; color:#38bdf8; font-weight:bold; border:1px solid #0284c7; border-radius:6px; font-size:11px;"></select>
+      <button type="button" id="btnTambahKategori" style="flex:1; padding:8px; background:#1e293b; color:#fbbf24; font-weight:bold; border:1px solid #f59e0b; border-radius:6px; font-size:11px;">➕ JUDUL</button>
+    `;
+    const inputKunci = document.getElementById('ilmuKataKunci');
+    inputKunci.parentNode.insertBefore(barisFolder, inputKunci);
+
+    const selectKategori = document.getElementById('pilihKategoriIlmu');
+    let kategoriAktif = localStorage.getItem('ZETA_KATEGORI_AKTIF') || 'DRONE';
+
+    // 3. Fungsi menyegarkan daftar Folder & menyaring daftar Ilmu sesuai Folder aktif
+    const segarkanFolderDanIsi = () => {
+      const bank = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+      const daftarFolder = JSON.parse(localStorage.getItem('ZETA_DAFTAR_FOLDER') || '["DRONE"]');
+
+      // Gabungkan folder tersimpan dengan kategori yang ada di bank ilmu
+      bank.forEach(item => {
+        if (item.kategori && !daftarFolder.includes(item.kategori)) {
+          daftarFolder.push(item.kategori);
+        }
+      });
+      if (!daftarFolder.includes(kategoriAktif)) daftarFolder.push(kategoriAktif);
+      localStorage.setItem('ZETA_DAFTAR_FOLDER', JSON.stringify(daftarFolder));
+
+      // Isi dropdown Judul / Folder
+      selectKategori.innerHTML = '';
+      daftarFolder.forEach(kat => {
+        const jumlah = bank.filter(b => (b.kategori || 'DRONE') === kat).length;
+        const opt = document.createElement('option');
+        opt.value = kat;
+        opt.textContent = `📂 Judul: ${kat} (${jumlah})`;
+        selectKategori.appendChild(opt);
+      });
+      selectKategori.value = kategoriAktif;
+
+      // Saring daftar ilmu di bawah agar hanya menampilkan isi Folder aktif
+      dropdownIlmu.innerHTML = `<option value="">-- Isi ${kategoriAktif} (${bank.filter(b => (b.kategori || 'DRONE') === kategoriAktif).length}) --</option>`;
+      bank.forEach((item, indexAsli) => {
+        if ((item.kategori || 'DRONE') === kategoriAktif) {
+          const opt = document.createElement('option');
+          opt.value = String(indexAsli); // Simpan posisi asli di memori agar Edit & Hapus 100% akurat
+          opt.textContent = `📘 ${item.kunci} [${item.ternary}]`;
+          dropdownIlmu.appendChild(opt);
+        }
+      });
+    };
+
+    // Ganti Folder saat dipilih
+    selectKategori.addEventListener('change', () => {
+      kategoriAktif = selectKategori.value;
+      localStorage.setItem('ZETA_KATEGORI_AKTIF', kategoriAktif);
+      segarkanFolderDanIsi();
+    });
+
+    // Buat Judul / Folder Baru (misal: HP, MOBIL, KAPAL, ROBOT)
+    document.getElementById('btnTambahKategori').addEventListener('click', () => {
+      const judulBaru = prompt('Ketik Judul / Folder Ilmu Baru (contoh: HP, MOBIL, KAPAL):');
+      if (!judulBaru || !judulBaru.trim()) return;
+      kategoriAktif = judulBaru.trim().toUpperCase();
+      localStorage.setItem('ZETA_KATEGORI_AKTIF', kategoriAktif);
+      segarkanFolderDanIsi();
+      if (hasilBox) {
+        hasilBox.innerHTML = `📂 Folder baru <b style="color:#38bdf8;">"${kategoriAktif}"</b> aktif! Semua ilmu baru otomatis masuk ke sini.`;
+      }
+    });
+
+    // Pastikan setiap ilmu yang disimpan otomatis diberi label Folder aktif
+    btnSimpan.addEventListener('click', () => {
+      setTimeout(() => {
+        const bank = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+        if (bank.length > 0) {
+          bank[0].kategori = kategoriAktif;
+          localStorage.setItem('ZETA_BANK_ILMU', JSON.stringify(bank));
+        }
+        segarkanFolderDanIsi();
+      }, 120);
+    });
+
+    // Perbaiki tombol EDIT & HAPUS agar mengikuti posisi asli di dalam Folder
+    if (btnEditLama) {
+      const btnEditBaru = btnEditLama.cloneNode(true);
+      btnEditLama.parentNode.replaceChild(btnEditBaru, btnEditLama);
+      btnEditBaru.addEventListener('click', () => {
+        const idx = dropdownIlmu.value;
+        if (idx === '') return;
+        const bank = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+        const item = bank[Number(idx)];
+        if (!item) return;
+        document.getElementById('ilmuKataKunci').value = item.kunci;
+        document.getElementById('ilmuPenjelasan').value = item.isi;
+        document.getElementById('ilmuTernary').value = item.ternary;
+        if (hasilBox) hasilBox.innerHTML = `✏️ Mengedit <b style="color:#fbbf24;">"${item.kunci}"</b> di folder <b>${kategoriAktif}</b>.`;
+      });
+    }
+
+    if (btnHapusLama) {
+      const btnHapusBaru = btnHapusLama.cloneNode(true);
+      btnHapusLama.parentNode.replaceChild(btnHapusBaru, btnHapusLama);
+      btnHapusBaru.addEventListener('click', () => {
+        const idx = dropdownIlmu.value;
+        if (idx === '') return;
+        const bank = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+        const terhapus = bank.splice(Number(idx), 1)[0];
+        localStorage.setItem('ZETA_BANK_ILMU', JSON.stringify(bank));
+        segarkanFolderDanIsi();
+        if (hasilBox && terhapus) hasilBox.innerHTML = `🗑️ <b style="color:#f87171;">"${terhapus.kunci}"</b> dihapus dari folder <b>${kategoriAktif}</b>.`;
+      });
+    }
+
+    segarkanFolderDanIsi();
+  }, 2600);
+});
+</script>
+
   
 </body>
 </html>
