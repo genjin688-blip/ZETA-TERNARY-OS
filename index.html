@@ -4709,9 +4709,13 @@ window.addEventListener('load', () => {
     window.perbaruiKartuTindakan = () => {
       const s = window.zetaOtakTerpadu;
       const nilaiFinal = (s.pakaiHasilRumus && s.hasilRumus !== null) ? s.hasilRumus : s.valKata;
-      const infoRumus = (s.pakaiHasilRumus && s.hasilRumus !== null) ? `, CALC_EXPR: "${s.ekspresiRumus}", CALC_RES: ${s.hasilRumus}` : '';
+      
+const valAman = Math.max(-255, Math.min(255, Math.round(Number(nilaiFinal) || 0)));
+const infoRumus = (s.pakaiHasilRumus && s.hasilRumus !== null) ? `, CALC_EXPR: "${s.ekspresiRumus}", CALC_RES: ${s.hasilRumus}` : '';
 
-      const instruksiGabungan = `EXEC_ZETA { LANG: "${s.lang}", TERNARY: ${s.ternary}, TARGET: "${s.target}", VAL: ${nilaiFinal}${infoRumus}, MEANING: "${s.meaning}" };`;
+      
+
+      const instruksiGabungan = `EXEC_ZETA { LANG: "${s.lang}", TERNARY: ${s.ternary}, TARGET: "${s.target}", VAL: ${valAman}${infoRumus}, MEANING: "${s.meaning}" };`;
       outTindakan.value = instruksiGabungan;
       return instruksiGabungan;
     };
