@@ -8660,16 +8660,23 @@ window.addEventListener('load', () => {
 });
 </script>
 
-
-  <!-- KARTU 4: PENERJEMAH BAHASA MANUSIA KE CODING -->
+<!-- KARTU 4: PENERJEMAH BAHASA MANUSIA KE CODING (TERHUBUNG OTAK 1, 2, 3) -->
 <div style="background: #111622; border: 1.5px solid #a855f7; border-radius: 14px; padding: 16px; margin-top: 16px; margin-bottom: 85px;">
-  <h3 style="color: #c084fc; margin: 0 0 6px 0; font-size: 16px;">🧠 4. PENERJEMAH BAHASA KE KODE</h3>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+    <h3 style="color: #c084fc; margin: 0; font-size: 16px;">🧠 4. OTAK CODING & FUSI (1+2+3)</h3>
+    <span style="background: #3b0764; color: #e9d5ff; font-size: 10px; padding: 3px 8px; border-radius: 99px; font-weight: bold;">SYNC 1-2-3</span>
+  </div>
   <p style="color: #94a3b8; font-size: 12px; margin: 0 0 10px 0;">
-    Tulis perintah bahasa Indonesia, lalu ubah otomatis ke C++, Python, atau JavaScript:
+    Tulis perintah biasa atau tekan <b>TARIK 1-2-3</b> untuk menggabungkan Gambar, Rumus, dan EXEC_ZETA ke dalam kode:
   </p>
 
+  <!-- Tombol Tarik Konteks Otomatis dari Kartu 1, 2, dan 3 -->
+  <button onclick="tarikKonteksOtak123()" style="width: 100%; padding: 9px; background: #1e1b4b; color: #a5b4fc; border: 1px solid #4f46e5; border-radius: 8px; font-weight: bold; font-size: 12px; margin-bottom: 8px;">
+    🔗 TARIK DATA KARTU 1 (GAMBAR) + 2 (RUMUS) + 3 (EXEC)
+  </button>
+
   <!-- Input Bahasa Manusia -->
-  <textarea id="inputBahasaManusia" rows="3" placeholder="Contoh:&#10;nyalakan pin 13&#10;tunggu 2 detik&#10;jika suhu > 30 maka nyalakan pin 12" style="width: 100%; box-sizing: border-box; background: #090d16; color: #f8fafc; font-size: 13px; padding: 10px; border: 1px solid #334155; border-radius: 8px; margin-bottom: 8px;"></textarea>
+  <textarea id="inputBahasaManusia" rows="3" placeholder="Contoh:&#10;nyalakan pin 13&#10;kirim hasil rumus ke pin 12&#10;tunggu 2 detik&#10;jalankan exec zeta" style="width: 100%; box-sizing: border-box; background: #090d16; color: #f8fafc; font-size: 13px; padding: 10px; border: 1px solid #334155; border-radius: 8px; margin-bottom: 8px;"></textarea>
 
   <!-- Baris Kontrol: Pilih Bahasa + Tombol Translate + Tombol Hapus -->
   <div style="display: flex; gap: 6px; margin-bottom: 10px;">
@@ -8687,10 +8694,16 @@ window.addEventListener('load', () => {
   </div>
 
   <!-- Hasil Kode -->
-  <textarea id="hasilKodeTerjemahan" rows="8" readonly placeholder="Hasil kode akan muncul di sini..." style="width: 100%; box-sizing: border-box; background: #05080f; color: #4ade80; font-family: monospace; font-size: 12px; padding: 10px; border: 1px dashed #475569; border-radius: 8px; margin-bottom: 10px;"></textarea>
+  <textarea id="hasilKodeTerjemahan" rows="10" readonly placeholder="Hasil kode gabungan Otak 1, 2, 3 akan muncul di sini..." style="width: 100%; box-sizing: border-box; background: #05080f; color: #4ade80; font-family: monospace; font-size: 12px; padding: 10px; border: 1px dashed #475569; border-radius: 8px; margin-bottom: 10px;"></textarea>
 
-  <!-- Baris Aksi Hasil: Salin & Kirim ke WA / Aplikasi Lain -->
-  <div style="display: flex; gap: 8px;">
+  <!-- Baris Aksi Hasil: Kirim ke Kartu 3, Salin, WA, Share -->
+  <div style="display: flex; gap: 6px; margin-bottom: 6px;">
+    <button onclick="kirimKodeKeKartu3()" style="flex: 1; padding: 10px; background: #065f46; color: #a7f3d0; border: 1px solid #10b981; border-radius: 8px; font-weight: bold; font-size: 12px;">
+      ⚡ SUNTIK KE KARTU 3 (HW)
+    </button>
+  </div>
+
+  <div style="display: flex; gap: 6px;">
     <button onclick="salinHasilTerjemahan()" style="flex: 1; padding: 10px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 8px; font-weight: bold; font-size: 12px;">
       📋 SALIN
     </button>
@@ -8702,16 +8715,64 @@ window.addEventListener('load', () => {
     </button>
   </div>
 </div>
-
 <script>
+function bacaDataOtak123() {
+  let infoGambar = "SKEMA_DEFAULT";
+  let nilaiRumus = "0";
+  let teksRumus = "";
+  let perintahExec = 'EXEC_ZETA { TERNARY: 0, TARGET: "ZETA_UNIVERSAL_BUS", VAL: 0 };';
+
+  document.querySelectorAll("select").forEach(sel => {
+    if (sel.id !== "targetBahasaKode" && sel.options.length > 0) {
+      const teksPilih = sel.options[sel.selectedIndex]?.text || "";
+      if (teksPilih.includes("Memori") || sel.innerHTML.includes("Memori")) {
+        infoGambar = teksPilih.replace(/--/g, "").trim() || "SKEMA_KANVAS_ZETA";
+      }
+    }
+  });
+
+  document.querySelectorAll("input, textarea, div").forEach(el => {
+    const val = (el.value || el.innerText || "").trim();
+    if (val.includes("(12 * 0.5)") || (el.tagName === "INPUT" && /[0-9+\-*/()]/.test(val) && val.length < 40)) {
+      teksRumus = val;
+    }
+    if (val.startsWith("Hasil") || (el.style && el.innerText.includes("Hasil") && el.innerText.length < 80)) {
+      const angkaCocok = val.match(/[-+]?\d*\.?\d+/);
+      if (angkaCocok) nilaiRumus = angkaCocok[0];
+    }
+  });
+
+  if (teksRumus && nilaiRumus === "0") {
+    try {
+      const hitung = Function('"use strict";return (' + teksRumus + ')')();
+      if (!isNaN(hitung)) nilaiRumus = String(hitung);
+    } catch (e) {}
+  }
+
+  document.querySelectorAll("textarea").forEach(ta => {
+    if (ta.id !== "inputBahasaManusia" && ta.id !== "hasilKodeTerjemahan" && ta.value.includes("EXEC_ZETA")) {
+      perintahExec = ta.value.trim();
+    }
+  });
+
+  return { infoGambar, teksRumus, nilaiRumus, perintahExec };
+}
+
+function tarikKonteksOtak123() {
+  const data = bacaDataOtak123();
+  const inputBox = document.getElementById("inputBahasaManusia");
+  inputBox.value = `muat skema ${data.infoGambar}\nkirim nilai rumus ${data.nilaiRumus} ke pin 13\njalankan exec zeta`;
+}
+
 function terjemahkanKeKode() {
   const inputBox = document.getElementById("inputBahasaManusia");
   const teks = inputBox.value.toLowerCase().trim();
   const bahasa = document.getElementById("targetBahasaKode").value;
   const output = document.getElementById("hasilKodeTerjemahan");
+  const otak = bacaDataOtak123();
 
   if (!teks) {
-    output.value = "⚠️ Ketik perintah bahasa biasa terlebih dahulu.";
+    output.value = "⚠️ Ketik perintah atau tekan tombol 'TARIK DATA KARTU 1 + 2 + 3' di atas.";
     return;
   }
 
@@ -8722,85 +8783,102 @@ function terjemahkanKeKode() {
     kalimat = kalimat.trim();
     if (!kalimat) return;
 
-    // 1. Deteksi Perintah Nyalakan / Matikan Pin
-    const matchPin = kalimat.match(/(nyalakan|hidupkan|matikan)\s+pin\s+(\d+)/);
-    if (matchPin) {
-      const aksi = matchPin[1];
-      const pin = matchPin[2];
-      const status = (aksi === "nyalakan" || aksi === "hidupkan") ? 1 : 0;
+    if (kalimat.includes("skema") || kalimat.includes("gambar")) {
+      const prefix = bahasa === "python" ? "#" : "//";
+      hasilBaris.push(`${prefix} [KARTU 1] Skema Aktif: ${otak.infoGambar}`);
+      return;
+    }
 
+    const matchRumusPin = kalimat.match(/(kirim|pakai|gunakan).*rumus.*pin\s+(\d+)/);
+    if (matchRumusPin) {
+      const pin = matchRumusPin[2];
       if (bahasa === "cpp") {
-        hasilBaris.push(`pinMode(${pin}, OUTPUT);\n  digitalWrite(${pin}, ${status ? "HIGH" : "LOW"});`);
+        hasilBaris.push(`// [KARTU 2] Rumus: ${otak.teksRumus || "Kalkulasi"}\n  analogWrite(${pin}, constrain((int)NILAI_RUMUS_ZETA, 0, 255));`);
       } else if (bahasa === "python") {
-        hasilBaris.push(`pin_${pin} = Pin(${pin}, Pin.OUT)\npin_${pin}.value(${status})`);
-      } else if (bahasa === "js") {
-        hasilBaris.push(`setPinZeta(${pin}, ${status}); // ${status ? "ON" : "OFF"}`);
+        hasilBaris.push(`# [KARTU 2] Rumus: ${otak.teksRumus || "Kalkulasi"}\npwm_${pin} = PWM(Pin(${pin}), duty=int(NILAI_RUMUS_ZETA))`);
+      } else {
+        hasilBaris.push(`// [KARTU 2] Rumus: ${otak.teksRumus || "Kalkulasi"}\n  kirimPwmZeta(${pin}, NILAI_RUMUS_ZETA);`);
       }
       return;
     }
 
-    // 2. Deteksi Perintah Tunggu / Delay
+    if (kalimat.includes("exec") || kalimat.includes("hardware") || kalimat.includes("kartu 3")) {
+      if (bahasa === "cpp") {
+        hasilBaris.push(`// [KARTU 3] Sinkronisasi Hardware Bus\n  Serial.println("${otak.perintahExec.replace(/"/g, '\\"')}");`);
+      } else if (bahasa === "python") {
+        hasilBaris.push(`# [KARTU 3] Sinkronisasi Hardware Bus\nprint('${otak.perintahExec}')`);
+      } else {
+        hasilBaris.push(`// [KARTU 3] Sinkronisasi Hardware Bus\n  eksekusiZetaBus(\`${otak.perintahExec}\`);`);
+      }
+      return;
+    }
+
+    const matchPin = kalimat.match(/(nyalakan|hidupkan|matikan)\s+pin\s+(\d+)/);
+    if (matchPin) {
+      const status = (matchPin[1] === "nyalakan" || matchPin[1] === "hidupkan") ? 1 : 0;
+      const pin = matchPin[2];
+      if (bahasa === "cpp") hasilBaris.push(`pinMode(${pin}, OUTPUT);\n  digitalWrite(${pin}, ${status ? "HIGH" : "LOW"});`);
+      else if (bahasa === "python") hasilBaris.push(`Pin(${pin}, Pin.OUT).value(${status})`);
+      else hasilBaris.push(`setPinZeta(${pin}, ${status});`);
+      return;
+    }
+
     const matchTunggu = kalimat.match(/(tunggu|jeda|delay)\s+(\d+)\s*(detik|ms)?/);
     if (matchTunggu) {
       const angka = parseInt(matchTunggu[2]);
       const satuan = matchTunggu[3] || "detik";
       const ms = satuan === "detik" ? angka * 1000 : angka;
-      const sec = satuan === "detik" ? angka : angka / 1000;
-
-      if (bahasa === "cpp") {
-        hasilBaris.push(`delay(${ms});`);
-      } else if (bahasa === "python") {
-        hasilBaris.push(`time.sleep(${sec})`);
-      } else if (bahasa === "js") {
-        hasilBaris.push(`await new Promise(r => setTimeout(r, ${ms}));`);
-      }
+      if (bahasa === "cpp") hasilBaris.push(`delay(${ms});`);
+      else if (bahasa === "python") hasilBaris.push(`time.sleep(${ms / 1000})`);
+      else hasilBaris.push(`await new Promise(r => setTimeout(r, ${ms}));`);
       return;
     }
 
-    // 3. Deteksi Kondisi Jika (If)
     const matchJika = kalimat.match(/jika\s+(.+?)\s+maka\s+(.+)/);
     if (matchJika) {
-      const kondisi = matchJika[1];
-      const aksi = matchJika[2];
-
-      if (bahasa === "cpp") {
-        hasilBaris.push(`if (${kondisi}) {\n    // Aksi: ${aksi}\n  }`);
-      } else if (bahasa === "python") {
-        hasilBaris.push(`if ${kondisi}:\n    # Aksi: ${aksi}\n    pass`);
-      } else if (bahasa === "js") {
-        hasilBaris.push(`if (${kondisi}) {\n  // Aksi: ${aksi}\n}`);
-      }
-      return;
-    }
-
-    // 4. Deteksi Tampilkan / Cetak Pesan
-    const matchCetak = kalimat.match(/(tampilkan|cetak|print|tulis)\s+(.+)/);
-    if (matchCetak) {
-      const pesan = matchCetak[2].replace(/["']/g, "");
-      if (bahasa === "cpp") {
-        hasilBaris.push(`Serial.println("${pesan}");`);
-      } else if (bahasa === "python") {
-        hasilBaris.push(`print("${pesan}")`);
-      } else if (bahasa === "js") {
-        hasilBaris.push(`console.log("${pesan}");`);
-      }
+      if (bahasa === "cpp") hasilBaris.push(`if (${matchJika[1]}) {\n    // ${matchJika[2]}\n  }`);
+      else if (bahasa === "python") hasilBaris.push(`if ${matchJika[1]}:\n    # ${matchJika[2]}\n    pass`);
+      else hasilBaris.push(`if (${matchJika[1]}) {\n    // ${matchJika[2]}\n  }`);
       return;
     }
 
     const komentar = bahasa === "python" ? "#" : "//";
-    hasilBaris.push(`${komentar} Belum dikenali: "${kalimat}"`);
+    hasilBaris.push(`${komentar} Perintah: "${kalimat}"`);
   });
 
   let kodeFinal = "";
   if (bahasa === "cpp") {
-    kodeFinal = `#include <Arduino.h>\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  ${hasilBaris.join("\n  ")}\n}`;
+    kodeFinal = `#include <Arduino.h>\n// FUSI OTAK ZETA | Skema: ${otak.infoGambar}\nfloat NILAI_RUMUS_ZETA = ${otak.nilaiRumus};\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  ${hasilBaris.join("\n  ")}\n}`;
   } else if (bahasa === "python") {
-    kodeFinal = `import time\nfrom machine import Pin\n\n${hasilBaris.join("\n")}`;
-  } else if (bahasa === "js") {
-    kodeFinal = `async function jalankanZeta() {\n  ${hasilBaris.join("\n  ")}\n}\njalankanZeta();`;
+    kodeFinal = `import time\nfrom machine import Pin, PWM\n# FUSI OTAK ZETA | Skema: ${otak.infoGambar}\nNILAI_RUMUS_ZETA = ${otak.nilaiRumus}\n\n${hasilBaris.join("\n")}`;
+  } else {
+    kodeFinal = `// FUSI OTAK ZETA | Skema: ${otak.infoGambar}\nconst NILAI_RUMUS_ZETA = ${otak.nilaiRumus};\n\nasync function jalankanZeta() {\n  ${hasilBaris.join("\n  ")}\n}\njalankanZeta();`;
   }
 
   output.value = kodeFinal;
+}
+
+function kirimKodeKeKartu3() {
+  const kode = document.getElementById("hasilKodeTerjemahan").value.trim();
+  const bahasa = document.getElementById("targetBahasaKode").value.toUpperCase();
+  const otak = bacaDataOtak123();
+
+  if (!kode) return alert("⚠️ Tekan TRANSLATE dulu sebelum menyuntik ke Kartu 3.");
+
+  let targetKartu3 = null;
+  document.querySelectorAll("textarea").forEach(ta => {
+    if (ta.id !== "inputBahasaManusia" && ta.id !== "hasilKodeTerjemahan" && ta.value.includes("EXEC_ZETA")) {
+      targetKartu3 = ta;
+    }
+  });
+
+  if (targetKartu3) {
+    targetKartu3.value = `EXEC_ZETA { TERNARY: 1, TARGET: "ZETA_UNIVERSAL_BUS", LANG: "${bahasa}", VAL: ${otak.nilaiRumus}, SCHEMA: "${otak.infoGambar}", MODE: "FUSION_1_2_3_4" };`;
+    targetKartu3.scrollIntoView({ behavior: "smooth", block: "center" });
+    alert("✅ Berhasil disuntikkan ke Kartu 3 (MODE: FUSION_1_2_3_4)!");
+  } else {
+    alert("⚠️ Kotak EXEC_ZETA di Kartu 3 tidak ditemukan.");
+  }
 }
 
 function hapusPerintahKode() {
@@ -8820,7 +8898,7 @@ function salinHasilTerjemahan() {
 function kirimHasilKeWA() {
   const kode = document.getElementById("hasilKodeTerjemahan").value.trim();
   if (!kode) return alert("⚠️ Tekan TRANSLATE dulu sebelum mengirim.");
-  const pesanWA = encodeURIComponent("*[ZETA CODE GENERATOR]*\n```\n" + kode + "\n```");
+  const pesanWA = encodeURIComponent("*[ZETA FUSION CODE 1-2-3-4]*\n```\n" + kode + "\n```");
   window.open("https://whatsapp.com" + pesanWA, "_blank");
 }
 
@@ -8829,14 +8907,13 @@ async function bagikanHasilLainnya() {
   if (!kode) return alert("⚠️ Tekan TRANSLATE dulu sebelum membagikan.");
   if (navigator.share) {
     try {
-      await navigator.share({ title: "Kode ZETA OS", text: kode });
+      await navigator.share({ title: "ZETA Fusion Code", text: kode });
     } catch (err) {}
   } else {
     salinHasilTerjemahan();
   }
 }
 </script>
-
 
   
 </body>
