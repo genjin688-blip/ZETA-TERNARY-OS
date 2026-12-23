@@ -8537,6 +8537,128 @@ window.addEventListener('load', () => {
   }, 2000);
 });
 </script>
+<!-- JEMBATAN SINKRONISASI STUDIO GAMBAR KE KARTU 1, 2 & 3 -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const canvas = document.getElementById('kanvasZeta');
+    const ctx = canvas?.getContext('2d');
+    const statusImg = document.getElementById('statusGambarZeta');
+    const promptImg = document.getElementById('inputPromptGambar');
+    const dropMemori = document.getElementById('pilihMemoriGambar');
+    const outTindakan = document.getElementById('outputTindakanHW');
+    if (!canvas || !ctx || !outTindakan) return;
+
+    let namaVisualAktif = 'NONE';
+
+    // Fungsi menyisipkan info Visual ke perintah Kartu 3
+    const sisipkanVisualKeKartu3 = (labelVisual) => {
+      namaVisualAktif = labelVisual.toUpperCase();
+      let teksCmd = outTindakan.value || '';
+      if (teksCmd.includes('EXEC_ZETA')) {
+        if (teksCmd.includes('VISUAL:')) {
+          teksCmd = teksCmd.replace(/VISUAL:\s*"[^"]*"/, `VISUAL: "${namaVisualAktif}"`);
+        } else {
+          teksCmd = teksCmd.replace(/\}\s*;?$/, `, VISUAL: "${namaVisualAktif}" };`);
+        }
+        outTindakan.value = teksCmd;
+      }
+    };
+
+    // Fungsi mencari gambar di Memori ZETA berdasarkan kata kunci kalimat/ilmu
+    const panggilMemoriCocok = (teksPencarian) => {
+      const q = teksPencarian.toLowerCase().trim();
+      if (!q) return false;
+      const mem = JSON.parse(localStorage.getItem('ZETA_MEMORI_GAMBAR') || '{}');
+      const kunciCocok = Object.keys(mem).find(k => q.includes(k) || k.includes(q));
+
+      if (kunciCocok) {
+        const img = new Image();
+        img.onload = () => {
+          ctx.fillStyle = '#07090b';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        };
+        img.src = mem[kunciCocok];
+        if (promptImg) promptImg.value = kunciCocok.toUpperCase();
+        if (dropMemori) dropMemori.value = kunciCocok;
+        if (statusImg) statusImg.textContent = 'SYNC KARTU 1: ' + kunciCocok.toUpperCase();
+        sisipkanVisualKeKartu3(kunciCocok);
+        return true;
+      }
+      return false;
+    };
+
+    // 1. HUBUNGKAN KARTU 1 (KOSAKATA & ILMU) -> STUDIO GAMBAR & KARTU 3
+    const hasilKosakata = document.getElementById('hasilKosakata');
+    if (hasilKosakata) {
+      const obsKartu1 = new MutationObserver(() => {
+        const inputKata = document.getElementById('inputKalimatZeta')?.value || '';
+        const teksPemahaman = hasilKosakata.textContent || '';
+        // Cari kecocokan dari kata input maupun isi pemahaman ilmu ZETA
+        const ketemu = panggilMemoriCocok(inputKata) ||
+          Object.keys(JSON.parse(localStorage.getItem('ZETA_MEMORI_GAMBAR') || '{}'))
+            .some(k => teksPemahaman.toLowerCase().includes(k) && panggilMemoriCocok(k));
+
+        if (!ketemu && inputKata.trim()) {
+          sisipkanVisualKeKartu3('AUTO_' + inputKata.trim().slice(0, 15));
+        }
+      });
+      obsKartu1.observe(hasilKosakata, { childList: true, subtree: true });
+    }
+
+    // 2. HUBUNGKAN KARTU 2 (RUMUS & HITUNG) -> VISUAL GRAFIK KANVAS & KARTU 3
+    const hasilRumus = document.getElementById('hasilRumus');
+    if (hasilRumus) {
+      const obsKartu2 = new MutationObserver(() => {
+        const teksHitung = hasilRumus.textContent || '';
+        const matchNilai = teksHitung.match(/:\s*(-?\d+(\.\d+)?)/);
+        if (!matchNilai) return;
+
+        const val = parseFloat(matchNilai[1]);
+        const isPositif = teksHitung.includes('+1');
+        const isNegatif = teksHitung.includes('-1');
+        const warna = isPositif ? '#10b981' : (isNegatif ? '#ef4444' : '#f59e0b');
+
+        // Gambar Bar Visual Hasil Rumus di Kanvas
+        const W = canvas.width, H = canvas.height;
+        ctx.fillStyle = '#07090b';
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = warna;
+        ctx.lineWidth = 3;
+        ctx.strokeRect(20, 20, W - 40, H - 40);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 12px monospace';
+        ctx.fillText('VISUALISASI LOGIKA RUMUS ZETA', 36, 52);
+
+        ctx.fillStyle = warna;
+        ctx.font = 'bold 34px monospace';
+        ctx.fillText(`VAL: ${val}`, 36, 110);
+
+        const persentase = Math.min(1, Math.abs(val) / 255);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(36, 140, W - 72, 24);
+        ctx.fillStyle = warna;
+        ctx.fillRect(36, 140, (W - 72) * persentase, 24);
+
+        if (statusImg) statusImg.textContent = `SYNC RUMUS: ${val}`;
+        sisipkanVisualKeKartu3(`GRAPH_VAL_${val}`);
+      });
+      obsKartu2.observe(hasilRumus, { childList: true, subtree: true });
+    }
+
+    // 3. HUBUNGKAN STUDIO GAMBAR -> KARTU 3 SAAT TOMBOL GAMBAR / MEMORI DIKLIK
+    document.getElementById('btnBuatGambarZeta')?.addEventListener('click', () => {
+      const nama = promptImg?.value.trim() || 'CUSTOM_DRAW';
+      setTimeout(() => sisipkanVisualKeKartu3(nama), 100);
+    });
+    dropMemori?.addEventListener('change', () => {
+      if (dropMemori.value) setTimeout(() => sisipkanVisualKeKartu3(dropMemori.value), 100);
+    });
+  }, 2200);
+});
+</script>
 
   
 </body>
