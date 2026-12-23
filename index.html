@@ -7703,6 +7703,45 @@ window.addEventListener('load', () => {
 });
 </script>
 
+<!-- PERBAIKAN RESPON TOMBOL RAKIT PERINTAH (AUTO-PROSES KARTU 1 & 2 + EFEK KLIK) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const btnRakit = document.getElementById('btnRakitTindakan');
+    const out3 = document.getElementById('outputTindakanHW');
+    if (!btnRakit || !out3) return;
+
+    btnRakit.style.position = 'relative';
+    btnRakit.style.zIndex = '10';
+    btnRakit.style.cursor = 'pointer';
+
+    btnRakit.addEventListener('click', () => {
+      // 1. Otomatis jalankan Kartu 1 & Kartu 2 jika ada isinya
+      const input1 = document.getElementById('inputKalimatZeta')?.value.trim();
+      if (input1) document.getElementById('btnPahamiKalimat')?.click();
+
+      const input2 = document.getElementById('inputRumusZeta')?.value.trim();
+      if (input2) document.getElementById('btnHitungRumus')?.click();
+
+      // 2. Beri efek visual langsung pada tombol Rakit Perintah
+      const teksAsli = '🔗 RAKIT PERINTAH';
+      btnRakit.textContent = '✅ PERINTAH TERAKIT!';
+      btnRakit.style.background = '#10b981';
+      btnRakit.style.color = '#000';
+
+      // Sorot kotak hasil Kartu 3
+      out3.style.borderColor = '#fbbf24';
+      setTimeout(() => {
+        btnRakit.textContent = teksAsli;
+        btnRakit.style.background = '#1e293b';
+        btnRakit.style.color = '#10b981';
+        out3.style.borderColor = '#1e293b';
+      }, 1000);
+    });
+  }, 2800);
+});
+</script>
+
   
 </body>
 </html>
