@@ -8669,31 +8669,44 @@ window.addEventListener('load', () => {
   </p>
 
   <!-- Input Bahasa Manusia -->
-  <textarea id="inputBahasaManusia" rows="3" placeholder="Contoh:&#10;nyalakan pin 13&#10;tunggu 2 detik&#10;jika suhu > 30 maka nyalakan pin 12" style="width: 100%; box-sizing: border-box; background: #090d16; color: #f8fafc; font-size: 13px; padding: 10px; border: 1px solid #334155; border-radius: 8px; margin-bottom: 10px;"></textarea>
+  <textarea id="inputBahasaManusia" rows="3" placeholder="Contoh:&#10;nyalakan pin 13&#10;tunggu 2 detik&#10;jika suhu > 30 maka nyalakan pin 12" style="width: 100%; box-sizing: border-box; background: #090d16; color: #f8fafc; font-size: 13px; padding: 10px; border: 1px solid #334155; border-radius: 8px; margin-bottom: 8px;"></textarea>
 
-  <!-- Pilih Target Bahasa & Tombol Translate -->
-  <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-    <select id="targetBahasaKode" style="flex: 1; padding: 10px; background: #090d16; color: #38bdf8; border: 1px solid #334155; border-radius: 8px; font-weight: bold; font-size: 12px;">
-      <option value="cpp">C++ (ESP32 / Arduino)</option>
-      <option value="python">Python (QYU / Termux)</option>
-      <option value="js">JavaScript (Web ZETA)</option>
+  <!-- Baris Kontrol: Pilih Bahasa + Tombol Translate + Tombol Hapus -->
+  <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+    <select id="targetBahasaKode" style="flex: 1.2; padding: 10px 6px; background: #090d16; color: #38bdf8; border: 1px solid #334155; border-radius: 8px; font-weight: bold; font-size: 12px;">
+      <option value="cpp">C++ (ESP32)</option>
+      <option value="python">Python (QYU)</option>
+      <option value="js">JavaScript</option>
     </select>
-    <button onclick="terjemahkanKeKode()" style="flex: 1; padding: 10px; background: #7e22ce; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 12px;">
-      ⚡ TRANSLATE KODE
+    <button onclick="terjemahkanKeKode()" style="flex: 1.3; padding: 10px 6px; background: #7e22ce; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 12px;">
+      ⚡ TRANSLATE
+    </button>
+    <button onclick="hapusPerintahKode()" style="flex: 0.7; padding: 10px 6px; background: #991b1b; color: #fecaca; border: none; border-radius: 8px; font-weight: bold; font-size: 12px;">
+      🗑️ HAPUS
     </button>
   </div>
 
   <!-- Hasil Kode -->
-  <textarea id="hasilKodeTerjemahan" rows="8" readonly placeholder="Hasil kode akan muncul di sini..." style="width: 100%; box-sizing: border-box; background: #05080f; color: #4ade80; font-family: monospace; font-size: 12px; padding: 10px; border: 1px dashed #475569; border-radius: 8px; margin-bottom: 8px;"></textarea>
+  <textarea id="hasilKodeTerjemahan" rows="8" readonly placeholder="Hasil kode akan muncul di sini..." style="width: 100%; box-sizing: border-box; background: #05080f; color: #4ade80; font-family: monospace; font-size: 12px; padding: 10px; border: 1px dashed #475569; border-radius: 8px; margin-bottom: 10px;"></textarea>
 
-  <!-- Tombol Salin -->
-  <button onclick="salinHasilTerjemahan()" style="width: 100%; padding: 10px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 8px; font-weight: bold; font-size: 12px;">
-    📋 SALIN HASIL KODE
-  </button>
+  <!-- Baris Aksi Hasil: Salin & Kirim ke WA / Aplikasi Lain -->
+  <div style="display: flex; gap: 8px;">
+    <button onclick="salinHasilTerjemahan()" style="flex: 1; padding: 10px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 8px; font-weight: bold; font-size: 12px;">
+      📋 SALIN
+    </button>
+    <button onclick="kirimHasilKeWA()" style="flex: 1.2; padding: 10px; background: #15803d; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 12px;">
+      📲 KIRIM WA
+    </button>
+    <button onclick="bagikanHasilLainnya()" style="flex: 1; padding: 10px; background: #0369a1; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 12px;">
+      📤 SHARE
+    </button>
+  </div>
 </div>
+
 <script>
 function terjemahkanKeKode() {
-  const teks = document.getElementById("inputBahasaManusia").value.toLowerCase().trim();
+  const inputBox = document.getElementById("inputBahasaManusia");
+  const teks = inputBox.value.toLowerCase().trim();
   const bahasa = document.getElementById("targetBahasaKode").value;
   const output = document.getElementById("hasilKodeTerjemahan");
 
@@ -8774,12 +8787,10 @@ function terjemahkanKeKode() {
       return;
     }
 
-    // Jika kalimat belum dikenali kamus
     const komentar = bahasa === "python" ? "#" : "//";
     hasilBaris.push(`${komentar} Belum dikenali: "${kalimat}"`);
   });
 
-  // Bungkus dengan kerangka utama sesuai bahasa
   let kodeFinal = "";
   if (bahasa === "cpp") {
     kodeFinal = `#include <Arduino.h>\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  ${hasilBaris.join("\n  ")}\n}`;
@@ -8792,13 +8803,40 @@ function terjemahkanKeKode() {
   output.value = kodeFinal;
 }
 
+function hapusPerintahKode() {
+  const inputBox = document.getElementById("inputBahasaManusia");
+  inputBox.value = "";
+  inputBox.focus();
+}
+
 function salinHasilTerjemahan() {
   const hasil = document.getElementById("hasilKodeTerjemahan");
+  if (!hasil.value) return alert("⚠️ Belum ada kode untuk disalin.");
   hasil.select();
   navigator.clipboard.writeText(hasil.value);
   alert("📋 Kode berhasil disalin!");
 }
+
+function kirimHasilKeWA() {
+  const kode = document.getElementById("hasilKodeTerjemahan").value.trim();
+  if (!kode) return alert("⚠️ Tekan TRANSLATE dulu sebelum mengirim.");
+  const pesanWA = encodeURIComponent("*[ZETA CODE GENERATOR]*\n```\n" + kode + "\n```");
+  window.open("https://whatsapp.com" + pesanWA, "_blank");
+}
+
+async function bagikanHasilLainnya() {
+  const kode = document.getElementById("hasilKodeTerjemahan").value.trim();
+  if (!kode) return alert("⚠️ Tekan TRANSLATE dulu sebelum membagikan.");
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Kode ZETA OS", text: kode });
+    } catch (err) {}
+  } else {
+    salinHasilTerjemahan();
+  }
+}
 </script>
+
 
   
 </body>
