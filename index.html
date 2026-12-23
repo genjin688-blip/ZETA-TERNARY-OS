@@ -9184,22 +9184,24 @@ document.addEventListener("DOMContentLoaded", function() {
 
   if (btnSimpanOtak) {
     btnSimpanOtak.addEventListener("click", function(e) {
-      const card = btnSimpanOtak.closest("div[style]")?.parentElement;
-      if (!card) return;
-      const inputKey = card.querySelector("input[type='text']");
-      const inputVal = card.querySelector("textarea");
-      // Ambil daftar item yang sudah tersimpan di dropdown bawah
-      const dropdownIsi = Array.from(card.querySelectorAll("select")).pop();
+      // Cari pembungkus terdekat yang memiliki input & textarea sekaligus
+      let container = btnSimpanOtak.parentElement;
+      while (container && (!container.querySelector("input") || !container.querySelector("textarea"))) {
+        container = container.parentElement;
+      }
+      if (!container) return;
 
-      if (!inputKey || !inputVal) return;
-      const gabungan = inputKey.value.trim() + "\n" + inputVal.value.trim();
+      const inputKey = container.querySelector("input");
+      const inputVal = container.querySelector("textarea");
+      const dropdownIsi = Array.from(container.querySelectorAll("select")).pop();
+
+      const gabungan = (inputKey.value + "\n" + inputVal.value).trim();
       const baris = gabungan.split(/\r?\n/).map(b => b.trim()).filter(b => b.includes("|"));
 
       if (baris.length > 1) {
         e.preventDefault();
         e.stopImmediatePropagation();
 
-        // Kumpulkan semua kata kunci yang sudah ada agar tidak dobel
         const sudahAda = dropdownIsi 
           ? Array.from(dropdownIsi.options).map(opt => opt.textContent.toLowerCase()) 
           : [];
@@ -9209,9 +9211,8 @@ document.addEventListener("DOMContentLoaded", function() {
 
         baris.forEach(item => {
           const bagian = item.split("|").map(s => s.trim());
-          if (bagian.length >= 2) {
+          if (bagian.length >= 2 && bagian[0] && bagian[1]) {
             const kunciBaru = bagian[0].toLowerCase();
-            // Cek apakah kata kunci sudah ada di dropdown
             const isDobel = sudahAda.some(teksLama => teksLama.includes(kunciBaru));
 
             if (isDobel) {
@@ -9219,6 +9220,8 @@ document.addEventListener("DOMContentLoaded", function() {
             } else {
               inputKey.value = bagian[0];
               inputVal.value = bagian[1];
+              inputKey.dispatchEvent(new Event("input", { bubbles: true }));
+              inputVal.dispatchEvent(new Event("input", { bubbles: true }));
               btnSimpanOtak.click();
               sudahAda.push(kunciBaru);
               tersimpan++;
@@ -9228,12 +9231,22 @@ document.addEventListener("DOMContentLoaded", function() {
 
         inputKey.value = "";
         inputVal.value = "";
-        alert(`✅ Selesai!\n• Tersimpan baru: ${tersimpan}\n• Dilewati (sudah ada/dobel): ${dilewati}`);
+
+        // Tampilkan info hasil langsung di atas tombol agar terlihat jelas di Acode
+        let infoBox = document.getElementById("info-batch-otak");
+        if (!infoBox) {
+          infoBox = document.createElement("div");
+          infoBox.id = "info-batch-otak";
+          infoBox.style.cssText = "margin-top:8px; padding:8px; border-radius:6px; background:#064e3b; color:#6ee7b7; font-size:12px; font-weight:bold;";
+          container.appendChild(infoBox);
+        }
+        infoBox.textContent = `✅ Berhasil: ${tersimpan} perintah masuk | Dilewati (dobel): ${dilewati}`;
       }
     }, true);
   }
 });
 </script>
+
 
   
 </body>
