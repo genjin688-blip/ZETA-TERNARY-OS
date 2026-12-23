@@ -3053,7 +3053,7 @@ Sifat       : Dokumen Rahasia HKI (Tanpa Kode Sumber)
         <div style="font-size: 9px; color: #94a3b8;">Zero-Skip</div>
       </div>
     </div>
-    <button id="btn-run-train" onclick="jalankanPelatihanTerner()" style="width: 100%; padding: 10px; background: #d97706; color: #fff; font-weight: bold; font-size: 12px; border: none; border-radius: 8px;">
+    <button id="btn-run-train" onclick="event.stopPropagation();jalankanPelatihanTerner()" style="width: 100%; padding: 10px; background: #d97706; color: #fff; font-weight: bold; font-size: 12px; border: none; border-radius: 8px;">
       ▶ EKSEKUSI PELATIHAN (200 EPOCH)
     </button>
   </div>
@@ -3124,6 +3124,11 @@ Sifat       : Dokumen Rahasia HKI (Tanpa Kode Sumber)
     window.jalankanPelatihanTerner = function() {
     if (running) return;
     running = true;
+      const boxMatriks = document.getElementById('zeta-matrix-canvas')?.closest('div[style]');
+if (boxMatriks && boxMatriks.parentElement) {
+  boxMatriks.parentElement.style.display = 'block';
+}
+
     const btn = document.getElementById('btn-run-train');
     btn.textContent = '⏳ MELATIH & MENYUSUN SINYAL...';
 
