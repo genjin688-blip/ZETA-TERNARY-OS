@@ -9089,18 +9089,20 @@ function kirimSimKeHardware() {
   }
 }
 
-// Kunci Simulator agar HANYA muncul saat tombol tab SIM aktif
+// Kunci presisi: Tampilkan Simulator HANYA saat tombol SIM menyala kuning aktif
 setInterval(() => {
   const kartuSim = document.getElementById("kartuSimZetaOnly");
   if (!kartuSim) return;
-  const tombolSim = Array.from(document.querySelectorAll("button")).find(b => b.innerText && b.innerText.trim().endsWith("SIM"));
+  const tombolSim = Array.from(document.querySelectorAll("button")).find(b => b.innerText && b.innerText.includes("SIM"));
   let simAktif = false;
   if (tombolSim) {
     const bg = window.getComputedStyle(tombolSim).backgroundColor;
-    simAktif = tombolSim.classList.contains("active") || (bg !== "rgba(0, 0, 0, 0)" && bg !== "rgb(17, 24, 39)" && bg !== "rgb(15, 23, 42)" && bg !== "rgb(30, 41, 59)");
+    const rgb = bg.match(/\d+/g);
+    if (rgb && parseInt(rgb[0]) > 180) simAktif = true;
   }
   kartuSim.style.display = simAktif ? "block" : "none";
-}, 150);
+}, 100);
+
 </script>
 
   
