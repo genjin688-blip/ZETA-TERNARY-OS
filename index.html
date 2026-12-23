@@ -9129,20 +9129,14 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 
-  <script>
+<script>
 document.addEventListener("click", function(e) {
-  const btn = e.target.closest("button");
-  if (!btn || !btn.textContent.includes("SIMPAN KE OTAK")) return;
+  const btn = e.target.closest("#btnSimpanIlmu");
+  if (!btn) return;
 
-  let container = btn.parentElement;
-  while (container && (!container.querySelector("input") || !container.querySelector("textarea"))) {
-    container = container.parentElement;
-  }
-  if (!container) return;
-
-  const inputKey = container.querySelector("input");
-  const inputVal = container.querySelector("textarea");
-  const dropdownIsi = Array.from(container.querySelectorAll("select")).pop();
+  const inputKey = document.getElementById("ilmuKataKunci");
+  const inputVal = document.getElementById("ilmuPenjelasan");
+  if (!inputKey || !inputVal) return;
 
   const gabungan = (inputKey.value + "\n" + inputVal.value).trim();
   const baris = gabungan.split(/\r?\n/).map(b => b.trim()).filter(b => b.includes("|"));
@@ -9151,9 +9145,8 @@ document.addEventListener("click", function(e) {
     e.preventDefault();
     e.stopImmediatePropagation();
 
-    const sudahAda = dropdownIsi 
-      ? Array.from(dropdownIsi.options).map(opt => opt.textContent.toLowerCase()) 
-      : [];
+    const bankLama = JSON.parse(localStorage.getItem("ZETA_BANK_ILMU") || "[]");
+    const kunciLama = bankLama.map(item => (item.kunci || "").toLowerCase().trim());
 
     let tersimpan = 0;
     let dilewati = 0;
@@ -9161,19 +9154,19 @@ document.addEventListener("click", function(e) {
     baris.forEach(item => {
       const bagian = item.split("|").map(s => s.trim());
       if (bagian.length >= 2 && bagian[0] && bagian[1]) {
-        const kunciBaru = bagian[0].toLowerCase();
-        const isDobel = sudahAda.some(teksLama => teksLama.includes(kunciBaru));
-
-        if (isDobel) {
+        const kBaru = bagian[0].toLowerCase();
+        if (kunciLama.includes(kBaru)) {
           dilewati++;
         } else {
           inputKey.value = bagian[0];
           inputVal.value = bagian[1];
-          // Eksekusi langsung fungsi onclick asli tombol
+          // Panggil langsung fungsi simpan asli tombol btnSimpanIlmu
           if (typeof btn.onclick === "function") {
             btn.onclick();
+          } else {
+            btn.dispatchEvent(new MouseEvent("click", { bubbles: false }));
           }
-          sudahAda.push(kunciBaru);
+          kunciLama.push(kBaru);
           tersimpan++;
         }
       }
@@ -9187,14 +9180,12 @@ document.addEventListener("click", function(e) {
       infoBox = document.createElement("div");
       infoBox.id = "info-batch-otak";
       infoBox.style.cssText = "margin-top:8px; padding:8px; border-radius:6px; background:#064e3b; color:#6ee7b7; font-size:12px; font-weight:bold;";
-      container.appendChild(infoBox);
+      btn.parentElement.appendChild(infoBox);
     }
     infoBox.textContent = `✅ Berhasil: ${tersimpan} perintah masuk | Dilewati (dobel): ${dilewati}`;
   }
 }, true);
 </script>
-
-
 
   
 </body>
