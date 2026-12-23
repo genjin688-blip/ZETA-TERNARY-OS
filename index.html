@@ -8964,20 +8964,35 @@ async function bagikanHasilLainnya() {
 </script>
 
 <script>
-// Otomatis pindahkan & kunci Kartu 4 ke dalam kamar OTAK (di bawah Kartu 3)
-window.addEventListener("DOMContentLoaded", () => {
-  const kartu4 = document.getElementById("kartu4OtakOnly") || Array.from(document.querySelectorAll("div")).find(d => d.innerHTML.includes("4. OTAK CODING & FUSI"));
-  const tombolKartu3 = Array.from(document.querySelectorAll("button")).find(b => b.innerText.includes("KIRIM KE UTAMA & HW"));
+(function kunciKartu4KeOtak() {
+  function jalankanKunci() {
+    // 1. Cari Kartu 4
+    const semuaDiv = Array.from(document.querySelectorAll("div"));
+    const kartu4 = semuaDiv.find(d => d.querySelector("h3") && d.querySelector("h3").innerText.includes("4. OTAK CODING & FUSI"));
+    
+    // 2. Cari Kartu 3 (yang punya tombol KIRIM KE UTAMA & HW)
+    const tombol3 = Array.from(document.querySelectorAll("button")).find(b => b.innerText.includes("KIRIM KE UTAMA & HW"));
+    
+    if (!kartu4 || !tombol3) return;
 
-  if (kartu4 && tombolKartu3) {
-    // Cari kotak Kartu 3 lalu sisipkan Kartu 4 tepat di bawahnya (masih di dalam kamar OTAK)
-    const kotakKartu3 = tombolKartu3.closest("div[style*='border']") || tombolKartu3.parentElement.parentElement;
-    if (kotakKartu3 && kotakKartu3.parentElement) {
+    // 3. Pindahkan Kartu 4 masuk ke dalam kotak induk milik Kartu 3
+    const kotakKartu3 = tombol3.closest("div[style*='border']") || tombol3.parentElement.parentElement;
+    if (kotakKartu3 && kotakKartu3.parentElement && kartu4.parentElement !== kotakKartu3.parentElement) {
       kotakKartu3.parentElement.insertBefore(kartu4, kotakKartu3.nextSibling);
     }
+
+    // 4. Kunci visibilitas: Tampil HANYA jika Kartu 3 sedang terlihat di layar
+    const otakSedangDibuka = tombol3.offsetParent !== null;
+    kartu4.style.display = otakSedangDibuka ? "block" : "none";
   }
-});
+
+  // Jalankan langsung & pantau terus saat tab diklik
+  jalankanKunci();
+  setInterval(jalankanKunci, 150);
+  document.addEventListener("click", () => setTimeout(jalankanKunci, 50));
+})();
 </script>
+
 
   
 </body>
