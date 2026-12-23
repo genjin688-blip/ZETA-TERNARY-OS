@@ -8985,6 +8985,44 @@ async function bagikanHasilLainnya() {
 })();
 </script>
 
+<!-- KARTU ARSIP BUKTI UJI GPU DI KAMAR PATEN -->
+<div id="kartuArsipPatenGpu" style="display: none; background: #111622; border: 1.5px solid #eab308; border-radius: 14px; padding: 16px; margin: 16px 12px 85px 12px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+    <h3 style="color: #facc15; margin: 0; font-size: 15px;">📜 BUKTI UJI LAB GPU (TESLA T4)</h3>
+    <span style="background: #422006; color: #fde047; font-size: 10px; padding: 3px 8px; border-radius: 99px; font-weight: bold;">VERIFIED</span>
+  </div>
+  <textarea id="teksBuktiPatenGpu" rows="12" readonly style="width: 100%; box-sizing: border-box; background: #090d16; color: #e2e8f0; font-family: monospace; font-size: 11px; padding: 10px; border: 1px dashed #ca8a04; border-radius: 8px; margin-bottom: 10px;">[LAPORAN UJI PERFORMA ARSITEKTUR ZETA TERNARY CORE]
+Perangkat Uji: NVIDIA Tesla T4 GPU (16 GB VRAM) - PyTorch CUDA
+Logika Dasar: Tri-State Ternary (+1 Aktif, 0 Zero-Skip, -1 Evasi)
+
+1. KECEPATAN KOMPUTASI:
+- Latensi Sinyal (10 Juta data): 0,0467 dtk (~214 Juta data/dtk).
+- Zero-Skip Skala Besar (500 Juta data): 9,60 Miliar data/dtk (33,33% sinyal 0 dilewati | VRAM 856,8 MB).
+- Puncak Tensor Core (87,96 Triliun Ops FP16): 23,18 TFLOPS dalam 3,79 dtk (VRAM 1,64 GB).
+- Beban Berat INT8 (175,92 Triliun Ops): 9,70 TOPS dalam 18,14 dtk.
+
+2. PELATIHAN OTAK AI TERNARY (1.084.416 PARAMETER):
+- Waktu Latih: 2,47 detik | Loss: 0.00000 (Akurasi kalimat baru 100%).
+- Distribusi Neuron: +1 (24,7%) | 0 Zero-Skip (40,6%) | -1 (34,8%).
+
+3. KOMPRESI MEMORI BIT-PACKING 2-BIT (4 SINYAL = 1 BYTE):
+- Standar FP32: 4.236,00 KB (4,14 MB) -> ZETA 2-Bit: 264,75 KB (16,0x Lebih Hemat).</textarea>
+  <button onclick="navigator.clipboard.writeText(document.getElementById('teksBuktiPatenGpu').value); alert('📋 Laporan Paten berhasil disalin!');" style="width: 100%; padding: 10px; background: #ca8a04; color: #090d16; border: none; border-radius: 8px; font-weight: bold; font-size: 12px;">
+    📋 SALIN LAPORAN UNTUK DOKUMEN DJKI / ZENODO
+  </button>
+</div>
+
+<script>
+// Kunci kartu bukti uji agar hanya tampil di kamar PATEN
+setInterval(() => {
+  const kartuPaten = document.getElementById("kartuArsipPatenGpu");
+  if (!kartuPaten) return;
+  const cekTeksPaten = Array.from(document.querySelectorAll("h1, h2, h3, div, button")).find(el => 
+    el.offsetParent !== null && el.innerText && (el.innerText.includes("DOKUMEN PATEN") || el.innerText.includes("HAK KEKAYAAN") || el.innerText.includes("DJKI"))
+  );
+  kartuPaten.style.display = cekTeksPaten ? "block" : "none";
+}, 200);
+</script>
 
 
   
