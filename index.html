@@ -8660,6 +8660,146 @@ window.addEventListener('load', () => {
 });
 </script>
 
+
+  <!-- KARTU 4: PENERJEMAH BAHASA MANUSIA KE CODING -->
+<div style="background: #111622; border: 1.5px solid #a855f7; border-radius: 14px; padding: 16px; margin-top: 16px; margin-bottom: 85px;">
+  <h3 style="color: #c084fc; margin: 0 0 6px 0; font-size: 16px;">🧠 4. PENERJEMAH BAHASA KE KODE</h3>
+  <p style="color: #94a3b8; font-size: 12px; margin: 0 0 10px 0;">
+    Tulis perintah bahasa Indonesia, lalu ubah otomatis ke C++, Python, atau JavaScript:
+  </p>
+
+  <!-- Input Bahasa Manusia -->
+  <textarea id="inputBahasaManusia" rows="3" placeholder="Contoh:&#10;nyalakan pin 13&#10;tunggu 2 detik&#10;jika suhu > 30 maka nyalakan pin 12" style="width: 100%; box-sizing: border-box; background: #090d16; color: #f8fafc; font-size: 13px; padding: 10px; border: 1px solid #334155; border-radius: 8px; margin-bottom: 10px;"></textarea>
+
+  <!-- Pilih Target Bahasa & Tombol Translate -->
+  <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+    <select id="targetBahasaKode" style="flex: 1; padding: 10px; background: #090d16; color: #38bdf8; border: 1px solid #334155; border-radius: 8px; font-weight: bold; font-size: 12px;">
+      <option value="cpp">C++ (ESP32 / Arduino)</option>
+      <option value="python">Python (QYU / Termux)</option>
+      <option value="js">JavaScript (Web ZETA)</option>
+    </select>
+    <button onclick="terjemahkanKeKode()" style="flex: 1; padding: 10px; background: #7e22ce; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 12px;">
+      ⚡ TRANSLATE KODE
+    </button>
+  </div>
+
+  <!-- Hasil Kode -->
+  <textarea id="hasilKodeTerjemahan" rows="8" readonly placeholder="Hasil kode akan muncul di sini..." style="width: 100%; box-sizing: border-box; background: #05080f; color: #4ade80; font-family: monospace; font-size: 12px; padding: 10px; border: 1px dashed #475569; border-radius: 8px; margin-bottom: 8px;"></textarea>
+
+  <!-- Tombol Salin -->
+  <button onclick="salinHasilTerjemahan()" style="width: 100%; padding: 10px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 8px; font-weight: bold; font-size: 12px;">
+    📋 SALIN HASIL KODE
+  </button>
+</div>
+<script>
+function terjemahkanKeKode() {
+  const teks = document.getElementById("inputBahasaManusia").value.toLowerCase().trim();
+  const bahasa = document.getElementById("targetBahasaKode").value;
+  const output = document.getElementById("hasilKodeTerjemahan");
+
+  if (!teks) {
+    output.value = "⚠️ Ketik perintah bahasa biasa terlebih dahulu.";
+    return;
+  }
+
+  const baris = teks.split("\n");
+  let hasilBaris = [];
+
+  baris.forEach(kalimat => {
+    kalimat = kalimat.trim();
+    if (!kalimat) return;
+
+    // 1. Deteksi Perintah Nyalakan / Matikan Pin
+    const matchPin = kalimat.match(/(nyalakan|hidupkan|matikan)\s+pin\s+(\d+)/);
+    if (matchPin) {
+      const aksi = matchPin[1];
+      const pin = matchPin[2];
+      const status = (aksi === "nyalakan" || aksi === "hidupkan") ? 1 : 0;
+
+      if (bahasa === "cpp") {
+        hasilBaris.push(`pinMode(${pin}, OUTPUT);\n  digitalWrite(${pin}, ${status ? "HIGH" : "LOW"});`);
+      } else if (bahasa === "python") {
+        hasilBaris.push(`pin_${pin} = Pin(${pin}, Pin.OUT)\npin_${pin}.value(${status})`);
+      } else if (bahasa === "js") {
+        hasilBaris.push(`setPinZeta(${pin}, ${status}); // ${status ? "ON" : "OFF"}`);
+      }
+      return;
+    }
+
+    // 2. Deteksi Perintah Tunggu / Delay
+    const matchTunggu = kalimat.match(/(tunggu|jeda|delay)\s+(\d+)\s*(detik|ms)?/);
+    if (matchTunggu) {
+      const angka = parseInt(matchTunggu[2]);
+      const satuan = matchTunggu[3] || "detik";
+      const ms = satuan === "detik" ? angka * 1000 : angka;
+      const sec = satuan === "detik" ? angka : angka / 1000;
+
+      if (bahasa === "cpp") {
+        hasilBaris.push(`delay(${ms});`);
+      } else if (bahasa === "python") {
+        hasilBaris.push(`time.sleep(${sec})`);
+      } else if (bahasa === "js") {
+        hasilBaris.push(`await new Promise(r => setTimeout(r, ${ms}));`);
+      }
+      return;
+    }
+
+    // 3. Deteksi Kondisi Jika (If)
+    const matchJika = kalimat.match(/jika\s+(.+?)\s+maka\s+(.+)/);
+    if (matchJika) {
+      const kondisi = matchJika[1];
+      const aksi = matchJika[2];
+
+      if (bahasa === "cpp") {
+        hasilBaris.push(`if (${kondisi}) {\n    // Aksi: ${aksi}\n  }`);
+      } else if (bahasa === "python") {
+        hasilBaris.push(`if ${kondisi}:\n    # Aksi: ${aksi}\n    pass`);
+      } else if (bahasa === "js") {
+        hasilBaris.push(`if (${kondisi}) {\n  // Aksi: ${aksi}\n}`);
+      }
+      return;
+    }
+
+    // 4. Deteksi Tampilkan / Cetak Pesan
+    const matchCetak = kalimat.match(/(tampilkan|cetak|print|tulis)\s+(.+)/);
+    if (matchCetak) {
+      const pesan = matchCetak[2].replace(/["']/g, "");
+      if (bahasa === "cpp") {
+        hasilBaris.push(`Serial.println("${pesan}");`);
+      } else if (bahasa === "python") {
+        hasilBaris.push(`print("${pesan}")`);
+      } else if (bahasa === "js") {
+        hasilBaris.push(`console.log("${pesan}");`);
+      }
+      return;
+    }
+
+    // Jika kalimat belum dikenali kamus
+    const komentar = bahasa === "python" ? "#" : "//";
+    hasilBaris.push(`${komentar} Belum dikenali: "${kalimat}"`);
+  });
+
+  // Bungkus dengan kerangka utama sesuai bahasa
+  let kodeFinal = "";
+  if (bahasa === "cpp") {
+    kodeFinal = `#include <Arduino.h>\n\nvoid setup() {\n  Serial.begin(115200);\n}\n\nvoid loop() {\n  ${hasilBaris.join("\n  ")}\n}`;
+  } else if (bahasa === "python") {
+    kodeFinal = `import time\nfrom machine import Pin\n\n${hasilBaris.join("\n")}`;
+  } else if (bahasa === "js") {
+    kodeFinal = `async function jalankanZeta() {\n  ${hasilBaris.join("\n  ")}\n}\njalankanZeta();`;
+  }
+
+  output.value = kodeFinal;
+}
+
+function salinHasilTerjemahan() {
+  const hasil = document.getElementById("hasilKodeTerjemahan");
+  hasil.select();
+  navigator.clipboard.writeText(hasil.value);
+  alert("📋 Kode berhasil disalin!");
+}
+</script>
+
   
 </body>
 </html>
