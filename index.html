@@ -9089,19 +9089,18 @@ function kirimSimKeHardware() {
   }
 }
 
-// Kunci presisi: Tampilkan Simulator HANYA saat tombol SIM menyala kuning aktif
+// Kunci presisi: Tampilkan Simulator HANYA saat halaman kamar SIM sedang terbuka
 setInterval(() => {
   const kartuSim = document.getElementById("kartuSimZetaOnly");
   if (!kartuSim) return;
-  const tombolSim = Array.from(document.querySelectorAll("button")).find(b => b.innerText && b.innerText.includes("SIM"));
-  let simAktif = false;
-  if (tombolSim) {
-    const bg = window.getComputedStyle(tombolSim).backgroundColor;
-    const rgb = bg.match(/\d+/g);
-    if (rgb && parseInt(rgb[2]) > 180) simAktif = true;
-  }
-  kartuSim.style.display = simAktif ? "block" : "none";
-}, 100);
+
+  const kontenSim = Array.from(document.querySelectorAll("h1, h2, h3, div, span")).find(
+    el => el.offsetParent !== null && el.innerText && el.innerText.includes("ZETA QUANTUM MATRIX")
+  );
+
+  kartuSim.style.display = kontenSim ? "block" : "none";
+}, 150);
+
 
 </script>
 
