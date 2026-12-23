@@ -9136,6 +9136,8 @@ document.addEventListener("click", function(e) {
 
   const inputKey = document.getElementById("ilmuKataKunci");
   const inputVal = document.getElementById("ilmuPenjelasan");
+  const selectTernary = document.getElementById("ilmuTernary");
+  const selectKategori = document.getElementById("pilihKategoriIlmu");
   if (!inputKey || !inputVal) return;
 
   const gabungan = (inputKey.value + "\n" + inputVal.value).trim();
@@ -9145,44 +9147,47 @@ document.addEventListener("click", function(e) {
     e.preventDefault();
     e.stopImmediatePropagation();
 
-    const bankLama = JSON.parse(localStorage.getItem("ZETA_BANK_ILMU") || "[]");
-    const kunciLama = bankLama.map(item => (item.kunci || "").toLowerCase().trim());
+    const bank = JSON.parse(localStorage.getItem("ZETA_BANK_ILMU") || "[]");
+    const kunciLama = bank.map(item => (item.kunci || "").toLowerCase().trim());
+    const kategoriAktif = selectKategori ? selectKategori.value : (localStorage.getItem("ZETA_KATEGORI_AKTIF") || "DRONE");
+    const ternaryAktif = selectTernary ? selectTernary.value : "+1";
 
     let tersimpan = 0;
     let dilewati = 0;
 
-    baris.forEach(item => {
+    baris.reverse().forEach(item => {
       const bagian = item.split("|").map(s => s.trim());
       if (bagian.length >= 2 && bagian[0] && bagian[1]) {
         const kBaru = bagian[0].toLowerCase();
         if (kunciLama.includes(kBaru)) {
           dilewati++;
         } else {
-          inputKey.value = bagian[0];
-          inputVal.value = bagian[1];
-          // Panggil langsung fungsi simpan asli tombol btnSimpanIlmu
-          if (typeof btn.onclick === "function") {
-            btn.onclick();
-          } else {
-            btn.dispatchEvent(new MouseEvent("click", { bubbles: false }));
-          }
+          bank.unshift({
+            kunci: bagian[0],
+            isi: bagian[1],
+            ternary: bagian[2] || ternaryAktif,
+            kategori: kategoriAktif,
+            val: (bagian[2] || ternaryAktif) === "+1" ? 200 : 0
+          });
           kunciLama.push(kBaru);
           tersimpan++;
         }
       }
     });
 
+    localStorage.setItem("ZETA_BANK_ILMU", JSON.stringify(bank));
     inputKey.value = "";
     inputVal.value = "";
 
-    let infoBox = document.getElementById("info-batch-otak");
-    if (!infoBox) {
-      infoBox = document.createElement("div");
-      infoBox.id = "info-batch-otak";
-      infoBox.style.cssText = "margin-top:8px; padding:8px; border-radius:6px; background:#064e3b; color:#6ee7b7; font-size:12px; font-weight:bold;";
-      btn.parentElement.appendChild(infoBox);
+    // Segarkan dropdown kategori & isi otomatis
+    if (selectKategori) {
+      selectKategori.dispatchEvent(new Event("change"));
     }
-    infoBox.textContent = `✅ Berhasil: ${tersimpan} perintah masuk | Dilewati (dobel): ${dilewati}`;
+
+    const hasilBox = document.getElementById("hasilKosakata");
+    if (hasilBox) {
+      hasilBox.innerHTML = `<div style="color:#6ee7b7; font-weight:bold;">✅ Berhasil impor massal ke folder [${kategoriAktif}]: ${tersimpan} perintah masuk, ${dilewati} dilewati (dobel).</div>`;
+    }
   }
 }, true);
 </script>
