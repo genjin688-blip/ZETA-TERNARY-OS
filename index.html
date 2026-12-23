@@ -9110,6 +9110,25 @@ setInterval(() => {
 
 </script>
 
+  <script>
+document.addEventListener("DOMContentLoaded", function() {
+  const semuaDiv = Array.from(document.querySelectorAll("div"));
+  const kartuTrainer = semuaDiv.find(el => 
+    el.textContent.includes("LIVE TERNARY TRAINER") && 
+    el.querySelector("#zeta-matrix-canvas") &&
+    el.children.length < 10
+  );
+  const kartuQYU = semuaDiv.find(el => 
+    el.textContent.includes("QYU CHIP 65866") && 
+    el.children.length < 10
+  );
+
+  if (kartuTrainer && kartuQYU && kartuQYU.parentElement) {
+    kartuQYU.parentElement.insertBefore(kartuTrainer, kartuQYU);
+  }
+});
+</script>
+
   
 </body>
 </html>
