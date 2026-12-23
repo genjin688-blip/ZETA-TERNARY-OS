@@ -7573,6 +7573,73 @@ window.addEventListener('load', () => {
   }, 2200);
 });
 </script>
+<!-- DETEKSI AKSI TERNARY OTOMATIS SAAT MENGAJARKAN ILMU KE ZETA -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const inputKunci = document.getElementById('ilmuKataKunci');
+    const inputIsi = document.getElementById('ilmuPenjelasan');
+    const selectTernary = document.getElementById('ilmuTernary');
+    const btnSimpan = document.getElementById('btnSimpanIlmu');
+    if (!inputKunci || !inputIsi || !selectTernary) return;
+
+    // Label indikator kecil agar terlihat deteksi otomatisnya saat mengetik
+    const infoAuto = document.createElement('div');
+    infoAuto.style.cssText = 'font-size:10px; color:#38bdf8; margin-bottom:6px;';
+    infoAuto.textContent = '🤖 Mode Otomatis: Ketik kata/ilmu, nilai (+1 / 0 / -1) terisi sendiri';
+    selectTernary.parentNode.parentNode.insertBefore(infoAuto, selectTernary.parentNode);
+
+    const deteksiAksiOtomatis = () => {
+      const k = inputKunci.value.trim();
+      const isi = inputIsi.value.trim();
+      const gabungan = `${k} ${isi}`.toLowerCase();
+      if (!gabungan.trim()) return;
+
+      // 1. Cek jika user mengetik eksplisit "+1", "-1", atau " 0" di akhir kata kunci
+      if (/(^|\s)\+1(\s|$)/.test(gabungan)) {
+        selectTernary.value = '+1';
+        infoAuto.innerHTML = '🤖 Terdeteksi Otomatis: <b style="color:#10b981;">+1 (Aktif/Eksekusi)</b>';
+        return;
+      }
+      if (/(^|\s)-1(\s|$)/.test(gabungan)) {
+        selectTernary.value = '-1';
+        infoAuto.innerHTML = '🤖 Terdeteksi Otomatis: <b style="color:#f87171;">-1 (Mundur/Inversi)</b>';
+        return;
+      }
+      if (/(^|\s)0(\s|$)/.test(k)) {
+        selectTernary.value = '0';
+        infoAuto.innerHTML = '🤖 Terdeteksi Otomatis: <b style="color:#fbbf24;">0 (Berhenti/Observasi)</b>';
+        return;
+      }
+
+      // 2. Deteksi otomatis berdasarkan makna kata
+      if (/\b(berhenti|diam|tunggu|tahan|siaga|standby|stop|halt|wait|hold|baca|cek|pantau|ukur|sensor|teori|rumus|definisi)\b/i.test(gabungan)) {
+        selectTernary.value = '0';
+        infoAuto.innerHTML = '🤖 Terdeteksi Otomatis: <b style="color:#fbbf24;">0 (Berhenti / Teori / Observasi)</b>';
+      } else if (/\b(mundur|turun|mendarat|landing|mati|matikan|rem|tutup|lepas|jangkar|batal|reverse|back|down|land|off|brake|close)\b/i.test(gabungan)) {
+        selectTernary.value = '-1';
+        infoAuto.innerHTML = '🤖 Terdeteksi Otomatis: <b style="color:#f87171;">-1 (Mundur / Turun / Inversi)</b>';
+      } else if (/\b(terbang|nyala|nyalakan|hidup|aktif|buka|maju|jalan|gas|naik|angkat|capit|keruk|siram|putar|fly|start|on|run|open|forward|up|climb|grab)\b/i.test(gabungan)) {
+        selectTernary.value = '+1';
+        infoAuto.innerHTML = '🤖 Terdeteksi Otomatis: <b style="color:#10b981;">+1 (Aktif / Eksekusi)</b>';
+      } else {
+        selectTernary.value = '0';
+        infoAuto.innerHTML = '🤖 Terdeteksi Otomatis: <b style="color:#fbbf24;">0 (Pengetahuan / Netral)</b>';
+      }
+    };
+
+    inputKunci.addEventListener('input', deteksiAksiOtomatis);
+    inputIsi.addEventListener('input', deteksiAksiOtomatis);
+
+    // Bersihkan angka "+1", "0", "-1" dari kata kunci sebelum disimpan jika user menulis "terbang +1"
+    if (btnSimpan) {
+      btnSimpan.addEventListener('click', () => {
+        inputKunci.value = inputKunci.value.replace(/\s*(\+1|-1|0)\s*$/g, '').trim();
+      }, true);
+    }
+  }, 2400);
+});
+</script>
 
 
 </body>
