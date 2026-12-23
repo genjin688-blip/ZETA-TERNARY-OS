@@ -7154,6 +7154,130 @@ document.addEventListener('click', function(e) {
 
 </script>
 
+<!-- MEGA-EKSTENSI LINTAS INDUSTRI: ELEKTRONIK, HP/LAPTOP, DRONE, KENDARAAN, ALAT BERAT, KAPAL, PESAWAT & KERETA -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const inputKalimat = document.getElementById('inputKalimatZeta');
+    const hasilBox = document.getElementById('hasilKosakata');
+    if (!inputKalimat || !hasilBox) return;
+
+    const MATRIX_HARDWARE_GLOBAL = [
+      // 1. HP, LAPTOP & KOMPUTER
+      { domain: 'COMPUTE_MOBILE', pin: 'SYS_HP_LAPTOP_BUS', aksi: 0, pola: /\b(hp|ponsel|smartphone|laptop|komputer|pc|tablet|layar|screen|brightness|volume|wifi|bluetooth|hotspot|data|charger|cas|sleep|restart|reboot|layar kunci)\b/i },
+      // 2. DRONE & PESAWAT TERBANG
+      { domain: 'AEROSPACE_UAV', pin: 'AERO_FLIGHT_CTRL', aksi: 1, pola: /\b(drone|pesawat|helikopter|terbang|lepas landas|takeoff|take off|hover|melayang|menanjak|climb|altitude|ketinggian|baling|propeller|sayap|flap|rth|return to home|kokpit|turbin pesawat)\b/i },
+      { domain: 'AEROSPACE_UAV', pin: 'AERO_FLIGHT_CTRL', aksi: -1, pola: /\b(mendarat|landing|menukik|descend|turunkan ketinggian|lipat roda|retract gear)\b/i },
+      // 3. MOTOR, MOBIL & OTOMOTIF
+      { domain: 'AUTOMOTIVE', pin: 'AUTO_ENGINE_DRIVE', aksi: 1, pola: /\b(mobil|motor|sepeda motor|truk|bus|mesin|starter|gas|throttle|kopling|persneling|gigi|setir|kemudi|sein|hazard|wiper|klakson|car|motorcycle|engine|ignition|horn)\b/i },
+      { domain: 'AUTOMOTIVE', pin: 'AUTO_BRAKE_LOCK', aksi: -1, pola: /\b(rem|rem tangan|handbrake|parkir|matikan mesin|brake|parking)\b/i },
+      // 4. ALAT BERAT & HIDROLIK
+      { domain: 'HEAVY_MACHINERY', pin: 'HEAVY_HYDRAULIC_BUS', aksi: 1, pola: /\b(alat berat|ekskavator|excavator|buldozer|bulldozer|crane|derek|forklift|traktor|hidrolik|hydraulic|boom|bucket|sekop|keruk|dig|dump|winch|katrol|outrigger|track)\b/i },
+      // 5. KAPAL LAUT & MARITIM
+      { domain: 'MARINE_VESSEL', pin: 'MARINE_PROPULSION', aksi: 1, pola: /\b(kapal|perahu|ferry|kapal selam|yacht|haluan|buritan|rudder|kemudi kapal|thruster|ballast|sonar|radar laut|bilge|ship|boat|vessel|marine)\b/i },
+      { domain: 'MARINE_VESSEL', pin: 'MARINE_ANCHOR_STOP', aksi: -1, pola: /\b(jangkar|labuh jangkar|drop anchor|anchor)\b/i },
+      // 6. KERETA API & REL
+      { domain: 'RAIL_TRANSIT', pin: 'RAIL_LOCOMOTIVE_BUS', aksi: 1, pola: /\b(kereta|kereta api|lokomotif|gerbong|rel|wesel|pantograf|semboyan|sinyal kereta|train|locomotive|rail|pantograph|track switch)\b/i },
+      { domain: 'RAIL_TRANSIT', pin: 'RAIL_AIR_BRAKE', aksi: -1, pola: /\b(rem angin|air brake|emergency brake kereta)\b/i },
+      // 7. KOMPONEN ELEKTRONIKA & HARDWARE
+      { domain: 'ELECTRONICS', pin: 'ELEC_GPIO_PWM_BUS', aksi: 0, pola: /\b(elektronik|rangkaian|relay|mosfet|transistor|pwm|dac|adc|i2c|spi|uart|serial|volt|ampere|watt|ohm|frekuensi|hz|kapasitor|resistor|esp32|arduino|mikrokontroler)\b/i }
+    ];
+    // Pantau hasil analisis Kartu 1 dan perkaya dengan deteksi Domain Lintas Industri
+    const observerIndustri = new MutationObserver(() => {
+      const teks = (inputKalimat.value || '').toLowerCase();
+      const isi = hasilBox.innerHTML || '';
+      if (!isi.includes('Pemahaman Niat') || hasilBox.dataset.industriChecked === teks) return;
+      hasilBox.dataset.industriChecked = teks;
+
+      const cocokDomain = MATRIX_HARDWARE_GLOBAL.filter(m => m.pola.test(teks));
+      if (cocokDomain.length > 0) {
+        const daftarDomain = [...new Set(cocokDomain.map(m => m.domain))].join(' + ');
+        const daftarPin = [...new Set(cocokDomain.map(m => m.pin))].join('+');
+
+        // Tentukan bobot Ternary jika domain memiliki aksi spesifik (+1 / -1)
+        let aksiOverride = null;
+        if (/mati|henti|rem|mendarat|landing|jangkar|tutup|turun|stop|off|brake|land|anchor/i.test(teks)) {
+          aksiOverride = -1;
+        } else if (/nyala|hidup|aktif|jalan|gas|terbang|lepas landas|keruk|angkat|buka|maju|start|on|run|fly|takeoff|dig/i.test(teks)) {
+          aksiOverride = 1;
+        }
+
+        // Gabungkan dengan target existing
+        const targetLamaMatch = isi.match(/Target &amp; Daya\s*:\s*<b[^>]*>([^|<]+)/) || isi.match(/Target & Daya\s*:\s*<b[^>]*>([^|<]+)/);
+        const targetLama = targetLamaMatch ? targetLamaMatch[1].trim() : '';
+        const targetGabung = (targetLama && targetLama !== 'QYU_GENERAL_BUS')
+          ? [...new Set([...targetLama.split('+'), ...daftarPin.split('+')])].join('+')
+          : daftarPin;
+
+        const valMatch = isi.match(/VAL:\s*(\d+)/);
+        const valSekarang = valMatch ? valMatch[1] : '180';
+
+        let htmlBaru = isi
+          .replace(/Target &amp; Daya\s*:\s*<b[^>]*>[^|]+/, `Target & Daya  : <b style="color:#10b981;">[${daftarDomain}] ${targetGabung} `)
+          .replace(/Target & Daya\s*:\s*<b[^>]*>[^|]+/, `Target & Daya  : <b style="color:#10b981;">[${daftarDomain}] ${targetGabung} `);
+
+        let tStr = '+1';
+        if (aksiOverride !== null) {
+          tStr = aksiOverride > 0 ? '+1' : '-1';
+          const label = aksiOverride > 0 ? `EKSEKUSI ${daftarDomain} (+1)` : `REM / HENTIKAN ${daftarDomain} (-1)`;
+          htmlBaru = htmlBaru.replace(/Pemahaman Niat\s*:\s*<b[^>]*>[^<]+<\/b>/, `Pemahaman Niat : <b style="color:#fbbf24;">${tStr} — ${label}</b>`);
+        } else {
+          const tMatch = isi.match(/Pemahaman Niat\s*:\s*<b[^>]*>([+-]?\d+)/);
+          tStr = tMatch ? tMatch[1] : '0';
+        }
+
+        hasilBox.innerHTML = htmlBaru;
+
+        const outTindakan = document.getElementById('outputTindakanHW');
+        if (outTindakan) {
+          outTindakan.value = `EXEC_ZETA { DOMAIN: "${daftarDomain}", TERNARY: ${tStr}, TARGET: "${targetGabung}", VAL: ${valSekarang}, CMD: "${inputKalimat.value}" };`;
+        }
+      }
+    });
+
+    observerIndustri.observe(hasilBox, { childList: true });
+  }, 2000);
+});
+</script>
+<!-- SAMBUNGAN OTOMATIS KARTU 2 (OTAK RUMUS) KE KARTU 3 (TINDAKAN HARDWARE) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const hasilRumusBox = document.getElementById('hasilRumus');
+    const outTindakan = document.getElementById('outputTindakanHW');
+    if (!hasilRumusBox || !outTindakan) return;
+
+    const observerRumus = new MutationObserver(() => {
+      const teksRumus = hasilRumusBox.textContent || '';
+      const cocokAngka = teksRumus.match(/Hasil Kalkulasi:\s*(-?\d+(\.\d+)?)/);
+      if (!cocokAngka) return;
+
+      const nilaiMurni = parseFloat(cocokAngka[1]);
+      // Amankan nilai VAL untuk driver hardware (-255 s/d 255), simpan angka murni di CALC_RES
+      const valAman = Math.max(-255, Math.min(255, Math.round(nilaiMurni)));
+      const ternaryHitung = nilaiMurni > 0 ? '+1' : (nilaiMurni < 0 ? '-1' : '0');
+
+      const perintahLama = outTindakan.value || '';
+
+      if (perintahLama.startsWith('EXEC_ZETA')) {
+        // Perbarui VAL & tambahkan CALC_RES pada instruksi yang sudah dirakit dari Kartu 1
+        let perintahUpdate = perintahLama
+          .replace(/VAL:\s*-?\d+(\.\d+)?/, `VAL: ${valAman}`)
+          .replace(/,?\s*CALC_RES:\s*-?\d+(\.\d+)?/, '');
+
+        perintahUpdate = perintahUpdate.replace(/\s*\};$/, `, CALC_RES: ${nilaiMurni} };`);
+        outTindakan.value = perintahUpdate;
+      } else {
+        // Buat instruksi baru langsung jika user langsung menghitung di Kartu 2 tanpa lewat Kartu 1
+        outTindakan.value = `EXEC_ZETA { SOURCE: "MATH_CORE", TERNARY: ${ternaryHitung}, TARGET: "ELEC_GPIO_PWM_BUS", VAL: ${valAman}, CALC_RES: ${nilaiMurni}, MODE: "FORMULA_SYNC" };`;
+      }
+    });
+
+    observerRumus.observe(hasilRumusBox, { childList: true, subtree: true });
+  }, 2200);
+});
+</script>
+
 
 
 </body>
