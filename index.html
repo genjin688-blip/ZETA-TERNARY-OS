@@ -8137,6 +8137,311 @@ window.addEventListener('load', () => {
 });
 </script>
 
+
+  <!-- ZETA STUDIO VISUAL: SKEMA, UKURAN, EDIT/HAPUS & KAMERA -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const modulOtak = document.getElementById('modulOtakZeta');
+    const kartuKosakata = document.getElementById('inputKalimatZeta')?.closest('.card');
+    if (!modulOtak || !kartuKosakata || document.getElementById('kartuGambarZeta')) return;
+
+    const kartuGambar = document.createElement('div');
+    kartuGambar.id = 'kartuGambarZeta';
+    kartuGambar.className = 'card';
+    kartuGambar.style.cssText = 'border:1.5px solid #ec4899; background:#121417;';
+    kartuGambar.innerHTML = `
+      <div class="card-title" style="color:#ec4899; display:flex; justify-content:space-between; align-items:center;">
+        <span>🎨 STUDIO GAMBAR & SKEMA ZETA</span>
+        <span id="statusGambarZeta" style="font-size:10px; background:#1e293b; color:#f472b6; padding:2px 8px; border-radius:6px;">KANVAS SIAP</span>
+      </div>
+
+      <div style="display:flex; gap:6px; margin-top:6px;">
+        <select id="pilihSkemaZeta" style="flex:1.5; padding:8px; background:#0b0d10; color:#38bdf8; border:1px solid #334155; border-radius:8px; font-size:11px;">
+          <option value="">📐 -- Pilih Skema / Objek Cepat --</option>
+          <option value="skema esp32">🔌 Skema Pinout ESP32 (38-Pin)</option>
+          <option value="skema qyu">🧠 Skema Arsitektur QYU Core</option>
+          <option value="skema rangkaian">⚡ Skema Rangkaian Baterai & Motor</option>
+          <option value="drone">🚁 Objek: Drone Quadcopter</option>
+          <option value="mobil">🚗 Objek: Mobil / Kendaraan</option>
+          <option value="rumah">🏠 Objek: Rumah & Denah</option>
+          <option value="robot">🤖 Objek: Robot ZETA</option>
+        </select>
+        <button type="button" id="btnKameraGambar" style="flex:1; padding:8px; background:#7c3aed; color:#fff; font-weight:bold; border:none; border-radius:8px; font-size:11px;">📷 KAMERA</button>
+        <input type="file" id="inputFileKamera" accept="image/*" capture="environment" style="display:none;">
+      </div>
+
+      <div style="display:flex; gap:6px; margin-top:6px;">
+        <input type="text" id="inputPromptGambar" placeholder="Tulis skema, objek, atau nama memori..." style="flex:1; padding:9px; background:#0b0d10; color:#f8fafc; border:1px solid #334155; border-radius:8px; font-size:12px;">
+        <button type="button" id="btnBuatGambarZeta" style="padding:9px 14px; background:#ec4899; color:#fff; font-weight:bold; border:none; border-radius:8px; font-size:12px;">🖌️ GAMBAR</button>
+      </div>
+
+      <div style="display:flex; gap:6px; margin-top:6px; align-items:center; font-size:11px; color:#cbd5e1;">
+        <span>Ukuran:</span>
+        <select id="pilihUkuranKanvas" style="flex:1; padding:6px; background:#0b0d10; color:#fbbf24; border:1px solid #334155; border-radius:6px; font-size:11px;">
+          <option value="320x200">Kecil (320×200)</option>
+          <option value="400x260" selected>Sedang (400×260)</option>
+          <option value="520x340">Besar HD (520×340)</option>
+        </select>
+        <span>Kuas:</span>
+        <select id="pilihUkuranKuas" style="width:75px; padding:6px; background:#0b0d10; color:#f8fafc; border:1px solid #334155; border-radius:6px; font-size:11px;">
+          <option value="2">2px</option>
+          <option value="4" selected>4px</option>
+          <option value="8">8px</option>
+          <option value="14">14px</option>
+        </select>
+        <input type="color" id="warnaKuasZeta" value="#f59e0b" style="width:32px; height:30px; border:none; background:none;">
+      </div>
+
+      <div style="margin-top:8px; border:1px solid #334155; border-radius:10px; overflow:hidden; background:#07090b;">
+        <canvas id="kanvasZeta" width="400" height="260" style="width:100%; height:240px; display:block; touch-action:none;"></canvas>
+      </div>
+
+      <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:5px; margin-top:8px;">
+        <button type="button" id="btnUndoGambar" style="padding:8px 4px; background:#1e293b; color:#fbbf24; border:1px solid #475569; border-radius:8px; font-size:10px; font-weight:bold;">↩️ UNDO</button>
+        <button type="button" id="btnHapusKanvas" style="padding:8px 4px; background:#7f1d1d; color:#fca5a5; border:none; border-radius:8px; font-size:10px; font-weight:bold;">🧹 BERSIH</button>
+        <button type="button" id="btnAjarkanGambar" style="padding:8px 4px; background:#0284c7; color:#fff; border:none; border-radius:8px; font-size:10px; font-weight:bold;">💾 SIMPAN</button>
+        <button type="button" id="btnUnduhGambar" style="padding:8px 4px; background:#10b981; color:#000; border:none; border-radius:8px; font-size:10px; font-weight:bold;">📥 PNG</button>
+      </div>
+
+      <div style="display:flex; gap:5px; margin-top:6px;">
+        <select id="pilihMemoriGambar" style="flex:2; padding:7px; background:#0b0d10; color:#e2e8f0; border:1px solid #334155; border-radius:8px; font-size:11px;">
+          <option value="">📂 -- Memori Gambar ZETA (0) --</option>
+        </select>
+        <button type="button" id="btnEditMemoriGambar" style="padding:7px 10px; background:#d97706; color:#000; font-weight:bold; border:none; border-radius:8px; font-size:11px;">✏️ EDIT</button>
+        <button type="button" id="btnHapusMemoriGambar" style="padding:7px 10px; background:#dc2626; color:#fff; font-weight:bold; border:none; border-radius:8px; font-size:11px;">🗑️ HAPUS</button>
+      </div>
+    `;
+    kartuKosakata.parentNode.insertBefore(kartuGambar, kartuKosakata.nextSibling);
+    const canvas = document.getElementById('kanvasZeta');
+    const ctx = canvas.getContext('2d');
+    const statusImg = document.getElementById('statusGambarZeta');
+    let riwayatUndo = [];
+
+    const simpanUndo = () => {
+      if (riwayatUndo.length > 10) riwayatUndo.shift();
+      riwayatUndo.push(canvas.toDataURL());
+    };
+
+    const bersihkanKanvas = () => {
+      ctx.fillStyle = '#07090b';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 25) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+      for (let y = 0; y < canvas.height; y += 25) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+    };
+    bersihkanKanvas();
+
+    document.getElementById('pilihUkuranKanvas').addEventListener('change', (e) => {
+      const [w, h] = e.target.value.split('x').map(Number);
+      const tempImg = canvas.toDataURL();
+      canvas.width = w;
+      canvas.height = h;
+      bersihkanKanvas();
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0, w, h);
+      img.src = tempImg;
+      statusImg.textContent = `UKURAN ${w}×${h}`;
+    });
+
+    let melukis = false;
+    const posJari = (e) => {
+      const r = canvas.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return { x: (t.clientX - r.left) * (canvas.width / r.width), y: (t.clientY - r.top) * (canvas.height / r.height) };
+    };
+    canvas.addEventListener('touchstart', (e) => { simpanUndo(); melukis = true; const p = posJari(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.strokeStyle = document.getElementById('warnaKuasZeta').value; ctx.lineWidth = Number(document.getElementById('pilihUkuranKuas').value); ctx.lineCap = 'round'; }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => { if (!melukis) return; const p = posJari(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: true });
+    canvas.addEventListener('touchend', () => { melukis = false; });
+
+    document.getElementById('btnUndoGambar').addEventListener('click', () => {
+      if (riwayatUndo.length === 0) return;
+      const last = riwayatUndo.pop();
+      const img = new Image();
+      img.onload = () => { bersihkanKanvas(); ctx.drawImage(img, 0, 0); };
+      img.src = last;
+      statusImg.textContent = 'UNDO BERHASIL';
+    });
+
+    document.getElementById('btnHapusKanvas').addEventListener('click', () => {
+      simpanUndo();
+      bersihkanKanvas();
+      statusImg.textContent = 'KANVAS BERSIH';
+    });
+
+    const fileKamera = document.getElementById('inputFileKamera');
+    document.getElementById('btnKameraGambar').addEventListener('click', () => fileKamera.click());
+    fileKamera.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      simpanUndo();
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => { bersihkanKanvas(); ctx.drawImage(img, 0, 0, canvas.width, canvas.height); statusImg.textContent = 'FOTO KAMERA DIMUAT'; };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    const gambarSkemaAtauObjek = (teks) => {
+      const p = teks.toLowerCase().trim();
+      if (!p) return;
+      simpanUndo();
+      bersihkanKanvas();
+      const W = canvas.width, H = canvas.height;
+
+      const mem = JSON.parse(localStorage.getItem('ZETA_MEMORI_GAMBAR') || '{}');
+      if (mem[p]) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, W, H);
+        img.src = mem[p];
+        statusImg.textContent = 'MEMORI: ' + p.toUpperCase();
+        return;
+      }
+
+      if (p.includes('esp32') || p.includes('pinout')) {
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+        ctx.fillRect(W*0.32, H*0.12, W*0.36, H*0.76); ctx.strokeRect(W*0.32, H*0.12, W*0.36, H*0.76);
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(W*0.38, H*0.18, W*0.24, H*0.25);
+        ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px monospace'; ctx.fillText('ESP32-WROOM', W*0.39, H*0.32);
+        const pinKiri = ['3V3','EN','VP','VN','D34','D35','D32','D33','D25','D26'];
+        const pinKanan = ['GND','D23','D22','TX0','RX0','D21','D19','D18','D5','D4'];
+        ctx.font = '9px monospace';
+        pinKiri.forEach((n, i) => {
+          const py = H*0.22 + i*(H*0.062);
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(W*0.28, py, W*0.04, 5);
+          ctx.fillStyle = '#38bdf8'; ctx.fillText(n, W*0.17, py+6);
+        });
+        pinKanan.forEach((n, i) => {
+          const py = H*0.22 + i*(H*0.062);
+          ctx.fillStyle = '#fbbf24'; ctx.fillRect(W*0.68, py, W*0.04, 5);
+          ctx.fillStyle = '#10b981'; ctx.fillText(n, W*0.74, py+6);
+        });
+        statusImg.textContent = 'SKEMA: ESP32 38-PIN';
+      } else if (p.includes('qyu')) {
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2;
+        ctx.strokeRect(W*0.1, H*0.15, W*0.8, H*0.7);
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(W*0.36, H*0.36, W*0.28, H*0.28);
+        ctx.strokeStyle = '#38bdf8'; ctx.strokeRect(W*0.36, H*0.36, W*0.28, H*0.28);
+        ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 11px monospace'; ctx.fillText('QYU HUB', W*0.42, H*0.52);
+        [[0.15,0.22,'OTAK'],[0.7,0.22,'SENSOR'],[0.15,0.68,'MOTOR'],[0.7,0.68,'DAYA']].forEach(([rx,ry,lbl]) => {
+          ctx.fillStyle = '#0f172a'; ctx.fillRect(W*rx, H*ry, W*0.16, H*0.14);
+          ctx.strokeStyle = '#10b981'; ctx.strokeRect(W*rx, H*ry, W*0.16, H*0.14);
+          ctx.fillStyle = '#e2e8f0'; ctx.font = '9px monospace'; ctx.fillText(lbl, W*(rx+0.03), H*(ry+0.09));
+          ctx.beginPath(); ctx.moveTo(W*(rx+0.08), H*(ry+0.07)); ctx.lineTo(W*0.5, H*0.5); ctx.stroke();
+        });
+        statusImg.textContent = 'SKEMA: DENAH QYU';
+      } else if (p.includes('rangkaian')) {
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+        ctx.strokeRect(W*0.2, H*0.25, W*0.6, H*0.5);
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(W*0.15, H*0.42, W*0.1, H*0.16);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px monospace'; ctx.fillText('12V', W*0.17, H*0.52);
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(W*0.8, H*0.5, 22, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#000'; ctx.fillText('MTR', W*0.77, H*0.52);
+        ctx.fillStyle = '#10b981'; ctx.fillText('SAKLAR (+1 / 0 / -1)', W*0.36, H*0.2);
+        statusImg.textContent = 'SKEMA: RANGKAIAN';
+      } else if (p.includes('drone')) {
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(W*0.25, H*0.3); ctx.lineTo(W*0.75, H*0.7); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(W*0.75, H*0.3); ctx.lineTo(W*0.25, H*0.7); ctx.stroke();
+        [[0.25,0.3],[0.75,0.3],[0.25,0.7],[0.75,0.7]].forEach(([bx,by]) => {
+          ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(W*bx, H*by, 34, 9, 0, 0, Math.PI*2); ctx.stroke();
+          ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(W*bx, H*by, 6, 0, Math.PI*2); ctx.fill();
+        });
+        ctx.fillStyle = '#1e293b'; ctx.fillRect(W*0.43, H*0.42, W*0.14, H*0.16);
+        statusImg.textContent = 'OBJEK: DRONE';
+      } else if (p.includes('mobil')) {
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(W*0.2, H*0.52, W*0.6, H*0.18);
+        ctx.fillStyle = '#d97706'; ctx.fillRect(W*0.32, H*0.36, W*0.35, H*0.18);
+        ctx.fillStyle = '#1e293b';
+        [0.32, 0.68].forEach(rx => { ctx.beginPath(); ctx.arc(W*rx, H*0.72, 22, 0, Math.PI*2); ctx.fill(); });
+        statusImg.textContent = 'OBJEK: MOBIL';
+      } else if (p.includes('rumah')) {
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(W*0.3, H*0.45, W*0.4, H*0.38);
+        ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.moveTo(W*0.25, H*0.45); ctx.lineTo(W*0.5, H*0.2); ctx.lineTo(W*0.75, H*0.45); ctx.fill();
+        ctx.fillStyle = '#78350f'; ctx.fillRect(W*0.45, H*0.62, W*0.1, H*0.21);
+        statusImg.textContent = 'OBJEK: RUMAH';
+      } else {
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+        ctx.strokeRect(W*0.34, H*0.25, W*0.32, H*0.5);
+        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(W*0.43, H*0.45, 11, 0, Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.arc(W*0.57, H*0.45, 11, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#10b981'; ctx.fillRect(W*0.41, H*0.62, W*0.18, 8);
+        statusImg.textContent = 'OBJEK: ROBOT ZETA';
+      }
+    };
+    document.getElementById('pilihSkemaZeta').addEventListener('change', (e) => {
+      if (!e.target.value) return;
+      document.getElementById('inputPromptGambar').value = e.target.value;
+      gambarSkemaAtauObjek(e.target.value);
+    });
+    document.getElementById('btnBuatGambarZeta').addEventListener('click', () => gambarSkemaAtauObjek(document.getElementById('inputPromptGambar').value));
+
+    const dropMemori = document.getElementById('pilihMemoriGambar');
+    const muatMemori = () => {
+      const mem = JSON.parse(localStorage.getItem('ZETA_MEMORI_GAMBAR') || '{}');
+      const keys = Object.keys(mem);
+      dropMemori.innerHTML = `<option value="">📂 -- Memori Gambar ZETA (${keys.length}) --</option>`;
+      keys.forEach(k => {
+        const o = document.createElement('option');
+        o.value = k; o.textContent = '🖼️ ' + k.toUpperCase();
+        dropMemori.appendChild(o);
+      });
+    };
+
+    document.getElementById('btnAjarkanGambar').addEventListener('click', () => {
+      const nama = prompt('Simpan skema/gambar ini dengan nama:');
+      if (!nama || !nama.trim()) return;
+      const mem = JSON.parse(localStorage.getItem('ZETA_MEMORI_GAMBAR') || '{}');
+      mem[nama.trim().toLowerCase()] = canvas.toDataURL('image/png');
+      localStorage.setItem('ZETA_MEMORI_GAMBAR', JSON.stringify(mem));
+      muatMemori();
+      dropMemori.value = nama.trim().toLowerCase();
+      statusImg.textContent = 'TERSIMPAN: ' + nama.trim().toUpperCase();
+    });
+
+    dropMemori.addEventListener('change', () => {
+      if (dropMemori.value) gambarSkemaAtauObjek(dropMemori.value);
+    });
+
+    document.getElementById('btnEditMemoriGambar').addEventListener('click', () => {
+      const lama = dropMemori.value;
+      if (!lama) return alert('Pilih dulu gambar dari daftar memori untuk diedit!');
+      const baru = prompt('Ubah nama gambar "' + lama + '" menjadi:', lama);
+      if (!baru || !baru.trim() || baru.trim().toLowerCase() === lama) return;
+      const mem = JSON.parse(localStorage.getItem('ZETA_MEMORI_GAMBAR') || '{}');
+      mem[baru.trim().toLowerCase()] = mem[lama];
+      delete mem[lama];
+      localStorage.setItem('ZETA_MEMORI_GAMBAR', JSON.stringify(mem));
+      muatMemori();
+      dropMemori.value = baru.trim().toLowerCase();
+      statusImg.textContent = 'DIUBAH KE: ' + baru.trim().toUpperCase();
+    });
+
+    document.getElementById('btnHapusMemoriGambar').addEventListener('click', () => {
+      const target = dropMemori.value;
+      if (!target) return alert('Pilih dulu gambar dari daftar memori yang mau dihapus!');
+      const mem = JSON.parse(localStorage.getItem('ZETA_MEMORI_GAMBAR') || '{}');
+      delete mem[target];
+      localStorage.setItem('ZETA_MEMORI_GAMBAR', JSON.stringify(mem));
+      muatMemori();
+      bersihkanKanvas();
+      statusImg.textContent = 'MEMORI DIHAPUS';
+    });
+
+    document.getElementById('btnUnduhGambar').addEventListener('click', () => {
+      const a = document.createElement('a');
+      a.download = 'zeta_skema_visual.png';
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    });
+
+    muatMemori();
+  }, 1800);
+});
+</script>
+
   
 </body>
 </html>
