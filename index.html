@@ -9176,6 +9176,65 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 
+  <script>
+document.addEventListener("DOMContentLoaded", function() {
+  const btnSimpanOtak = Array.from(document.querySelectorAll("button")).find(b => 
+    b.textContent.includes("SIMPAN KE OTAK")
+  );
+
+  if (btnSimpanOtak) {
+    btnSimpanOtak.addEventListener("click", function(e) {
+      const card = btnSimpanOtak.closest("div[style]")?.parentElement;
+      if (!card) return;
+      const inputKey = card.querySelector("input[type='text']");
+      const inputVal = card.querySelector("textarea");
+      // Ambil daftar item yang sudah tersimpan di dropdown bawah
+      const dropdownIsi = Array.from(card.querySelectorAll("select")).pop();
+
+      if (!inputKey || !inputVal) return;
+      const gabungan = inputKey.value.trim() + "\n" + inputVal.value.trim();
+      const baris = gabungan.split(/\r?\n/).map(b => b.trim()).filter(b => b.includes("|"));
+
+      if (baris.length > 1) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        // Kumpulkan semua kata kunci yang sudah ada agar tidak dobel
+        const sudahAda = dropdownIsi 
+          ? Array.from(dropdownIsi.options).map(opt => opt.textContent.toLowerCase()) 
+          : [];
+
+        let tersimpan = 0;
+        let dilewati = 0;
+
+        baris.forEach(item => {
+          const bagian = item.split("|").map(s => s.trim());
+          if (bagian.length >= 2) {
+            const kunciBaru = bagian[0].toLowerCase();
+            // Cek apakah kata kunci sudah ada di dropdown
+            const isDobel = sudahAda.some(teksLama => teksLama.includes(kunciBaru));
+
+            if (isDobel) {
+              dilewati++;
+            } else {
+              inputKey.value = bagian[0];
+              inputVal.value = bagian[1];
+              btnSimpanOtak.click();
+              sudahAda.push(kunciBaru);
+              tersimpan++;
+            }
+          }
+        });
+
+        inputKey.value = "";
+        inputVal.value = "";
+        alert(`✅ Selesai!\n• Tersimpan baru: ${tersimpan}\n• Dilewati (sudah ada/dobel): ${dilewati}`);
+      }
+    }, true);
+  }
+});
+</script>
+
   
 </body>
 </html>
