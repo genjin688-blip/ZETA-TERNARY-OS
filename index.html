@@ -7641,6 +7641,68 @@ window.addEventListener('load', () => {
 });
 </script>
 
+<!-- PENGGABUNG OTOMATIS HASIL KARTU 1 + KARTU 2 KE KARTU 3 -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const hasil1 = document.getElementById('hasilKosakata');
+    const hasil2 = document.getElementById('hasilRumus');
+    const out3 = document.getElementById('outputTindakanHW');
+    const btnRakit = document.getElementById('btnRakitTindakan');
+    if (!hasil1 || !hasil2 || !out3) return;
 
+    const gabungKeKartu3 = () => {
+      const teks1 = hasil1.textContent || '';
+      const teks2 = hasil2.textContent || '';
+      const inputCmd = (document.getElementById('inputKalimatZeta')?.value || '').trim();
+
+      // 1. Ambil data dari Kartu 1 (Kosakata / Bank Ilmu)
+      let ternary = '0';
+      const matchT = teks1.match(/([+-]?1|0)/);
+      if (matchT) ternary = matchT[1] === '1' ? '+1' : matchT[1];
+
+      let target = 'ZETA_UNIVERSAL_BUS';
+      const matchTarget = teks1.match(/\(([^)]+)\)/);
+      if (matchTarget && !matchTarget[1].includes('VALID') && !matchTarget[1].includes('AKTIF')) {
+        target = matchTarget[1].trim();
+      } else if (teks1.includes('→')) {
+        const bagianPanah = teks1.split('→')[1]?.split('\n')[0]?.trim();
+        if (bagianPanah) target = bagianPanah;
+      }
+
+      // 2. Ambil angka hasil hitung dari Kartu 2 ("Hasil Fisika/Hitung : 30" atau "Hasil Kalkulasi: 30")
+      let valAman = ternary === '+1' ? 200 : 0;
+      let calcMurni = null;
+      const matchHitung = teks2.match(/Hasil\s*(?:Fisika\/Hitung|Kalkulasi)\s*:\s*(-?\d+(\.\d+)?)/i);
+      if (matchHitung) {
+        calcMurni = parseFloat(matchHitung[1]);
+        valAman = Math.max(-255, Math.min(255, Math.round(calcMurni)));
+      }
+
+      // 3. Susun instruksi gabungan Kartu 1 + Kartu 2 di Kartu 3
+      const bagianCmd = inputCmd ? `CMD: "${inputCmd}", ` : '';
+      const bagianCalc = calcMurni !== null ? `, CALC_RES: ${calcMurni}` : '';
+      out3.value = `EXEC_ZETA { ${bagianCmd}TERNARY: ${ternary}, TARGET: "${target}", VAL: ${valAman}${bagianCalc}, MODE: "FUSION_1_2" };`;
+    };
+
+    // Jalankan otomatis setiap kali Kartu 1 atau Kartu 2 berubah, atau tombol Rakit Perintah diklik
+    const obsGabung = new MutationObserver(() => gabungKeKartu3());
+    obsGabung.observe(hasil1, { childList: true, subtree: true });
+    obsGabung.observe(hasil2, { childList: true, subtree: true });
+
+    if (btnRakit) {
+      btnRakit.addEventListener('click', (e) => {
+        e.stopImmediatePropagation();
+        gabungKeKartu3();
+      }, true);
+    }
+
+    // Langsung sinkronkan jika sudah ada hasil di layar
+    if (hasil2.textContent.includes('Hasil')) gabungKeKartu3();
+  }, 2600);
+});
+</script>
+
+  
 </body>
 </html>
