@@ -9129,6 +9129,53 @@ document.addEventListener("DOMContentLoaded", function() {
 });
 </script>
 
+  <script>
+document.addEventListener("DOMContentLoaded", function() {
+  const btnSimpanOtak = Array.from(document.querySelectorAll("button")).find(b => 
+    b.textContent.includes("SIMPAN KE OTAK")
+  );
+
+  if (btnSimpanOtak) {
+    btnSimpanOtak.addEventListener("click", function(e) {
+      // Cari input kata kunci & isi ilmu di dalam kotak yang sama
+      const card = btnSimpanOtak.closest("div[style]")?.parentElement;
+      if (!card) return;
+      const inputKey = card.querySelector("input[type='text']");
+      const inputVal = card.querySelector("textarea");
+
+      if (!inputKey || !inputVal) return;
+      const teksKunci = inputKey.value.trim();
+      const teksIsi = inputVal.value.trim();
+
+      // Cek apakah user menempel banyak baris sekaligus (ada tanda | berulang atau Enter)
+      const gabungan = teksKunci + "\n" + teksIsi;
+      const baris = gabungan.split(/\r?\n/).map(b => b.trim()).filter(b => b.includes("|"));
+
+      if (baris.length > 1) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+
+        let tersimpan = 0;
+        baris.forEach(item => {
+          const bagian = item.split("|").map(s => s.trim());
+          if (bagian.length >= 2) {
+            inputKey.value = bagian[0];
+            inputVal.value = bagian[1];
+            // Jalankan klik simpan asli untuk tiap baris
+            btnSimpanOtak.click();
+            tersimpan++;
+          }
+        });
+
+        inputKey.value = "";
+        inputVal.value = "";
+        alert("✅ Berhasil memecah & menyimpan " + tersimpan + " perintah ke Otak ZETA!");
+      }
+    }, true);
+  }
+});
+</script>
+
   
 </body>
 </html>
