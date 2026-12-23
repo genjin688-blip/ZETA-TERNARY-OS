@@ -8997,6 +8997,112 @@ setTimeout(() => {
 }, 500);
 </script>
 
+  <!-- KARTU SIMULATOR INTERAKTIF KHUSUS KAMAR SIM -->
+<div id="kartuSimZetaOnly" style="display: none; background: #0f172a; border: 1.5px solid #38bdf8; border-radius: 14px; padding: 16px; margin: 16px 12px 85px 12px;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+    <h3 style="color: #38bdf8; margin: 0; font-size: 16px;">🎮 SIMULATOR TERNARY & SAFETY LOCK</h3>
+    <span style="background: #0c4a6e; color: #7dd3fc; font-size: 10px; padding: 3px 8px; border-radius: 99px; font-weight: bold;">REAL-TIME</span>
+  </div>
+
+  <!-- Indikator Status Ternary Besar (+1 / 0 / -1) -->
+  <div id="layarStatusSim" style="background: #020617; border: 2px solid #22c55e; border-radius: 10px; padding: 14px; text-align: center; margin-bottom: 12px;">
+    <div id="angkaTernarySim" style="font-size: 28px; font-weight: bold; color: #4ade80; font-family: monospace;">+1 (AKTIF / MAJU)</div>
+    <div id="ketTernarySim" style="font-size: 11px; color: #94a3b8; margin-top: 4px;">Sistem Normal • Motor Maju • Zero-Skip Siap</div>
+  </div>
+
+  <!-- Slider Kontrol Simulasi -->
+  <div style="margin-bottom: 10px;">
+    <div style="display: flex; justify-content: space-between; font-size: 12px; color: #e2e8f0;">
+      <span>🌡️ Suhu Core:</span><b id="valSuhuSim" style="color: #38bdf8;">35 °C</b>
+    </div>
+    <input type="range" id="sliderSuhuSim" min="20" max="100" value="35" oninput="updateSimulasiZeta()" style="width: 100%; accent-color: #38bdf8;">
+  </div>
+
+  <div style="margin-bottom: 10px;">
+    <div style="display: flex; justify-content: space-between; font-size: 12px; color: #e2e8f0;">
+      <span>📡 Jarak Rintangan:</span><b id="valJarakSim" style="color: #38bdf8;">120 cm</b>
+    </div>
+    <input type="range" id="sliderJarakSim" min="0" max="200" value="120" oninput="updateSimulasiZeta()" style="width: 100%; accent-color: #38bdf8;">
+  </div>
+
+  <div style="margin-bottom: 12px;">
+    <div style="display: flex; justify-content: space-between; font-size: 12px; color: #e2e8f0;">
+      <span>🔋 Tegangan Baterai:</span><b id="valVoltSim" style="color: #38bdf8;">12.0 V</b>
+    </div>
+    <input type="range" id="sliderVoltSim" min="0" max="15" step="0.5" value="12" oninput="updateSimulasiZeta()" style="width: 100%; accent-color: #38bdf8;">
+  </div>
+
+  <!-- Tombol Kirim Hasil Simulasi ke Kartu 3 (EXEC_ZETA) -->
+  <button onclick="kirimSimKeHardware()" style="width: 100%; padding: 10px; background: #0284c7; color: white; border: none; border-radius: 8px; font-weight: bold; font-size: 12px;">
+    ⚡ KIRIM SKENARIO SIMULASI KE EXEC_ZETA
+  </button>
+</div>
+<script>
+let stateSimTerakhir = 1;
+
+function updateSimulasiZeta() {
+  const suhu = parseInt(document.getElementById("sliderSuhuSim").value);
+  const jarak = parseInt(document.getElementById("sliderJarakSim").value);
+  const volt = parseFloat(document.getElementById("sliderVoltSim").value);
+
+  document.getElementById("valSuhuSim").innerText = suhu + " °C";
+  document.getElementById("valJarakSim").innerText = jarak + " cm";
+  document.getElementById("valVoltSim").innerText = volt.toFixed(1) + " V";
+
+  const layar = document.getElementById("layarStatusSim");
+  const angka = document.getElementById("angkaTernarySim");
+  const ket = document.getElementById("ketTernarySim");
+
+  // Logika Keputusan Ternary & Safety Lock
+  if (volt < 9.0 || suhu >= 85) {
+    stateSimTerakhir = 0;
+    layar.style.borderColor = "#eab308";
+    angka.style.color = "#facc15";
+    angka.innerText = "0 (SAFETY LOCK / ZERO-SKIP)";
+    ket.innerText = volt < 9.0 ? "Daya Lemah (<9V) • Semua Beban Diputus (0 Watt)" : "Overheat (>=85°C) • Sistem Dikunci Aman";
+  } else if (jarak <= 25) {
+    stateSimTerakhir = -1;
+    layar.style.borderColor = "#ef4444";
+    angka.style.color = "#f87171";
+    angka.innerText = "-1 (EVASI / MUNDUR)";
+    ket.innerText = "Rintangan Terlalu Dekat (<=25cm) • Motor Balik Arah";
+  } else {
+    stateSimTerakhir = 1;
+    layar.style.borderColor = "#22c55e";
+    angka.style.color = "#4ade80";
+    angka.innerText = "+1 (AKTIF / MAJU)";
+    ket.innerText = "Kondisi Optimal • Jalur Aman • Tensor Core Siap";
+  }
+}
+
+function kirimSimKeHardware() {
+  const suhu = document.getElementById("sliderSuhuSim").value;
+  const jarak = document.getElementById("sliderJarakSim").value;
+  const volt = document.getElementById("sliderVoltSim").value;
+  const targetKartu3 = Array.from(document.querySelectorAll("textarea")).find(ta => ta.value && ta.value.includes("EXEC_ZETA"));
+
+  if (targetKartu3) {
+    targetKartu3.value = `EXEC_ZETA { TERNARY: ${stateSimTerakhir}, TARGET: "ZETA_UNIVERSAL_BUS", TEMP: ${suhu}, DIST: ${jarak}, VOLT: ${volt}, MODE: "SIM_TEST" };`;
+    alert("✅ Hasil Simulasi (" + stateSimTerakhir + ") terkirim ke Kartu 3 (EXEC_ZETA)!");
+  } else {
+    alert("⚠️ Buka tab OTAK sekali agar bus EXEC_ZETA terhubung.");
+  }
+}
+
+// Kunci Simulator agar HANYA muncul saat tombol tab SIM aktif
+setInterval(() => {
+  const kartuSim = document.getElementById("kartuSimZetaOnly");
+  if (!kartuSim) return;
+  const tombolSim = Array.from(document.querySelectorAll("button")).find(b => b.innerText && b.innerText.trim().endsWith("SIM"));
+  let simAktif = false;
+  if (tombolSim) {
+    const bg = window.getComputedStyle(tombolSim).backgroundColor;
+    simAktif = tombolSim.classList.contains("active") || (bg !== "rgba(0, 0, 0, 0)" && bg !== "rgb(17, 24, 39)" && bg !== "rgb(15, 23, 42)" && bg !== "rgb(30, 41, 59)");
+  }
+  kartuSim.style.display = simAktif ? "block" : "none";
+}, 150);
+</script>
+
   
 </body>
 </html>
