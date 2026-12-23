@@ -9098,7 +9098,7 @@ setInterval(() => {
   if (tombolSim) {
     const bg = window.getComputedStyle(tombolSim).backgroundColor;
     const rgb = bg.match(/\d+/g);
-    if (rgb && parseInt(rgb[0]) > 180) simAktif = true;
+    if (rgb && parseInt(rgb[2]) > 180) simAktif = true;
   }
   kartuSim.style.display = simAktif ? "block" : "none";
 }, 100);
