@@ -7404,6 +7404,89 @@ window.addEventListener('load', () => {
 });
 </script>
 
+<!-- PENGUNCI FINAL OTAK ZETA & BANK ILMU (ANTI-TIMPA SKRIP 2D LAMA) -->
+<script>
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const inputKalimat = document.getElementById('inputKalimatZeta');
+    const hasilBox = document.getElementById('hasilKosakata');
+    const outTindakan = document.getElementById('outputTindakanHW');
+    if (!inputKalimat || !hasilBox) return;
+
+    const terapkanOtakBaru = () => {
+      const teks = inputKalimat.value.trim();
+      if (!teks) return;
+      const gabung = teks.toLowerCase();
+
+      // 1. Prioritas Utama: Cek Bank Ilmu yang sudah kamu simpan
+      const bankIlmu = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+      const ilmuCocok = bankIlmu.find(item => gabung.includes(item.kunci.toLowerCase()));
+
+      let htmlTarget = '';
+      let cmdTarget = '';
+
+      if (ilmuCocok) {
+        htmlTarget =
+          `📚 <b>Basis Ilmu ZETA:</b> <span style="color:#fbbf24;">${ilmuCocok.kunci.toUpperCase()}</span><br>` +
+          `💡 <b>Pemahaman:</b> <span style="color:#f8fafc;">${ilmuCocok.isi}</span><br>` +
+          `⚡ <b>Logika Ternary:</b> <b style="color:#10b981;">${ilmuCocok.ternary} (${ilmuCocok.target})</b>`;
+        cmdTarget = `EXEC_ZETA { KNOWLEDGE: "${ilmuCocok.kunci}", TERNARY: ${ilmuCocok.ternary}, TARGET: "${ilmuCocok.target}", VAL: ${ilmuCocok.val} };`;
+      } else {
+        // 2. Analisis Gerak 3D & Perintah Lintas Industri
+        let x = 0, y = 0, z = 0;
+        if (/maju|jalan|gas|terbang|lepas landas|forward|fly|drive/i.test(gabung)) x = 1;
+        else if (/mundur|reverse|back/i.test(gabung)) x = -1;
+        if (/kanan|right/i.test(gabung)) y = 1;
+        else if (/kiri|left/i.test(gabung)) y = -1;
+        if (/naik|menanjak|angkat|climb|up|lift/i.test(gabung)) z = 1;
+        else if (/turun|mendarat|jongkok|descend|land|down/i.test(gabung)) z = -1;
+
+        let ternary = 0;
+        if (/mati|henti|rem|stop|turun|mendarat|off|brake|land/i.test(gabung) || x === -1 || z === -1) ternary = -1;
+        else if (/nyala|hidup|aktif|buka|maju|jalan|gas|naik|terbang|belok|capit|start|on|run|fly|steer/i.test(gabung) || x === 1 || y !== 0 || z === 1) ternary = 1;
+
+        let val = ternary === 1 ? 180 : 0;
+        const num = gabung.match(/-?\d+(\.\d+)?/);
+        if (num) val = Math.max(-255, Math.min(255, Math.round(parseFloat(num[0]))));
+        else if (/pelan|perlahan|lambat|halus|slow|gently/i.test(gabung)) val = 64;
+        else if (/cepat|penuh|maksimal|tinggi|kencang|fast|full|max/i.test(gabung)) val = 255;
+
+        const target = /terbang|drone|pesawat|naik|mendarat|fly/i.test(gabung) ? 'AERO_FLIGHT_3D'
+          : /robot|capit|lengan|sendi|arm|gripper/i.test(gabung) ? 'ROBOT_KINEMATICS'
+          : /mobil|motor|mesin|roda|belok|car|engine/i.test(gabung) ? 'AUTO_DRIVE_BUS'
+          : 'QYU_UNIVERSAL_CORE';
+
+        const f = (n) => n > 0 ? '+1' : String(n);
+        const status = ternary === 1 ? 'EKSEKUSI AKTIF (+1)' : (ternary === -1 ? 'HENTI/INVERSI (-1)' : 'SIAGA (0)');
+
+        htmlTarget =
+          `Otak Aktif      : <b style="color:#38bdf8;">ZETA-CORE-3D</b> → <b style="color:#10b981;">${target}</b><br>` +
+          `Vektor [X,Y,Z]  : <b style="color:#fbbf24;">[${f(x)}, ${f(y)}, ${f(z)}] | ${status} | VAL: ${val}</b>`;
+        cmdTarget = `EXEC_ZETA { TERNARY: ${f(ternary)}, VECTOR: [${f(x)},${f(y)},${f(z)}], TARGET: "${target}", VAL: ${val}, CMD: "${teks}" };`;
+      }
+
+      if (hasilBox.innerHTML !== htmlTarget) {
+        hasilBox.innerHTML = htmlTarget;
+      }
+      if (outTindakan && outTindakan.value !== cmdTarget) {
+        outTindakan.value = cmdTarget;
+      }
+    };
+
+    // Jika skrip 2D lama mencoba menimpa kotak hasil, langsung kembalikan ke hasil otak baru
+    const penjagaAkhir = new MutationObserver(() => {
+      if (hasilBox.innerHTML.includes('OTAK-MANUVER-2D')) {
+        terapkanOtakBaru();
+      }
+    });
+    penjagaAkhir.observe(hasilBox, { childList: true });
+
+    document.getElementById('btnPahamiKalimat')?.addEventListener('click', () => {
+      setTimeout(terapkanOtakBaru, 100);
+    });
+  }, 2000);
+});
+</script>
 
 
 </body>
