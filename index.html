@@ -9013,16 +9013,29 @@ Logika Dasar: Tri-State Ternary (+1 Aktif, 0 Zero-Skip, -1 Evasi)
 </div>
 
 <script>
-// Kunci kartu bukti uji agar hanya tampil di kamar PATEN
+
+  <script>
+// Kunci presisi: Tampilkan kartu bukti uji HANYA saat tombol tab PATEN aktif
 setInterval(() => {
   const kartuPaten = document.getElementById("kartuArsipPatenGpu");
   if (!kartuPaten) return;
-  const cekTeksPaten = Array.from(document.querySelectorAll("h1, h2, h3, div, button")).find(el => 
-    el.offsetParent !== null && el.innerText && (el.innerText.includes("DOKUMEN PATEN") || el.innerText.includes("HAK KEKAYAAN") || el.innerText.includes("DJKI"))
+
+  // Cek tombol navigasi bawah yang bertuliskan "PATEN"
+  const tombolPaten = Array.from(document.querySelectorAll("button")).find(
+    b => b.innerText && b.innerText.includes("PATEN") && !b.innerText.includes("DOKUMEN")
   );
-  kartuPaten.style.display = cekTeksPaten ? "block" : "none";
-}, 200);
+
+  // Cek apakah tombol PATEN sedang aktif (punya class active atau warna latar terang/kuning)
+  let patenAktif = false;
+  if (tombolPaten) {
+    const bg = window.getComputedStyle(tombolPaten).backgroundColor;
+    patenAktif = tombolPaten.classList.contains("active") || (bg !== "rgba(0, 0, 0, 0)" && bg !== "rgb(17, 24, 39)" && bg !== "rgb(15, 23, 42)" && bg !== "rgb(30, 41, 59)");
+  }
+
+  kartuPaten.style.display = patenAktif ? "block" : "none";
+}, 150);
 </script>
+
 
 
   
