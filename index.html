@@ -9231,11 +9231,23 @@ document.addEventListener("DOMContentLoaded", function() {
 <script>
   let logTerakhirQYU = "";
 
-  window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', () => {
     const panel = document.getElementById('panel-369-qyu');
-    const kamarTarget = document.querySelector('#qyu, #tab-qyu, #page-qyu, [data-tab="qyu"], #lab, #tab-lab');
-    if (panel && kamarTarget) kamarTarget.appendChild(panel);
+    if (!panel) return;
+
+    let kamarUtama = document.querySelector('#utama, #tab-utama, #page-utama, #home, [data-tab="utama"]');
+    if (!kamarUtama) {
+      const textareaUtama = document.querySelector('textarea');
+      if (textareaUtama) {
+        kamarUtama = textareaUtama.closest('.tab-content, .page, .screen, .kamar, section, div[id]');
+      }
+    }
+
+    if (kamarUtama) {
+      kamarUtama.appendChild(panel);
+    }
   });
+
 
   function setIndikator369(fase) {
     ['ind-3', 'ind-6', 'ind-9'].forEach(id => document.getElementById(id).classList.remove('aktif'));
