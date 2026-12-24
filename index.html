@@ -9356,7 +9356,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
-      function sinkronisasiKeSPU(fase, nilaiT, kunciPaksa = false) {
+        function sinkronisasiKeSPU(fase, nilaiT, kunciPaksa = false, arahUtama = '+1') {
     if (fase === 3) {
       aturSakelarJenderalSPU('TAMENG', '+1');
       aturSakelarJenderalSPU('BAYU', nilaiT);
@@ -9373,10 +9373,10 @@ document.addEventListener("DOMContentLoaded", function() {
       } else {
         aturSakelarJenderalSPU('TAMENG', '+1');
         aturSakelarJenderalSPU('GADA', '+1');
+        aturSakelarJenderalSPU('BAYU', arahUtama);
       }
     }
   }
-
 
   const jalankan369QYU_Asli = jalankan369QYU;
   jalankan369QYU = function(pola, pindahKeTabQyu = false) {
@@ -9388,15 +9388,17 @@ document.addEventListener("DOMContentLoaded", function() {
       });
     }
     const isKunciManual = (pola === 'DIAM_TERKUNCI');
+    const arahUtama = (pola === 'MUNDUR_PRESISI') ? '-1' : '+1';
     let delayTotal = 0;
     baris.forEach(item => {
       const fase = parseInt((item.match(/FASE:(\d+)/) || [])[1] || '6');
       const nilaiT = (item.match(/T:([+-]?\d+)/) || [])[1] || '0';
       const ms = parseInt((item.match(/MS:(\d+)/) || [])[1] || '0');
-      setTimeout(() => sinkronisasiKeSPU(fase, nilaiT, isKunciManual), delayTotal);
+      setTimeout(() => sinkronisasiKeSPU(fase, nilaiT, isKunciManual, arahUtama), delayTotal);
       delayTotal += Math.max(ms, 450);
     });
   };
+
 
 
   function kirimKe6JenderalSPU() {
