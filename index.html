@@ -9342,6 +9342,56 @@ document.addEventListener("DOMContentLoaded", function() {
 
     document.getElementById('qyu-status-badge').innerText = "TERKIRIM KE UTAMA!";
   }
+    // === TAMBAHAN JEMBATAN OTOMATIS KE 6 JENDERAL SPU ===
+  function aturSakelarJenderalSPU(namaJenderal, nilaiTernary) {
+    const targetTeks = nilaiTernary.toString().trim();
+    document.querySelectorAll('div, li, tr, section').forEach(blok => {
+      if (blok.innerText && blok.innerText.toUpperCase().includes(namaJenderal.toUpperCase()) && blok.innerText.length < 180) {
+        blok.querySelectorAll('button').forEach(btn => {
+          if (btn.innerText.trim() === targetTeks) btn.click();
+        });
+      }
+    });
+  }
+
+  function sinkronisasiKeSPU(fase, nilaiT) {
+    if (fase === 3 || fase === 9) {
+      aturSakelarJenderalSPU('TAMENG', '+1');
+      aturSakelarJenderalSPU('BAYU', nilaiT);
+      aturSakelarJenderalSPU('GADA', nilaiT);
+    } else {
+      aturSakelarJenderalSPU('BAYU', '0');
+      aturSakelarJenderalSPU('GADA', '0');
+      aturSakelarJenderalSPU('TAMENG', '-1');
+    }
+  }
+
+  // Sambungkan fungsi jalankan369QYU lama agar otomatis memicu 6 Jenderal SPU
+  const jalankan369QYU_Asli = jalankan369QYU;
+  jalankan369QYU = function(pola, pindahKeTabQyu = false) {
+    jalankan369QYU_Asli(pola);
+    const baris = logTerakhirQYU.split('\n').filter(b => b.startsWith('EXEC_ZETA'));
+    if (pindahKeTabQyu) {
+      document.querySelectorAll('button').forEach(btn => {
+        if (btn.innerText.trim().toUpperCase().includes('QYU')) btn.click();
+      });
+    }
+    let delayTotal = 0;
+    baris.forEach(item => {
+      const fase = parseInt((item.match(/FASE:(\d+)/) || [])[1] || '6');
+      const nilaiT = (item.match(/T:([+-]?\d+)/) || [])[1] || '0';
+      const ms = parseInt((item.match(/MS:(\d+)/) || [])[1] || '0');
+      setTimeout(() => sinkronisasiKeSPU(fase, nilaiT), delayTotal);
+      delayTotal += Math.max(ms, 450);
+    });
+  };
+
+  function kirimKe6JenderalSPU() {
+    const badge = document.getElementById('qyu-status-badge').innerText;
+    const pola = (badge && !['SIAP', 'TERSALIN!', 'TERKIRIM KE UTAMA!'].includes(badge)) ? badge : 'MAJU_PRESISI';
+    jalankan369QYU(pola, true);
+  }
+
 </script>
 <!-- === AKHIR MODUL 369 QYU === -->
 
