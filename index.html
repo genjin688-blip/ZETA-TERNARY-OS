@@ -9356,19 +9356,27 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
-    function sinkronisasiKeSPU(fase, nilaiT, kunciPaksa = false) {
-    if (fase === 3 || fase === 9) {
+      function sinkronisasiKeSPU(fase, nilaiT, kunciPaksa = false) {
+    if (fase === 3) {
       aturSakelarJenderalSPU('TAMENG', '+1');
       aturSakelarJenderalSPU('BAYU', nilaiT);
-      aturSakelarJenderalSPU('GADA', nilaiT);
+      aturSakelarJenderalSPU('GADA', '+1');
+    } else if (fase === 9) {
+      aturSakelarJenderalSPU('TAMENG', '+1');
+      aturSakelarJenderalSPU('BAYU', nilaiT);
+      aturSakelarJenderalSPU('GADA', '+1');
     } else {
-      aturSakelarJenderalSPU('BAYU', '0');
-      aturSakelarJenderalSPU('GADA', '0');
       if (kunciPaksa) {
+        aturSakelarJenderalSPU('BAYU', '0');
+        aturSakelarJenderalSPU('GADA', '0');
         aturSakelarJenderalSPU('TAMENG', '-1');
+      } else {
+        aturSakelarJenderalSPU('TAMENG', '+1');
+        aturSakelarJenderalSPU('GADA', '+1');
       }
     }
   }
+
 
   const jalankan369QYU_Asli = jalankan369QYU;
   jalankan369QYU = function(pola, pindahKeTabQyu = false) {
