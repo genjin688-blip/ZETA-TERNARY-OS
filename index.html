@@ -9358,70 +9358,135 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
-                function sinkronisasiKeSPU(fase, nilaiT, kunciPaksa, arahUtama) {
-            if (fase === 3 || fase === 9) {
-                if (nilaiT === '0') {
-                    // MODE JEDA (0): BAYU 0, GADA 0, TAMENG 0 -> GPU & CPU MATI
-                    aturSakelarJenderalSPU('BAYU', '0');
-                    aturSakelarJenderalSPU('GADA', '0');
-                    aturSakelarJenderalSPU('TAMENG', '0');
-                } else if (nilaiT === '-1' || kunciPaksa) {
-                    // MODE VETO / KUNCI (-1)
-                    aturSakelarJenderalSPU('BAYU', '0');
-                    aturSakelarJenderalSPU('GADA', '0');
-                    aturSakelarJenderalSPU('TAMENG', '-1');
-                } else {
-                    // MODE EKSEKUSI PENUH (+1)
-                    aturSakelarJenderalSPU('TAMENG', '+1');
-                    aturSakelarJenderalSPU('BAYU', nilaiT);
-                    aturSakelarJenderalSPU('GADA', '+1');
+            let modeTerakhir = "MAJU";
+
+        function bacaStatusTamengSaatIni() {
+            let status = '0';
+            document.querySelectorAll('div, li, tr').forEach(el => {
+                if (el.innerText && el.innerText.includes('6. TAMENG')) {
+                    el.querySelectorAll('button').forEach(btn => {
+                        const cs = window.getComputedStyle(btn);
+                        const bg = cs.backgroundColor;
+                        if (
+                            btn.classList.contains('active') ||
+                            btn.classList.contains('aktif') ||
+                            (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' && !bg.includes('30, 41, 59') && !bg.includes('15, 23, 42') && !bg.includes('39, 39, 42'))
+                        ) {
+                            status = btn.innerText.trim();
+                        }
+                    });
                 }
+            });
+            return status;
+        }
+
+        function perbaruiTampilanKPU(gpuTxt, cpuTxt, pesan) {
+            document.querySelectorAll('div, span, p, button').forEach(el => {
+                const t = (el.innerText || '').trim();
+                if (el.children.length <= 1 && t.startsWith('GPU (6)')) {
+                    el.innerHTML = `GPU (6)<br>${gpuTxt}`;
+                } else if (el.children.length <= 1 && t.startsWith('CPU (5)')) {
+                    el.innerHTML = `CPU (5)<br>${cpuTxt}`;
+                } else if (
+                    el.children.length === 0 && (
+                        t.startsWith('EKSEKUSI PENUH:') ||
+                        t.startsWith('JEDA HEMAT:') ||
+                        t.startsWith('KUNCI TAMENG') ||
+                        t.startsWith('DITOLAK:')
+                    )
+                ) {
+                    el.innerText = pesan;
+                }
+            });
+        }
+
+        function sinkronisasiKeSPU(fase, nilaiT, kunciPaksa, arahUtama) {
+            const tamengSaatIni = bacaStatusTamengSaatIni();
+
+            // Aturan keamanan: Jika TAMENG=-1 dan modeTerakhir MAJU/MUNDUR -> DITOLAK
+            if (tamengSaatIni === '-1' && (modeTerakhir === 'MAJU' || modeTerakhir === 'MUNDUR')) {
+                perbaruiTampilanKPU('VETO', 'VETO', 'DITOLAK: TAMENG terkunci (-1), buka manual dulu.');
+                return;
+            }
+
+            if (modeTerakhir === 'JEDA' || nilaiT === '0') {
+                aturSakelarJenderalSPU('BAYU', '0');
+                aturSakelarJenderalSPU('GADA', '0');
+                aturSakelarJenderalSPU('TAMENG', '0');
+                perbaruiTampilanKPU('MATI', 'MATI', 'JEDA HEMAT: GPU & CPU mati (0), siap gerak lagi');
+            } else if (modeTerakhir === 'KUNCI' || kunciPaksa || nilaiT === '-1' && fase === 6) {
+                aturSakelarJenderalSPU('BAYU', '0');
+                aturSakelarJenderalSPU('GADA', '0');
+                aturSakelarJenderalSPU('TAMENG', '-1');
+                perbaruiTampilanKPU('VETO', 'VETO', 'KUNCI TAMENG (-1): KPU memutus listrik ke GPU & CPU');
+            } else if (modeTerakhir === 'MUNDUR') {
+                aturSakelarJenderalSPU('BAYU', '-1');
+                aturSakelarJenderalSPU('GADA', '+1');
+                if (tamengSaatIni === '0' || tamengSaatIni === '+1') {
+                    aturSakelarJenderalSPU('TAMENG', '+1');
+                }
+                perbaruiTampilanKPU('NYALA', 'NYALA', 'EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!');
             } else {
-                if (kunciPaksa) {
-                    aturSakelarJenderalSPU('BAYU', '0');
-                    aturSakelarJenderalSPU('GADA', '0');
-                    aturSakelarJenderalSPU('TAMENG', '-1');
-                } else if (arahUtama === '0') {
-                    // JEDA pada fase lainnya
-                    aturSakelarJenderalSPU('BAYU', '0');
-                    aturSakelarJenderalSPU('GADA', '0');
-                    aturSakelarJenderalSPU('TAMENG', '0');
-                } else {
+                // MAJU: hanya boleh membuka TAMENG 0 menjadi +1
+                aturSakelarJenderalSPU('BAYU', '+1');
+                aturSakelarJenderalSPU('GADA', '+1');
+                if (tamengSaatIni === '0' || tamengSaatIni === '+1') {
                     aturSakelarJenderalSPU('TAMENG', '+1');
-                    aturSakelarJenderalSPU('GADA', '+1');
-                    aturSakelarJenderalSPU('BAYU', arahUtama);
                 }
+                perbaruiTampilanKPU('NYALA', 'NYALA', 'EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!');
             }
         }
 
-  const jalankan369QYU_Asli = jalankan369QYU;
-  jalankan369QYU = function(pola, pindahKeTabQyu = false) {
-    jalankan369QYU_Asli(pola);
-    const baris = logTerakhirQYU.split('\n').filter(b => b.startsWith('EXEC_ZETA'));
-    if (pindahKeTabQyu) {
-      document.querySelectorAll('button').forEach(btn => {
-        if (btn.innerText.trim().toUpperCase().includes('QYU')) btn.click();
-      });
-    }
-    const isKunciManual = (pola === 'DIAM_TERKUNCI');
-    const arahUtama = (pola === 'MUNDUR_PRESISI') ? '-1' : '+1';
-    let delayTotal = 0;
-    baris.forEach(item => {
-      const fase = parseInt((item.match(/FASE:(\d+)/) || [])[1] || '6');
-      const nilaiT = (item.match(/T:([+-]?\d+)/) || [])[1] || '0';
-      const ms = parseInt((item.match(/MS:(\d+)/) || [])[1] || '0');
-      setTimeout(() => sinkronisasiKeSPU(fase, nilaiT, isKunciManual, arahUtama), delayTotal);
-      delayTotal += Math.max(ms, 450);
-    });
-  };
+        const jalankan369QYU_Asli = jalankan369QYU;
+        jalankan369QYU = function(pola, pindahKeTabQyu) {
+            // Deteksi mode dari tombol LAB 369 dan simpan ke modeTerakhir
+            if (pola === 'DIAM_TERKUNCI' || pola === 'KUNCI' || (typeof pola === 'string' && pola.includes('KUNCI'))) {
+                modeTerakhir = 'KUNCI';
+            } else if (pola === 'JEDA' || pola === 'JEDA_HEMAT' || (typeof pola === 'string' && pola.includes('JEDA'))) {
+                modeTerakhir = 'JEDA';
+            } else if (pola === 'MUNDUR_PRESISI' || pola === 'MUNDUR' || (typeof pola === 'string' && pola.includes('MUNDUR'))) {
+                modeTerakhir = 'MUNDUR';
+            } else if (pola === 'MAJU' || (typeof pola === 'string' && pola.includes('MAJU'))) {
+                modeTerakhir = 'MAJU';
+            }
 
+            jalankan369QYU_Asli(pola);
 
+            // Perbarui format teks skrip untuk JEDA dan KUNCI tanpa kata TERKUNCI di JEDA
+            if (typeof logTerakhirQYU === 'string') {
+                if (modeTerakhir === 'JEDA') {
+                    logTerakhirQYU = 'EXEC_ZETA|MODE:JEDA|T:0 // JEDA HEMAT';
+                } else if (modeTerakhir === 'KUNCI') {
+                    logTerakhirQYU = 'EXEC_ZETA|MODE:KUNCI|T:-1 // KUNCI TOTAL';
+                }
+            }
+            document.querySelectorAll('pre, code, textarea, div').forEach(el => {
+                if (el.children.length === 0 && el.innerText && el.innerText.includes('EXEC_ZETA')) {
+                    if (modeTerakhir === 'JEDA') {
+                        el.innerText = 'EXEC_ZETA|MODE:JEDA|T:0 // JEDA HEMAT';
+                    } else if (modeTerakhir === 'KUNCI') {
+                        el.innerText = 'EXEC_ZETA|MODE:KUNCI|T:-1 // KUNCI TOTAL';
+                    }
+                }
+            });
 
-  function kirimKe6JenderalSPU() {
-    const badge = document.getElementById('qyu-status-badge').innerText;
-    const pola = (badge && !['SIAP', 'TERSALIN!', 'TERKIRIM KE UTAMA!'].includes(badge)) ? badge : 'MAJU_PRESISI';
-    jalankan369QYU(pola, true);
-  }
+            // Tombol MAJU/MUNDUR/JEDA/KUNCI hanya mengisi modeTerakhir & skrip; eksekusi hanya jalan jika pindahKeTabQyu === true (dari tombol EKSEKUSI)
+            if (!pindahKeTabQyu) return;
+
+            document.querySelectorAll('button').forEach(btn => {
+                if (btn.innerText.trim().toUpperCase() === 'QYU') btn.click();
+            });
+
+            setTimeout(() => {
+                sinkronisasiKeSPU(3, modeTerakhir === 'JEDA' ? '0' : (modeTerakhir === 'MAJU' ? '+1' : '-1'), modeTerakhir === 'KUNCI', modeTerakhir);
+            }, 150);
+        };
+
+        function kirimKe6JenderalSPU() {
+            const badge = document.getElementById('qyu-badge');
+            const pola = (badge && !['SIAP', 'TERSALIN'].includes(badge.innerText.trim())) ? badge.innerText.trim() : modeTerakhir;
+            jalankan369QYU(pola, true);
+        }
 
 </script>
 <!-- === AKHIR MODUL 369 QYU === -->
