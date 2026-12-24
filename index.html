@@ -9476,7 +9476,6 @@ document.addEventListener("DOMContentLoaded", function() {
                 setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!'), 30);
             }
         }
-
         const jalankan369QYU_Asli = jalankan369QYU;
         jalankan369QYU = function(pola, pindahKeTabQyu) {
             if (pola === 'DIAM_TERKUNCI' || pola === 'KUNCI' || (typeof pola === 'string' && pola.includes('KUNCI'))) {
@@ -9491,31 +9490,33 @@ document.addEventListener("DOMContentLoaded", function() {
 
             jalankan369QYU_Asli(pola);
 
-            if (typeof logTerakhirQYU === 'string') {
+            const bersihkanSkrip = (teks) => {
+                if (typeof teks !== 'string') return teks;
                 if (modeTerakhir === 'MAJU' || modeTerakhir === 'MUNDUR') {
-                    logTerakhirQYU = logTerakhirQYU
+                    return teks
                         .split('\n')
                         .filter(baris => !baris.toUpperCase().includes('DIAM PRESISI KUNCI'))
+                        .slice(0, 3)
                         .join('\n');
                 } else if (modeTerakhir === 'JEDA') {
-                    logTerakhirQYU = 'EXEC_ZETA|MODE:JEDA|T:0 // JEDA HEMAT';
+                    return 'EXEC_ZETA|MODE:JEDA|T:0 // JEDA HEMAT';
                 } else if (modeTerakhir === 'KUNCI') {
-                    logTerakhirQYU = 'EXEC_ZETA|MODE:KUNCI|T:-1 // KUNCI TOTAL';
+                    return 'EXEC_ZETA|MODE:KUNCI|T:-1 // KUNCI TOTAL';
                 }
+                return teks;
+            };
+
+            if (typeof logTerakhirQYU === 'string') {
+                logTerakhirQYU = bersihkanSkrip(logTerakhirQYU);
             }
 
-            document.querySelectorAll('pre, code, textarea, div').forEach(el => {
-                if (el.children.length === 0 && el.innerText && el.innerText.includes('EXEC_ZETA')) {
-                    if (modeTerakhir === 'MAJU' || modeTerakhir === 'MUNDUR') {
-                        el.innerText = el.innerText
-                            .split('\n')
-                            .filter(baris => !baris.toUpperCase().includes('DIAM PRESISI KUNCI'))
-                            .join('\n');
-                    } else if (modeTerakhir === 'JEDA') {
-                        el.innerText = 'EXEC_ZETA|MODE:JEDA|T:0 // JEDA HEMAT';
-                    } else if (modeTerakhir === 'KUNCI') {
-                        el.innerText = 'EXEC_ZETA|MODE:KUNCI|T:-1 // KUNCI TOTAL';
+            document.querySelectorAll('pre, code, div, span, textarea, input').forEach(el => {
+                if (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT') {
+                    if (el.value && el.value.includes('EXEC_ZETA')) {
+                        el.value = bersihkanSkrip(el.value);
                     }
+                } else if (el.children.length === 0 && el.innerText && el.innerText.includes('EXEC_ZETA')) {
+                    el.innerText = bersihkanSkrip(el.innerText);
                 }
             });
 
@@ -9535,6 +9536,7 @@ document.addEventListener("DOMContentLoaded", function() {
             const pola = (badge && !['SIAP', 'TERSALIN'].includes(badge.innerText.trim())) ? badge.innerText.trim() : modeTerakhir;
             jalankan369QYU(pola, true);
         }
+  
 
 
 </script>
