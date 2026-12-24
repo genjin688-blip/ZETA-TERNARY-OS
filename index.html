@@ -9440,11 +9440,19 @@ document.addEventListener("DOMContentLoaded", function() {
         }
 
         function hitungUlangTampilanKPU(pesanKustom) {
-            const tameng = bacaNilaiJenderal('6. TAMENG');
-            const gada = bacaNilaiJenderal('5. GADA');
-            const bayu = bacaNilaiJenderal('3. BAYU');
+              const getValJ = (id, nama) => {
+    if (Array.isArray(window.daftarJenderal)) {
+      const f = window.daftarJenderal.find(j => j.id === id);
+      if (f) return f.val === 1 ? '+1' : String(f.val);
+    }
+    return bacaNilaiJenderal(nama);
+  };
+  const tameng = getValJ('tameng', '6. TAMENG');
+  const gada   = getValJ('gada', '5. GADA');
+  const bayu   = getValJ('bayu', '3. BAYU');
 
-            terkunci = (tameng === '-1');
+  terkunci = (tameng === '-1');
+
 
             let gpuTxt = 'MATI';
             let cpuTxt = 'MATI';
@@ -9574,7 +9582,8 @@ window.jalankan369QYU = function(pola) {
         if (document.getElementById('qyu-log')) document.getElementById('qyu-log').innerText = window.logTerakhirQYU;
         if (document.getElementById('qyu-status-badge')) document.getElementById('qyu-status-badge').innerText = 'JEDA';
         if (typeof setIndikator369 === 'function') setIndikator369(6);
-        return;
+        modeTerakhir = 'JEDA'; if (typeof kirimKe6JenderalSPU === 'function') kirimKe6JenderalSPU();
+return;
     } else if (pola === 'KUNCI') {
         window.modeTerakhir = 'KUNCI';
         window.terkunci = true;
@@ -9582,12 +9591,15 @@ window.jalankan369QYU = function(pola) {
         if (document.getElementById('qyu-log')) document.getElementById('qyu-log').innerText = window.logTerakhirQYU;
         if (document.getElementById('qyu-status-badge')) document.getElementById('qyu-status-badge').innerText = 'KUNCI';
         if (typeof setIndikator369 === 'function') setIndikator369(9);
-        return;
+        modeTerakhir = 'KUNCI'; if (typeof kirimKe6JenderalSPU === 'function') kirimKe6JenderalSPU();
+return;
     }
 
     window.logTerakhirQYU = urutan.map(u => `EXEC_ZETA|FASE:${u.fase}|T:${u.t}|VAL:${u.val}|MS:${u.ms}|IMAX:${batasAmp}A // ${u.ket}`).join('\n');
     if (document.getElementById('qyu-log')) document.getElementById('qyu-log').innerText = window.logTerakhirQYU;
     if (document.getElementById('qyu-status-badge')) document.getElementById('qyu-status-badge').innerText = window.modeTerakhir;
+  modeTerakhir = window.modeTerakhir; if (typeof kirimKe6JenderalSPU === 'function') kirimKe6JenderalSPU();
+
 };
 
 function paksaKlikSakelar(nama, val) {
