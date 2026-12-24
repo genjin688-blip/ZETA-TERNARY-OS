@@ -9155,6 +9155,31 @@ document.addEventListener("DOMContentLoaded", function() {
   .qyu-console{background:#050505;border:1px solid #292929;border-radius:8px;padding:8px;margin-top:10px;font-family:monospace;font-size:11px;color:#4ade80;max-height:130px;overflow-y:auto;white-space:pre-wrap}
 </style>
 
+<!-- === BAGIAN 1: TAMPILAN HUKUM 369 QYU === -->
+<style>
+  #panel-369-qyu{background:#0d0d0d;border:1px solid #d4af37;border-radius:12px;padding:14px;margin:14px 0 90px 0;color:#f5f5f5;font-family:sans-serif;box-shadow:0 4px 12px rgba(212,175,55,0.15)}
+  .qyu-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #332b10;padding-bottom:8px;margin-bottom:10px}
+  .qyu-title{color:#d4af37;font-weight:bold;font-size:13px}
+  .qyu-badge{background:#241d08;color:#ffd700;border:1px solid #d4af37;font-size:11px;padding:2px 8px;border-radius:6px}
+  .qyu-aturan-box{background:#14120c;border:1px dashed #6e5718;border-radius:8px;padding:8px 10px;font-size:11px;color:#e2d19b;line-height:1.45;margin-bottom:10px}
+  .qyu-slider-box{margin:8px 0;font-size:12px}
+  .qyu-slider-box input[type="range"]{width:100%;accent-color:#d4af37;margin-top:6px}
+  .qyu-param-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .qyu-param-item{background:#141414;border:1px solid #2e2e2e;border-radius:8px;padding:6px 8px;font-size:11px}
+  .qyu-param-item label{display:block;color:#aaa;margin-bottom:4px}
+  .qyu-param-item input{width:100%;background:#080808;border:1px solid #5c4914;border-radius:5px;color:#ffd700;font-weight:bold;padding:4px 6px;font-size:12px;box-sizing:border-box}
+  .qyu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .qyu-btn{background:#1a1a1a;color:#ffd700;border:1px solid #8a6d1b;padding:10px 6px;border-radius:8px;font-size:11px;font-weight:bold;cursor:pointer}
+  .qyu-btn:active{background:#d4af37;color:#000}
+  .qyu-btn-salin{grid-column:span 2;background:#1c1910}
+  .qyu-btn-tambah{grid-column:span 2;background:#14281d;border-color:#2ecc71;color:#2ecc71}
+  .qyu-btn-stop{grid-column:span 2;background:#2b0f0f;border-color:#a83232;color:#ff6b6b}
+  .qyu-indikator{display:flex;justify-content:space-between;margin-top:12px;gap:6px}
+  .qyu-fase{flex:1;text-align:center;padding:6px 4px;border-radius:6px;background:#141414;border:1px solid #2a2a2a;font-size:11px;color:#777}
+  .qyu-fase.aktif{border-color:#ffd700;background:#2e2405;color:#ffd700;font-weight:bold}
+  .qyu-console{background:#050505;border:1px solid #292929;border-radius:8px;padding:8px;margin-top:10px;font-family:monospace;font-size:11px;color:#4ade80;max-height:130px;overflow-y:auto;white-space:pre-wrap}
+</style>
+
 <div id="panel-369-qyu">
   <div class="qyu-header">
     <span class="qyu-title">⚡ HUKUM ATURAN 369 QYU - LAB ZETA</span>
@@ -9182,10 +9207,13 @@ document.addEventListener("DOMContentLoaded", function() {
       <label for="qyu-batas-ampere">Batas Arus Aman (Ampere):</label>
       <input type="number" id="qyu-batas-ampere" value="10" step="0.5" min="0.1" max="500">
     </div>
+        document.getElementById('qyu-val-slider').value = 200;
+    document.getElementById('qyu-val-label').innerText = '200';
+
   </div>
   <div class="qyu-grid">
-    <button class="qyu-btn" onclick="jalankan369QYU('MAJU_PRESISI')">▲ MAJU PRESISI (+1 → -1)</button>
-    <button class="qyu-btn" onclick="jalankan369QYU('MUNDUR_PRESISI')">▼ MUNDUR PRESISI (-1 → +1)</button>
+    <button class="qyu-btn" onclick="jalankan369QYU('MAJU_PRESISI')">▲ MAJU PRESISI (+1 → 0 → -1)</button>
+    <button class="qyu-btn" onclick="jalankan369QYU('MUNDUR_PRESISI')">▼ MUNDUR PRESISI (-1 → 0 → +1)</button>
     <button class="qyu-btn" onclick="jalankan369QYU('SOFT_START')">⚡ SOFT START (9 → 6 → 3)</button>
     <button class="qyu-btn" onclick="jalankan369QYU('MODE_BERAT')">🏋️ MODE BERAT (3 → 6 → 9)</button>
     <button class="qyu-btn qyu-btn-salin" onclick="salinPerintahQYU()">📋 SALIN SKRIP EXEC_ZETA</button>
@@ -9199,6 +9227,7 @@ document.addEventListener("DOMContentLoaded", function() {
   </div>
   <div class="qyu-console" id="qyu-log">Menunggu perintah aturan 369 QYU...</div>
 </div>
+
 <!-- === BAGIAN 2: LOGIKA MESIN 369 QYU === -->
 <script>
   let logTerakhirQYU = "";
