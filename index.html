@@ -9679,7 +9679,9 @@ const ZETA_GERAK = {
   state: 0,
   sudut: 0,
   sedangJalan: false,
-  deadTimeMs: 50,
+    deadTimeMs: 0.1,
+  waktuMulaiPerf: performance.now(),
+  waktuTerakhirPerf: performance.now(),
   riwayatLog: [],
   labelTeks: { "1": "+1 [DORONG/3]", "0": "0 [DIAM/6]", "-1": "-1 [TAHAN-TAMENG/9]" },
   pola: {
@@ -9694,9 +9696,13 @@ const ZETA_GERAK = {
   getJamSekarang() {
     const now = new Date();
     const p = n => String(n).padStart(2, "0");
-    const ms = String(now.getMilliseconds()).padStart(3, "0");
-    return p(now.getHours()) + ":" + p(now.getMinutes()) + ":" + p(now.getSeconds()) + "." + ms;
+    const perfSekarang = performance.now();
+    const deltaMs = (perfSekarang - this.waktuTerakhirPerf).toFixed(1);
+    this.waktuTerakhirPerf = perfSekarang;
+    const subMs = (perfSekarang % 1000).toFixed(1).padStart(5, "0");
+    return p(now.getHours()) + ":" + p(now.getMinutes()) + ":" + subMs + " (+" + deltaMs + "ms)";
   },
+
 
   catatLog(status, catatan) {
     const box = document.getElementById("zgLogBox");
