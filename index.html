@@ -9641,8 +9641,7 @@ function paksaBacaSakelar(nama) {
 <!-- === AKHIR MODUL 369 QYU === -->
 
 
-  
- <!-- === MODUL GERAK +1 0 -1 (AUTO-SISIP KE TAB LAB) === -->
+ <!-- === MODUL GERAK +1 0 -1 PRO (TAB LAB + RADAR + SLIDER) === -->
 <style>
   .zg-card {
     background: linear-gradient(145deg, #121212, #1a1814);
@@ -9662,12 +9661,7 @@ function paksaBacaSakelar(nama) {
     padding-bottom: 8px;
     margin-bottom: 10px;
   }
-  .zg-title {
-    font-size: 14px;
-    font-weight: bold;
-    color: #d4af37;
-    letter-spacing: 0.5px;
-  }
+  .zg-title { font-size: 14px; font-weight: bold; color: #d4af37; }
   .zg-badge {
     font-size: 11px;
     background: rgba(212, 175, 55, 0.15);
@@ -9676,31 +9670,49 @@ function paksaBacaSakelar(nama) {
     padding: 2px 8px;
     border-radius: 6px;
   }
-  .zg-status-box {
+  .zg-visual-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     background: #0a0a0a;
     border: 1px solid #333;
     border-radius: 8px;
     padding: 10px;
-    margin-bottom: 12px;
-    text-align: center;
+    margin-bottom: 10px;
   }
-  .zg-state-ind {
-    font-size: 15px;
-    font-weight: bold;
+  .zg-radar {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 2px solid #d4af37;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: radial-gradient(circle, rgba(212,175,55,0.15) 0%, #050505 70%);
+  }
+  .zg-arrow {
+    font-size: 26px;
     color: #ffd700;
-    margin-bottom: 4px;
+    transition: transform 0.25s ease, color 0.2s ease;
+    display: inline-block;
   }
-  .zg-cmd-text {
-    font-family: monospace;
+  .zg-info { flex: 1; min-width: 0; }
+  .zg-state-ind { font-size: 13px; font-weight: bold; color: #ffd700; margin-bottom: 4px; }
+  .zg-cmd-text { font-family: monospace; font-size: 11px; color: #00e676; word-break: break-all; }
+  .zg-slider-box {
+    background: #141414;
+    border: 1px solid #2a2a2a;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 10px;
     font-size: 12px;
-    color: #00e676;
-    word-break: break-all;
+    color: #d4af37;
   }
-  .zg-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
+  .zg-slider-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .zg-range { width: 100%; accent-color: #d4af37; cursor: pointer; }
+  .zg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .zg-btn {
     background: #1e1e1e;
     color: #d4af37;
@@ -9710,13 +9722,8 @@ function paksaBacaSakelar(nama) {
     font-size: 12px;
     font-weight: bold;
     cursor: pointer;
-    transition: all 0.15s ease;
   }
-  .zg-btn:active {
-    background: #d4af37;
-    color: #000;
-    transform: scale(0.97);
-  }
+  .zg-btn:active { background: #d4af37; color: #000; transform: scale(0.97); }
   .zg-btn-stop {
     grid-column: span 2;
     background: #2a1212;
@@ -9728,6 +9735,7 @@ function paksaBacaSakelar(nama) {
 <script>
   const ZETA_GERAK = {
     state: 0,
+    sudut: 0,
     sedangJalan: false,
     labelTeks: {
       "1": "+1 [DORONG / 3]",
@@ -9743,57 +9751,88 @@ function paksaBacaSakelar(nama) {
       MUTER_KIRI: [-1, 0, 1, 0, -1, 0, 1]
     },
 
+    getKecepatan() {
+      const slider = document.getElementById("zgPwmSlider");
+      return slider ? parseInt(slider.value, 10) : 200;
+    },
+
+    ubahSlider(val) {
+      const lbl = document.getElementById("zgPwmVal");
+      if (lbl) lbl.innerText = val;
+    },
+
     clampPWM(val) {
       return Math.max(-255, Math.min(255, Math.round(val)));
     },
 
-    updateLayar(status, val) {
+    updateVisualRadar(jenisGerak, status) {
+      const panah = document.getElementById("zgRadarArrow");
+      if (!panah) return;
+
+      if (jenisGerak.includes("KANAN")) this.sudut += 45;
+      if (jenisGerak.includes("KIRI")) this.sudut -= 45;
+
+      let geserY = 0;
+      if (jenisGerak === "MAJU") geserY = status === 1 ? -7 : (status === -1 ? 3 : 0);
+      if (jenisGerak === "MUNDUR") geserY = status === -1 ? 7 : (status === 1 ? -3 : 0);
+
+      panah.style.color = status === 1 ? "#00e676" : (status === -1 ? "#ff6b6b" : "#ffd700");
+      panah.style.transform = `rotate(${this.sudut}deg) translateY(${geserY}px)`;
+    },
+
+    updateLayar(status, val, jenisGerak = "") {
       const perintah = `EXEC_ZETA|GERAK:${status}|VAL:${val}`;
       const elLabel = document.getElementById("zgStateLabel");
       const elCmd = document.getElementById("zgCmdOutput");
 
       if (elLabel) elLabel.innerText = `STATUS: ${this.labelTeks[String(status)]}`;
       if (elCmd) elCmd.innerText = perintah;
+      if (jenisGerak) this.updateVisualRadar(jenisGerak, status);
+
+      const kotakSkrip = document.querySelector("textarea");
+      if (kotakSkrip) kotakSkrip.value = perintah;
 
       if (typeof kirimPerintahZeta === "function") {
         kirimPerintahZeta(perintah);
       }
     },
 
-    pindahState(target, kecepatan = 200) {
+    pindahState(target, kecepatan, jenisGerak = "") {
       if (target === this.state) return;
 
       if ((this.state === 1 && target === -1) || (this.state === -1 && target === 1)) {
         this.state = 0;
-        this.updateLayar(0, 0);
+        this.updateLayar(0, 0, jenisGerak);
       }
 
       this.state = target;
       const valAman = this.clampPWM(target * kecepatan);
-      this.updateLayar(target, valAman);
+      this.updateLayar(target, valAman, jenisGerak);
     },
 
     daruratNol() {
       this.sedangJalan = false;
       this.state = 0;
-      this.updateLayar(0, 0);
+      this.sudut = 0;
+      this.updateLayar(0, 0, "DIAM");
     },
 
-    async jalankan(jenisGerak, kecepatan = 200, jedaMs = 300) {
+    async jalankan(jenisGerak, jedaMs = 300) {
       if (this.sedangJalan) return;
       const urutan = this.pola[jenisGerak.toUpperCase()];
       if (!urutan) return;
 
+      const kec = this.getKecepatan();
       this.sedangJalan = true;
 
       if ((this.state === 1 && urutan[0] === -1) || (this.state === -1 && urutan[0] === 1)) {
-        this.pindahState(0, 0);
+        this.pindahState(0, 0, jenisGerak);
         await new Promise(r => setTimeout(r, jedaMs));
       }
 
       for (const step of urutan) {
         if (!this.sedangJalan) break;
-        this.pindahState(step, kecepatan);
+        this.pindahState(step, kec, jenisGerak);
         await new Promise(r => setTimeout(r, jedaMs));
       }
 
@@ -9809,37 +9848,41 @@ function paksaBacaSakelar(nama) {
             <span class="zg-title">GERAK +1 0 -1 (3-6-9)</span>
             <span class="zg-badge">TAMENG AKTIF</span>
           </div>
-          <div class="zg-status-box">
-            <div id="zgStateLabel" class="zg-state-ind">STATUS: 0 [DIAM / 6]</div>
-            <div id="zgCmdOutput" class="zg-cmd-text">EXEC_ZETA|GERAK:0|VAL:0</div>
+
+          <div class="zg-visual-wrap">
+            <div class="zg-radar"><span id="zgRadarArrow" class="zg-arrow">▲</span></div>
+            <div class="zg-info">
+              <div id="zgStateLabel" class="zg-state-ind">STATUS: 0 [DIAM / 6]</div>
+              <div id="zgCmdOutput" class="zg-cmd-text">EXEC_ZETA|GERAK:0|VAL:0</div>
+            </div>
           </div>
+
+          <div class="zg-slider-box">
+            <div class="zg-slider-row">
+              <span>Kekuatan Dorong (PWM)</span>
+              <strong id="zgPwmVal">200</strong>
+            </div>
+            <input id="zgPwmSlider" class="zg-range" type="range" min="50" max="255" value="200" oninput="ZETA_GERAK.ubahSlider(this.value)">
+          </div>
+
           <div class="zg-grid">
-            <button type="button" class="zg-btn" onclick="ZETA_GERAK.jalankan('MAJU', 200)">▲ MAJU</button>
-            <button type="button" class="zg-btn" onclick="ZETA_GERAK.jalankan('MUNDUR', 200)">▼ MUNDUR</button>
-            <button type="button" class="zg-btn" onclick="ZETA_GERAK.jalankan('BELOK_KIRI', 180)">↰ BELOK KIRI</button>
-            <button type="button" class="zg-btn" onclick="ZETA_GERAK.jalankan('BELOK_KANAN', 180)">↱ BELOK KANAN</button>
-            <button type="button" class="zg-btn" onclick="ZETA_GERAK.jalankan('MUTER_KIRI', 220)">↺ MUTER KIRI</button>
-            <button type="button" class="zg-btn" onclick="ZETA_GERAK.jalankan('MUTER_KANAN', 220)">↻ MUTER KANAN</button>
+            <button type="button" class="zg-btn" onclick="ZETA_GERAK.jalankan('MAJU')">▲ MAJU</button>
+            <button type="button" class="zg-btn" onclick="ZETA_GERAK.jalankan('MUNDUR')">▼ MUNDUR</button>
+            <button type="button" class="zg-btn" onclick="ZETA_GERAK.jalankan('BELOK_KIRI')">↰ BELOK KIRI</button>
+            <button type="button" class="zg-btn" onclick="ZETA_GERAK.jalankan('BELOK_KANAN')">↱ BELOK KANAN</button>
+            <button type="button" class="zg-btn" onclick="ZETA_GERAK.jalankan('MUTER_KIRI')">↺ MUTER KIRI</button>
+            <button type="button" class="zg-btn" onclick="ZETA_GERAK.jalankan('MUTER_KANAN')">↻ MUTER KANAN</button>
             <button type="button" class="zg-btn zg-btn-stop" onclick="ZETA_GERAK.daruratNol()">■ KUNCI DIAM (0)</button>
           </div>
         </div>
       `;
 
-      // Cari kartu UJI KECEPATAN atau wadah Tab LAB agar masuk otomatis di dalamnya
-      const semuaDiv = Array.from(document.querySelectorAll("div"));
-      const kartuUji = semuaDiv.find(el =>
-        el.children.length > 0 &&
-        el.innerText &&
-        el.innerText.includes("UJI KECEPATAN") &&
-        el.offsetHeight < 600
-      );
+      const wadahLab =
+        document.getElementById("tab-lab") ||
+        document.getElementById("tabLab") ||
+        document.getElementById("lab") ||
+        document.querySelectorAll(".tab-content, .page, [id*='tab']")[4];
 
-      if (kartuUji && kartuUji.parentElement) {
-        kartuUji.insertAdjacentHTML("afterend", kartuHTML);
-        return;
-      }
-
-      const wadahLab = document.querySelector("[id*='lab' i], [id*='LAB']");
       if (wadahLab) {
         wadahLab.insertAdjacentHTML("beforeend", kartuHTML);
       }
@@ -9852,7 +9895,7 @@ function paksaBacaSakelar(nama) {
     ZETA_GERAK.pasangKeLab();
   }
 </script>
-<!-- === AKHIR MODUL GERAK +1 0 -1 === -->
- 
+<!-- === AKHIR MODUL GERAK +1 0 -1 PRO === -->
+
 </body>
 </html>
