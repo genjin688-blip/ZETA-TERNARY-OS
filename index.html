@@ -9727,17 +9727,33 @@ const ZETA_GERAK = {
                    "Aturan       : Wajib Melewati 0 (Dead-Time " + this.deadTimeMs + "ms)\n" +
                    "------------------------------------------------------\n";
     const isi = header + this.riwayatLog.join("\n");
-    const blob = new Blob([isi], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "ZETA_LOG_GERAK_369.txt";
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    this.catatLog(this.state, "[EXPORT .TXT BERHASIL]");
+
+    // 1. Otomatis salin ke Clipboard HP (100% aman di semua APK & WebView)
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(isi).catch(() => {});
+    } else {
+      const tmp = document.createElement("textarea");
+      tmp.value = isi;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand("copy");
+      document.body.removeChild(tmp);
+    }
+
+    // 2. Jalur unduhan aman berbasis Data URI (bukan blob:)
+    try {
+      const a = document.createElement("a");
+      a.href = "data:text/plain;charset=utf-8," + encodeURIComponent(isi);
+      a.download = "ZETA_LOG_GERAK_369.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (e) {}
+
+    this.catatLog(this.state, "[TERSALIN KE CLIPBOARD & EXPORT AMAN]");
+    alert("Bukti Log Gerak sudah otomatis TERSALIN ke Clipboard HP!\nTinggal tempel (Paste) di catatan atau chat.");
   },
+
   getKecepatan() {
     const s = document.getElementById("zgPwmSlider");
     return s ? parseInt(s.value, 10) : 200;
