@@ -9356,7 +9356,7 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
-  function sinkronisasiKeSPU(fase, nilaiT) {
+    function sinkronisasiKeSPU(fase, nilaiT, kunciPaksa = false) {
     if (fase === 3 || fase === 9) {
       aturSakelarJenderalSPU('TAMENG', '+1');
       aturSakelarJenderalSPU('BAYU', nilaiT);
@@ -9364,11 +9364,12 @@ document.addEventListener("DOMContentLoaded", function() {
     } else {
       aturSakelarJenderalSPU('BAYU', '0');
       aturSakelarJenderalSPU('GADA', '0');
-      aturSakelarJenderalSPU('TAMENG', '-1');
+      if (kunciPaksa) {
+        aturSakelarJenderalSPU('TAMENG', '-1');
+      }
     }
   }
 
-  // Sambungkan fungsi jalankan369QYU lama agar otomatis memicu 6 Jenderal SPU
   const jalankan369QYU_Asli = jalankan369QYU;
   jalankan369QYU = function(pola, pindahKeTabQyu = false) {
     jalankan369QYU_Asli(pola);
@@ -9378,15 +9379,17 @@ document.addEventListener("DOMContentLoaded", function() {
         if (btn.innerText.trim().toUpperCase().includes('QYU')) btn.click();
       });
     }
+    const isKunciManual = (pola === 'DIAM_TERKUNCI');
     let delayTotal = 0;
     baris.forEach(item => {
       const fase = parseInt((item.match(/FASE:(\d+)/) || [])[1] || '6');
       const nilaiT = (item.match(/T:([+-]?\d+)/) || [])[1] || '0';
       const ms = parseInt((item.match(/MS:(\d+)/) || [])[1] || '0');
-      setTimeout(() => sinkronisasiKeSPU(fase, nilaiT), delayTotal);
+      setTimeout(() => sinkronisasiKeSPU(fase, nilaiT, isKunciManual), delayTotal);
       delayTotal += Math.max(ms, 450);
     });
   };
+
 
   function kirimKe6JenderalSPU() {
     const badge = document.getElementById('qyu-status-badge').innerText;
