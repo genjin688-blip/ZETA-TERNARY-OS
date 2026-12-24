@@ -9130,162 +9130,83 @@ document.addEventListener("DOMContentLoaded", function() {
 </script>
 
 
-<!-- === MODUL LENGKAP HUKUM ATURAN 369 QYU (DORONG - DIAM - TAHAN) === -->
+<!-- === BAGIAN 1: TAMPILAN HUKUM 369 QYU === -->
 <style>
-  #panel-369-qyu {
-    background: #0d0d0d;
-    border: 1px solid #d4af37;
-    border-radius: 12px;
-    padding: 14px;
-    margin: 14px 0 90px 0;
-    color: #f5f5f5;
-    font-family: sans-serif;
-    box-shadow: 0 4px 12px rgba(212, 175, 55, 0.15);
-  }
-  .qyu-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #332b10;
-    padding-bottom: 8px;
-    margin-bottom: 10px;
-  }
-  .qyu-title {
-    color: #d4af37;
-    font-weight: bold;
-    font-size: 14px;
-    letter-spacing: 0.5px;
-  }
-  .qyu-badge {
-    background: #241d08;
-    color: #ffd700;
-    border: 1px solid #d4af37;
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 6px;
-  }
-  .qyu-slider-box {
-    margin: 10px 0;
-    font-size: 12px;
-  }
-  .qyu-slider-box input[type="range"] {
-    width: 100%;
-    accent-color: #d4af37;
-    margin-top: 6px;
-  }
-  .qyu-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 10px;
-  }
-  .qyu-btn {
-    background: #1a1a1a;
-    color: #ffd700;
-    border: 1px solid #8a6d1b;
-    padding: 10px 6px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.2s;
-  }
-  .qyu-btn:active {
-    background: #d4af37;
-    color: #000;
-  }
-  .qyu-btn-tambah {
-    grid-column: span 2;
-    background: #14281d;
-    border-color: #2ecc71;
-    color: #2ecc71;
-  }
-  .qyu-btn-stop {
-    grid-column: span 2;
-    background: #2b0f0f;
-    border-color: #a83232;
-    color: #ff6b6b;
-  }
-  .qyu-indikator {
-    display: flex;
-    justify-content: space-between;
-    margin-top: 12px;
-    gap: 6px;
-  }
-  .qyu-fase {
-    flex: 1;
-    text-align: center;
-    padding: 6px;
-    border-radius: 6px;
-    background: #141414;
-    border: 1px solid #2a2a2a;
-    font-size: 11px;
-    color: #777;
-  }
-  .qyu-fase.aktif {
-    border-color: #ffd700;
-    background: #2e2405;
-    color: #ffd700;
-    font-weight: bold;
-  }
-  .qyu-console {
-    background: #050505;
-    border: 1px solid #292929;
-    border-radius: 8px;
-    padding: 8px;
-    margin-top: 10px;
-    font-family: monospace;
-    font-size: 11px;
-    color: #4ade80;
-    max-height: 110px;
-    overflow-y: auto;
-    white-space: pre-wrap;
-  }
+  #panel-369-qyu{background:#0d0d0d;border:1px solid #d4af37;border-radius:12px;padding:14px;margin:14px 0 90px 0;color:#f5f5f5;font-family:sans-serif;box-shadow:0 4px 12px rgba(212,175,55,0.15)}
+  .qyu-header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #332b10;padding-bottom:8px;margin-bottom:10px}
+  .qyu-title{color:#d4af37;font-weight:bold;font-size:13px}
+  .qyu-badge{background:#241d08;color:#ffd700;border:1px solid #d4af37;font-size:11px;padding:2px 8px;border-radius:6px}
+  .qyu-aturan-box{background:#14120c;border:1px dashed #6e5718;border-radius:8px;padding:8px 10px;font-size:11px;color:#e2d19b;line-height:1.45;margin-bottom:10px}
+  .qyu-slider-box{margin:8px 0;font-size:12px}
+  .qyu-slider-box input[type="range"]{width:100%;accent-color:#d4af37;margin-top:6px}
+  .qyu-param-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .qyu-param-item{background:#141414;border:1px solid #2e2e2e;border-radius:8px;padding:6px 8px;font-size:11px}
+  .qyu-param-item label{display:block;color:#aaa;margin-bottom:4px}
+  .qyu-param-item input{width:100%;background:#080808;border:1px solid #5c4914;border-radius:5px;color:#ffd700;font-weight:bold;padding:4px 6px;font-size:12px;box-sizing:border-box}
+  .qyu-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  .qyu-btn{background:#1a1a1a;color:#ffd700;border:1px solid #8a6d1b;padding:10px 6px;border-radius:8px;font-size:11.5px;font-weight:bold;cursor:pointer}
+  .qyu-btn:active{background:#d4af37;color:#000}
+  .qyu-btn-salin{grid-column:span 2;background:#1c1910}
+  .qyu-btn-tambah{grid-column:span 2;background:#14281d;border-color:#2ecc71;color:#2ecc71}
+  .qyu-btn-stop{grid-column:span 2;background:#2b0f0f;border-color:#a83232;color:#ff6b6b}
+  .qyu-indikator{display:flex;justify-content:space-between;margin-top:12px;gap:6px}
+  .qyu-fase{flex:1;text-align:center;padding:6px 4px;border-radius:6px;background:#141414;border:1px solid #2a2a2a;font-size:11px;color:#777}
+  .qyu-fase.aktif{border-color:#ffd700;background:#2e2405;color:#ffd700;font-weight:bold}
+  .qyu-console{background:#050505;border:1px solid #292929;border-radius:8px;padding:8px;margin-top:10px;font-family:monospace;font-size:11px;color:#4ade80;max-height:130px;overflow-y:auto;white-space:pre-wrap}
 </style>
 
 <div id="panel-369-qyu">
   <div class="qyu-header">
-    <span class="qyu-title">⚡ HUKUM 369 QYU (+1 | 0 | -1)</span>
+    <span class="qyu-title">⚡ HUKUM ATURAN 369 QYU - LAB ZETA</span>
     <span class="qyu-badge" id="qyu-status-badge">SIAP</span>
   </div>
-
+  <div class="qyu-aturan-box">
+    <strong>3 DORONG (+1) | 6 DIAM (0) | 9 TAHAN (-1)</strong><br>
+    • Tahan: listrik = hambatan, gerak = rem, semesta = atom<br>
+    • Pola muter: 3+6=9, 9-6=3 (+1-2=-1, -1+2=+1, tengah 6/0)<br>
+    • Skala kecil biner 0&amp;1 cukup, skala besar wajib +1 0 -1
+  </div>
   <div class="qyu-slider-box">
-    <div style="display:flex; justify-content:space-between;">
+    <div style="display:flex;justify-content:space-between;">
       <span>Tenaga Dorong (VAL Aman):</span>
       <strong style="color:#ffd700;" id="qyu-val-label">200</strong>
     </div>
-    <input type="range" id="qyu-val-slider" min="0" max="255" value="200" 
-           oninput="document.getElementById('qyu-val-label').innerText = this.value">
+    <input type="range" id="qyu-val-slider" min="0" max="255" value="200" oninput="document.getElementById('qyu-val-label').innerText=this.value">
   </div>
-
+  <div class="qyu-param-grid">
+    <div class="qyu-param-item">
+      <label for="qyu-jeda-ms">Jeda 0 / Dead-Time (ms):</label>
+      <input type="number" id="qyu-jeda-ms" value="150" min="0" max="5000">
+    </div>
+    <div class="qyu-param-item">
+      <label for="qyu-batas-ampere">Batas Arus Aman (Ampere):</label>
+      <input type="number" id="qyu-batas-ampere" value="10" step="0.5" min="0.1" max="500">
+    </div>
+  </div>
   <div class="qyu-grid">
     <button class="qyu-btn" onclick="jalankan369QYU('MAJU_PRESISI')">▲ MAJU PRESISI (+1 → -1)</button>
     <button class="qyu-btn" onclick="jalankan369QYU('MUNDUR_PRESISI')">▼ MUNDUR PRESISI (-1 → +1)</button>
     <button class="qyu-btn" onclick="jalankan369QYU('SOFT_START')">⚡ SOFT START (9 → 6 → 3)</button>
-    <button class="qyu-btn" onclick="salinPerintahQYU()">📋 SALIN EXEC_ZETA</button>
+    <button class="qyu-btn" onclick="jalankan369QYU('MODE_BERAT')">🏋️ MODE BERAT (3 → 6 → 9)</button>
+    <button class="qyu-btn qyu-btn-salin" onclick="salinPerintahQYU()">📋 SALIN SKRIP EXEC_ZETA</button>
     <button class="qyu-btn qyu-btn-tambah" onclick="tambahKeUtamaDanPreset()">➕ TAMBAH KE PERINTAH & SIMPAN PRESET</button>
     <button class="qyu-btn qyu-btn-stop" onclick="jalankan369QYU('DIAM_TERKUNCI')">🛑 DIAM PRESISI / KUNCI (0)</button>
   </div>
-
   <div class="qyu-indikator">
     <div class="qyu-fase" id="ind-3">3 : DORONG (+1)</div>
     <div class="qyu-fase" id="ind-6">6 : DIAM (0)</div>
     <div class="qyu-fase" id="ind-9">9 : TAHAN (-1)</div>
   </div>
-
   <div class="qyu-console" id="qyu-log">Menunggu perintah aturan 369 QYU...</div>
 </div>
-
+<!-- === BAGIAN 2: LOGIKA MESIN 369 QYU === -->
 <script>
   let logTerakhirQYU = "";
 
-  // Otomatis memindahkan panel ini ke dalam kamar QYU jika ada
   window.addEventListener('DOMContentLoaded', () => {
     const panel = document.getElementById('panel-369-qyu');
-    const kamarQyu = document.querySelector('#qyu, #tab-qyu, #page-qyu, [data-tab="qyu"]');
-    if (panel && kamarQyu) {
-      kamarQyu.appendChild(panel);
-    }
+    const kamarTarget = document.querySelector('#qyu, #tab-qyu, #page-qyu, [data-tab="qyu"], #lab, #tab-lab');
+    if (panel && kamarTarget) kamarTarget.appendChild(panel);
   });
 
   function setIndikator369(fase) {
@@ -9297,6 +9218,8 @@ document.addEventListener("DOMContentLoaded", function() {
 
   function jalankan369QYU(pola) {
     const rawVal = parseInt(document.getElementById('qyu-val-slider').value) || 0;
+    const jedaMs = Math.max(0, parseInt(document.getElementById('qyu-jeda-ms').value) || 150);
+    const batasAmp = parseFloat(document.getElementById('qyu-batas-ampere').value) || 10;
     const dayaAman = Math.max(-255, Math.min(255, Math.abs(rawVal)));
     const dayaTahan = Math.round(dayaAman * 0.4);
     let urutan = [];
@@ -9304,42 +9227,43 @@ document.addEventListener("DOMContentLoaded", function() {
     if (pola === 'MAJU_PRESISI') {
       urutan = [
         { fase: 3, t: '+1', ket: 'DORONG MAJU', val: dayaAman, ms: 500 },
-        { fase: 6, t: '0',  ket: 'JEDA AMAN (DEAD-TIME)', val: 0, ms: 20 },
+        { fase: 6, t: '0',  ket: 'JEDA DEAD-TIME', val: 0, ms: jedaMs },
         { fase: 9, t: '-1', ket: 'TAHAN BERLAWANAN', val: -dayaTahan, ms: 80 },
-        { fase: 6, t: '0',  ket: 'DIAM PRESISI TERKUNCI', val: 0, ms: 0 }
+        { fase: 6, t: '0',  ket: 'DIAM PRESISI KUNCI', val: 0, ms: 0 }
       ];
     } else if (pola === 'MUNDUR_PRESISI') {
       urutan = [
         { fase: 3, t: '-1', ket: 'DORONG MUNDUR', val: -dayaAman, ms: 500 },
-        { fase: 6, t: '0',  ket: 'JEDA AMAN (DEAD-TIME)', val: 0, ms: 20 },
+        { fase: 6, t: '0',  ket: 'JEDA DEAD-TIME', val: 0, ms: jedaMs },
         { fase: 9, t: '+1', ket: 'TAHAN BELAKANG', val: dayaTahan, ms: 80 },
-        { fase: 6, t: '0',  ket: 'DIAM PRESISI TERKUNCI', val: 0, ms: 0 }
+        { fase: 6, t: '0',  ket: 'DIAM PRESISI KUNCI', val: 0, ms: 0 }
       ];
     } else if (pola === 'SOFT_START') {
       urutan = [
-        { fase: 9, t: '-1', ket: 'TAHAN AWAL (ANTI-LONJAK)', val: Math.round(dayaAman * 0.2), ms: 150 },
-        { fase: 6, t: '0',  ket: 'STABILISASI ARUS', val: Math.round(dayaAman * 0.5), ms: 150 },
+        { fase: 9, t: '-1', ket: 'TAHAN AWAL (ANTI-LONJAK)', val: Math.round(dayaAman * 0.25), ms: jedaMs },
+        { fase: 6, t: '0',  ket: 'STABILISASI TENGAH', val: Math.round(dayaAman * 0.55), ms: jedaMs },
         { fase: 3, t: '+1', ket: 'DORONG PENUH AMAN', val: dayaAman, ms: 500 }
       ];
-    } else {
+    } else if (pola === 'MODE_BERAT') {
       urutan = [
-        { fase: 6, t: '0', ket: 'DIAM PRESISI TERKUNCI', val: 0, ms: 0 }
+        { fase: 3, t: '+1', ket: 'DORONG DULU (TENAGA FULL)', val: dayaAman, ms: 600 },
+        { fase: 6, t: '0',  ket: 'TITIK TENGAH / JEDA', val: 0, ms: jedaMs },
+        { fase: 9, t: '-1', ket: 'TAHAN AKHIR (BEBAN BERAT)', val: -dayaAman, ms: 200 },
+        { fase: 6, t: '0',  ket: 'DIAM PRESISI KUNCI', val: 0, ms: 0 }
       ];
+    } else {
+      urutan = [{ fase: 6, t: '0', ket: 'DIAM PRESISI TERKUNCI', val: 0, ms: 0 }];
     }
 
-    const barisPerintah = urutan.map(u => 
-      `EXEC_ZETA|FASE:${u.fase}|T:${u.t}|VAL:${u.val}|MS:${u.ms} // ${u.ket}`
-    );
-
-    logTerakhirQYU = barisPerintah.join('\n');
+    const headerConfig = `// QYU_369_CONFIG | VAL_MAX:${dayaAman} | JEDA_0:${jedaMs}ms | MAX_ARUS:${batasAmp}A`;
+    const barisPerintah = urutan.map(u => `EXEC_ZETA|FASE:${u.fase}|T:${u.t}|VAL:${u.val}|MS:${u.ms}|IMAX:${batasAmp}A // ${u.ket}`);
+    logTerakhirQYU = headerConfig + '\n' + barisPerintah.join('\n');
     document.getElementById('qyu-log').innerText = logTerakhirQYU;
     document.getElementById('qyu-status-badge').innerText = pola;
 
     let delayTotal = 0;
-    urutan.forEach((step) => {
-      setTimeout(() => {
-        setIndikator369(step.fase);
-      }, delayTotal);
+    urutan.forEach(step => {
+      setTimeout(() => setIndikator369(step.fase), delayTotal);
       delayTotal += Math.max(step.ms, 250);
     });
   }
@@ -9351,10 +9275,7 @@ document.addEventListener("DOMContentLoaded", function() {
   }
 
   function tambahKeUtamaDanPreset() {
-    if (!logTerakhirQYU) {
-      jalankan369QYU('MAJU_PRESISI');
-    }
-
+    if (!logTerakhirQYU) jalankan369QYU('MAJU_PRESISI');
     const semuaTextarea = document.querySelectorAll('textarea');
     let kotakPerintah = null;
 
@@ -9363,9 +9284,7 @@ document.addEventListener("DOMContentLoaded", function() {
         kotakPerintah = ta;
       }
     });
-    if (!kotakPerintah && semuaTextarea.length > 0) {
-      kotakPerintah = semuaTextarea[0];
-    }
+    if (!kotakPerintah && semuaTextarea.length > 0) kotakPerintah = semuaTextarea[0];
 
     if (kotakPerintah) {
       kotakPerintah.value = logTerakhirQYU;
@@ -9374,21 +9293,17 @@ document.addEventListener("DOMContentLoaded", function() {
 
     const semuaTombol = document.querySelectorAll('button');
     semuaTombol.forEach(btn => {
-      if (btn.innerText.trim().toUpperCase().includes('SIMPAN') && !btn.innerText.includes('PRESET')) {
-        btn.click();
-      }
+      const teks = btn.innerText.trim().toUpperCase();
+      if (teks.includes('SIMPAN') && !teks.includes('PRESET')) btn.click();
     });
-
     semuaTombol.forEach(btn => {
-      if (btn.innerText.trim().toUpperCase().includes('UTAMA')) {
-        btn.click();
-      }
+      if (btn.innerText.trim().toUpperCase().includes('UTAMA')) btn.click();
     });
 
     document.getElementById('qyu-status-badge').innerText = "TERKIRIM KE UTAMA!";
   }
 </script>
-<!-- === AKHIR MODUL LENGKAP 369 QYU === -->
+<!-- === AKHIR MODUL 369 QYU === -->
 
   
 </body>
