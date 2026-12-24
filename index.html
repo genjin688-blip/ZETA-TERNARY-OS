@@ -9358,54 +9358,52 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
-          let modeTerakhir = "MAJU";
+                  let modeTerakhir = "MAJU";
         let terkunci = false;
 
-        // 1. Tangkap SEMUA klik tombol LAB 369 & TAMENG langsung dari teks tombolnya
+        // 1. Tangkap klik SEMUA 6 tombol mode di LAB 369 + tombol manual TAMENG
         document.addEventListener('click', function(e) {
             const btn = e.target.closest('button');
             if (!btn) return;
             const label = (btn.innerText || '').trim().toUpperCase();
 
-            // Jika klik tombol JEDA (0) - HEMAT
-            if (label.includes('JEDA (0)') || label.includes('JEDA') && label.includes('HEMAT')) {
+            if (label.includes('JEDA (0)') || (label.includes('JEDA') && label.includes('HEMAT'))) {
                 modeTerakhir = 'JEDA';
                 terkunci = false;
-                setTimeout(() => {
-                    tulisKotakSkrip('EXEC_ZETA|MODE:JEDA|T:0 // JEDA HEMAT');
-                }, 20);
+                setTimeout(() => tulisKotakSkrip('EXEC_ZETA|MODE:JEDA|T:0 // JEDA HEMAT'), 20);
                 return;
             }
 
-            // Jika klik tombol KUNCI (-1) - VETO
             if (label.includes('KUNCI (-1)') || (label.includes('KUNCI') && label.includes('VETO'))) {
                 modeTerakhir = 'KUNCI';
                 terkunci = true;
-                setTimeout(() => {
-                    tulisKotakSkrip('EXEC_ZETA|MODE:KUNCI|T:-1 // KUNCI TOTAL');
-                }, 20);
+                setTimeout(() => tulisKotakSkrip('EXEC_ZETA|MODE:KUNCI|T:-1 // KUNCI TOTAL'), 20);
                 return;
             }
 
-            // Jika klik tombol MAJU PRESISI
             if (label.includes('MAJU PRESISI')) {
                 modeTerakhir = 'MAJU';
-                setTimeout(() => {
-                    bersihkanSkripMajuMundur();
-                }, 20);
+                setTimeout(() => bersihkanSkripMajuMundur(), 20);
                 return;
             }
 
-            // Jika klik tombol MUNDUR PRESISI
             if (label.includes('MUNDUR PRESISI')) {
                 modeTerakhir = 'MUNDUR';
-                setTimeout(() => {
-                    bersihkanSkripMajuMundur();
-                }, 20);
+                setTimeout(() => bersihkanSkripMajuMundur(), 20);
                 return;
             }
 
-            // Jika klik tombol TAMENG manual (+1 / 0 / -1)
+            if (label.includes('SOFT START')) {
+                modeTerakhir = 'SOFT_START';
+                return;
+            }
+
+            if (label.includes('MODE BERAT')) {
+                modeTerakhir = 'MODE_BERAT';
+                return;
+            }
+
+            // Klik manual sakelar 6. TAMENG (+1 / 0 / -1)
             const barisTameng = btn.closest('div, li, tr');
             if (barisTameng && barisTameng.innerText && barisTameng.innerText.includes('6. TAMENG')) {
                 const val = btn.innerText.trim();
@@ -9414,7 +9412,6 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         }, true);
 
-        // Helper mencari kotak output skrip di LAB 369
         function tulisKotakSkrip(teksBaru) {
             if (typeof logTerakhirQYU !== 'undefined') logTerakhirQYU = teksBaru;
             document.querySelectorAll('pre, code, div, textarea').forEach(el => {
@@ -9426,7 +9423,6 @@ document.addEventListener("DOMContentLoaded", function() {
             });
         }
 
-        // Menghapus baris // QYU_369_CONFIG dan baris DIAM PRESISI KUNCI agar MAJU/MUNDUR hanya 3 baris
         function bersihkanSkripMajuMundur() {
             document.querySelectorAll('pre, code, div, textarea').forEach(el => {
                 const txt = (el.value !== undefined ? el.value : el.innerText) || '';
@@ -9450,7 +9446,6 @@ document.addEventListener("DOMContentLoaded", function() {
             });
         }
 
-        // Membaca nilai jenderal dari tombol yang berwarna kuning/emas aktif di tab QYU
         function bacaNilaiJenderal(namaJenderal) {
             let nilai = '0';
             document.querySelectorAll('div, li, tr').forEach(el => {
@@ -9471,7 +9466,6 @@ document.addEventListener("DOMContentLoaded", function() {
             return nilai;
         }
 
-        // Satu sumber kebenaran: menghitung ulang kartu GPU, CPU, dan pesan status KPU
         function hitungUlangTampilanKPU(pesanKustom) {
             const tameng = bacaNilaiJenderal('6. TAMENG');
             const gada = bacaNilaiJenderal('5. GADA');
@@ -9519,8 +9513,8 @@ document.addEventListener("DOMContentLoaded", function() {
             const tamengSaatIni = bacaNilaiJenderal('6. TAMENG');
             terkunci = (tamengSaatIni === '-1');
 
-            // Aturan keamanan: VETO hanya jika TAMENG=-1 saat EKSEKUSI dimulai
-            if (terkunci && (modeTerakhir === 'MAJU' || modeTerakhir === 'MUNDUR')) {
+            // Aturan keamanan: VETO hanya jika TAMENG=-1 saat EKSEKUSI mode gerak dimulai
+            if (terkunci && ['MAJU', 'MUNDUR', 'SOFT_START', 'MODE_BERAT'].includes(modeTerakhir)) {
                 hitungUlangTampilanKPU('DITOLAK: TAMENG terkunci (-1), buka manual dulu.');
                 return;
             }
@@ -9546,6 +9540,22 @@ document.addEventListener("DOMContentLoaded", function() {
                 aturSakelarJenderalSPU('TAMENG', '+1');
                 setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!'), 80);
 
+            } else if (modeTerakhir === 'SOFT_START') {
+                // Soft Start: dorong halus (+1) dengan pengaman penuh
+                terkunci = false;
+                aturSakelarJenderalSPU('BAYU', '+1');
+                aturSakelarJenderalSPU('GADA', '+1');
+                aturSakelarJenderalSPU('TAMENG', '+1');
+                setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: SOFT START aktif -> KPU mengalirkan listrik bertahap ke GPU & CPU!'), 80);
+
+            } else if (modeTerakhir === 'MODE_BERAT') {
+                // Mode Berat: dorong torsi penuh (+1)
+                terkunci = false;
+                aturSakelarJenderalSPU('BAYU', '+1');
+                aturSakelarJenderalSPU('GADA', '+1');
+                aturSakelarJenderalSPU('TAMENG', '+1');
+                setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: MODE BERAT aktif -> KPU mengalirkan daya penuh ke GPU & CPU!'), 80);
+
             } else {
                 // MAJU
                 terkunci = false;
@@ -9557,17 +9567,16 @@ document.addEventListener("DOMContentLoaded", function() {
         }
 
         function kirimKe6JenderalSPU() {
-            // Pindah ke tab QYU dulu
             document.querySelectorAll('button').forEach(btn => {
                 if (btn.innerText.trim().toUpperCase() === 'QYU') btn.click();
             });
-            // Jalankan sinkronisasi setelah tab QYU terbuka
             setTimeout(() => {
                 sinkronisasiKeSPU();
             }, 150);
         }
+  
 
-  </script>
+</script>
 <!-- === AKHIR MODUL 369 QYU === -->
 
   
