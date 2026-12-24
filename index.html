@@ -9462,7 +9462,8 @@ document.addEventListener("DOMContentLoaded", function() {
                 gpuTxt = 'VETO';
                 cpuTxt = 'VETO';
                 pesanDefault = 'KUNCI TAMENG (-1): KPU memutus listrik ke GPU & CPU';
-            } else if (tameng === '+1' && gada === '+1' && (bayu === '+1' || bayu === '-1')) {
+              } else if (tameng !== '-1' && gada === '+1' && bayu !== '0') {
+
                 gpuTxt = 'NYALA';
                 cpuTxt = 'NYALA';
                 pesanDefault = 'EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!';
