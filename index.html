@@ -9358,27 +9358,41 @@ document.addEventListener("DOMContentLoaded", function() {
     });
   }
 
-        function sinkronisasiKeSPU(fase, nilaiT, kunciPaksa = false, arahUtama = '+1') {
-    if (fase === 3) {
-      aturSakelarJenderalSPU('TAMENG', '+1');
-      aturSakelarJenderalSPU('BAYU', nilaiT);
-      aturSakelarJenderalSPU('GADA', '+1');
-    } else if (fase === 9) {
-      aturSakelarJenderalSPU('TAMENG', '+1');
-      aturSakelarJenderalSPU('BAYU', nilaiT);
-      aturSakelarJenderalSPU('GADA', '+1');
-    } else {
-      if (kunciPaksa) {
-        aturSakelarJenderalSPU('BAYU', '0');
-        aturSakelarJenderalSPU('GADA', '0');
-        aturSakelarJenderalSPU('TAMENG', '-1');
-      } else {
-        aturSakelarJenderalSPU('TAMENG', '+1');
-        aturSakelarJenderalSPU('GADA', '+1');
-        aturSakelarJenderalSPU('BAYU', arahUtama);
-      }
-    }
-  }
+                function sinkronisasiKeSPU(fase, nilaiT, kunciPaksa, arahUtama) {
+            if (fase === 3 || fase === 9) {
+                if (nilaiT === '0') {
+                    // MODE JEDA (0): BAYU 0, GADA 0, TAMENG 0 -> GPU & CPU MATI
+                    aturSakelarJenderalSPU('BAYU', '0');
+                    aturSakelarJenderalSPU('GADA', '0');
+                    aturSakelarJenderalSPU('TAMENG', '0');
+                } else if (nilaiT === '-1' || kunciPaksa) {
+                    // MODE VETO / KUNCI (-1)
+                    aturSakelarJenderalSPU('BAYU', '0');
+                    aturSakelarJenderalSPU('GADA', '0');
+                    aturSakelarJenderalSPU('TAMENG', '-1');
+                } else {
+                    // MODE EKSEKUSI PENUH (+1)
+                    aturSakelarJenderalSPU('TAMENG', '+1');
+                    aturSakelarJenderalSPU('BAYU', nilaiT);
+                    aturSakelarJenderalSPU('GADA', '+1');
+                }
+            } else {
+                if (kunciPaksa) {
+                    aturSakelarJenderalSPU('BAYU', '0');
+                    aturSakelarJenderalSPU('GADA', '0');
+                    aturSakelarJenderalSPU('TAMENG', '-1');
+                } else if (arahUtama === '0') {
+                    // JEDA pada fase lainnya
+                    aturSakelarJenderalSPU('BAYU', '0');
+                    aturSakelarJenderalSPU('GADA', '0');
+                    aturSakelarJenderalSPU('TAMENG', '0');
+                } else {
+                    aturSakelarJenderalSPU('TAMENG', '+1');
+                    aturSakelarJenderalSPU('GADA', '+1');
+                    aturSakelarJenderalSPU('BAYU', arahUtama);
+                }
+            }
+        }
 
   const jalankan369QYU_Asli = jalankan369QYU;
   jalankan369QYU = function(pola, pindahKeTabQyu = false) {
