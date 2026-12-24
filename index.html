@@ -9259,188 +9259,154 @@ document.addEventListener("DOMContentLoaded", function() {
     if (fase === 6) document.getElementById('ind-6').classList.add('aktif');
     if (fase === 9) document.getElementById('ind-9').classList.add('aktif');
   }
-
-  function jalankan369QYU(pola) {
-    const rawVal = parseInt(document.getElementById('qyu-val-slider').value) || 200;
-    const jedaMs = Math.max(0, parseInt(document.getElementById('qyu-jeda-ms').value) || 150);
-    const batasAmp = parseFloat(document.getElementById('qyu-batas-ampere').value) || 10;
-    const dayaAman = Math.max(-255, Math.min(255, Math.abs(rawVal)));
-    const dayaTahan = Math.round(dayaAman * 0.4);
-    let urutan = [];
-
-    if (pola === 'MAJU_PRESISI') {
-      urutan = [
-        { fase: 3, t: '+1', ket: 'DORONG MAJU', val: dayaAman, ms: 500 },
-        { fase: 6, t: '0',  ket: 'JEDA DEAD-TIME', val: 0, ms: jedaMs },
-        { fase: 9, t: '-1', ket: 'TAHAN BERLAWANAN', val: -dayaTahan, ms: 80 },
-        { fase: 6, t: '0',  ket: 'DIAM PRESISI KUNCI', val: 0, ms: 0 }
-      ];
-    } else if (pola === 'MUNDUR_PRESISI') {
-      urutan = [
-        { fase: 3, t: '-1', ket: 'DORONG MUNDUR', val: -dayaAman, ms: 500 },
-        { fase: 6, t: '0',  ket: 'JEDA DEAD-TIME', val: 0, ms: jedaMs },
-        { fase: 9, t: '+1', ket: 'TAHAN BELAKANG', val: dayaTahan, ms: 80 },
-        { fase: 6, t: '0',  ket: 'DIAM PRESISI KUNCI', val: 0, ms: 0 }
-      ];
-    } else if (pola === 'SOFT_START') {
-      urutan = [
-        { fase: 9, t: '-1', ket: 'TAHAN AWAL (ANTI-LONJAK)', val: Math.round(dayaAman * 0.25), ms: jedaMs },
-        { fase: 6, t: '0',  ket: 'STABILISASI TENGAH', val: Math.round(dayaAman * 0.55), ms: jedaMs },
-        { fase: 3, t: '+1', ket: 'DORONG PENUH AMAN', val: dayaAman, ms: 500 }
-      ];
-    } else if (pola === 'MODE_BERAT') {
-      urutan = [
-        { fase: 3, t: '+1', ket: 'DORONG DULU (TENAGA FULL)', val: dayaAman, ms: 600 },
-        { fase: 6, t: '0',  ket: 'TITIK TENGAH / JEDA', val: 0, ms: jedaMs },
-        { fase: 9, t: '-1', ket: 'TAHAN AKHIR (BEBAN BERAT)', val: -dayaAman, ms: 200 },
-        { fase: 6, t: '0',  ket: 'DIAM PRESISI KUNCI', val: 0, ms: 0 }
-      ];
-    } else {
-      urutan = [{ fase: 6, t: '0', ket: 'DIAM PRESISI TERKUNCI', val: 0, ms: 0 }];
-    }
-
-    const headerConfig = `// QYU_369_CONFIG | VAL_MAX:${dayaAman} | JEDA_0:${jedaMs}ms | MAX_ARUS:${batasAmp}A`;
-    const barisPerintah = urutan.map(u => `EXEC_ZETA|FASE:${u.fase}|T:${u.t}|VAL:${u.val}|MS:${u.ms}|IMAX:${batasAmp}A // ${u.ket}`);
-    logTerakhirQYU = headerConfig + '\n' + barisPerintah.join('\n');
-    document.getElementById('qyu-log').innerText = logTerakhirQYU;
-    document.getElementById('qyu-status-badge').innerText = pola;
-
-    let delayTotal = 0;
-    urutan.forEach(step => {
-      setTimeout(() => setIndikator369(step.fase), delayTotal);
-      delayTotal += Math.max(step.ms, 250);
-    });
-  }
-
-  function salinPerintahQYU() {
-    if (!logTerakhirQYU) return;
-    navigator.clipboard.writeText(logTerakhirQYU);
-    document.getElementById('qyu-status-badge').innerText = "TERSALIN!";
-  }
-
-  function tambahKeUtamaDanPreset() {
-    if (!logTerakhirQYU) jalankan369QYU('MAJU_PRESISI');
-    const semuaTextarea = document.querySelectorAll('textarea');
-    let kotakPerintah = null;
-
-    semuaTextarea.forEach(ta => {
-      if (ta.value.includes('INIT QYU_CORE') || ta.placeholder.includes('Perintah') || ta.id.toLowerCase().includes('perintah') || ta.id.toLowerCase().includes('cmd')) {
-        kotakPerintah = ta;
-      }
-    });
-    if (!kotakPerintah && semuaTextarea.length > 0) kotakPerintah = semuaTextarea[0];
-
-    if (kotakPerintah) {
-      kotakPerintah.value = logTerakhirQYU;
-      kotakPerintah.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-
-    const semuaTombol = document.querySelectorAll('button');
-    semuaTombol.forEach(btn => {
-      const teks = btn.innerText.trim().toUpperCase();
-      if (teks.includes('SIMPAN') && !teks.includes('PRESET')) btn.click();
-    });
-    semuaTombol.forEach(btn => {
-      if (btn.innerText.trim().toUpperCase().includes('UTAMA')) btn.click();
-    });
-
-    document.getElementById('qyu-status-badge').innerText = "TERKIRIM KE UTAMA!";
-  }
-    // === TAMBAHAN JEMBATAN OTOMATIS KE 6 JENDERAL SPU ===
-  function aturSakelarJenderalSPU(namaJenderal, nilaiTernary) {
-    const targetTeks = nilaiTernary === 1 ? '+1' : nilaiTernary.toString();
-    document.querySelectorAll('div, li, tr, section').forEach(blok => {
-      if (blok.innerText && blok.innerText.toUpperCase().includes(namaJenderal.toUpperCase()) && blok.innerText.length < 180) {
-        blok.querySelectorAll('button').forEach(btn => {
-          if (btn.innerText.trim() === targetTeks) btn.click();
-        });
-      }
-    });
-  }
-
-                  let modeTerakhir = "MAJU";
+        let modeTerakhir = "MAJU";
         let terkunci = false;
 
-        // 1. Tangkap klik SEMUA 6 tombol mode di LAB 369 + tombol manual TAMENG
+        function jalankan369QYU(pola) {
+            const rawVal = parseInt(document.getElementById('qyu-val-aman')?.value || '200', 10);
+            const jedaMs = Math.max(0, parseInt(document.getElementById('qyu-jeda-ms')?.value || '150', 10));
+            const batasAmp = parseFloat(document.getElementById('qyu-batas-amp')?.value || '10');
+            const dayaAman = Math.max(-255, Math.min(255, rawVal));
+            const dayaTahan = Math.round(dayaAman * 0.4);
+            let urutan = [];
+
+            if (pola === 'MAJU_PRESISI') {
+                modeTerakhir = 'MAJU';
+                urutan = [
+                    { fase: 3, t: '+1', val: dayaAman, ms: 500, ket: 'DORONG MAJU' },
+                    { fase: 6, t: '0',  val: 0,        ms: jedaMs, ket: 'JEDA DEAD-TIME' },
+                    { fase: 9, t: '-1', val: -dayaTahan, ms: 80, ket: 'TAHAN BERLAWANAN' }
+                ];
+            } else if (pola === 'MUNDUR_PRESISI') {
+                modeTerakhir = 'MUNDUR';
+                urutan = [
+                    { fase: 3, t: '-1', val: -dayaAman, ms: 500, ket: 'DORONG MUNDUR' },
+                    { fase: 6, t: '0',  val: 0,         ms: jedaMs, ket: 'JEDA DEAD-TIME' },
+                    { fase: 9, t: '+1', val: dayaTahan, ms: 80, ket: 'TAHAN BERLAWANAN' }
+                ];
+            } else if (pola === 'SOFT_START') {
+                modeTerakhir = 'SOFT_START';
+                urutan = [
+                    { fase: 9, t: '-1', val: -dayaTahan, ms: 120, ket: 'TAHAN AWAL' },
+                    { fase: 6, t: '0',  val: 0,          ms: jedaMs, ket: 'STABILISASI NOL' },
+                    { fase: 3, t: '+1', val: dayaAman,   ms: 600, ket: 'DORONG PENUH' }
+                ];
+            } else if (pola === 'MODE_BERAT') {
+                modeTerakhir = 'MODE_BERAT';
+                urutan = [
+                    { fase: 3, t: '+1', val: dayaAman,   ms: 700, ket: 'DORONG DULU' },
+                    { fase: 6, t: '0',  val: 0,          ms: jedaMs, ket: 'TITIK TENGAH' },
+                    { fase: 9, t: '-1', val: -dayaTahan, ms: 100, ket: 'TAHAN AKHIR' }
+                ];
+            } else if (pola === 'JEDA') {
+                modeTerakhir = 'JEDA';
+                terkunci = false;
+                logTerakhirQYU = 'EXEC_ZETA|MODE:JEDA|T:0 // JEDA HEMAT';
+                const logEl = document.getElementById('qyu-log');
+                const badgeEl = document.getElementById('qyu-status-badge');
+                if (logEl) logEl.innerText = logTerakhirQYU;
+                if (badgeEl) badgeEl.innerText = 'JEDA';
+                setIndikator369(6);
+                return;
+            } else if (pola === 'KUNCI') {
+                modeTerakhir = 'KUNCI';
+                terkunci = true;
+                logTerakhirQYU = 'EXEC_ZETA|MODE:KUNCI|T:-1 // KUNCI TOTAL';
+                const logEl = document.getElementById('qyu-log');
+                const badgeEl = document.getElementById('qyu-status-badge');
+                if (logEl) logEl.innerText = logTerakhirQYU;
+                if (badgeEl) badgeEl.innerText = 'KUNCI';
+                setIndikator369(9);
+                return;
+            } else {
+                urutan = [{ fase: 6, t: '0', val: 0, ms: 0, ket: 'DIAM' }];
+            }
+
+            const barisPerintah = urutan.map(u => `EXEC_ZETA|FASE:${u.fase}|T:${u.t}|VAL:${u.val}|MS:${u.ms}|IMAX:${batasAmp}A // ${u.ket}`).join('\n');
+            logTerakhirQYU = barisPerintah;
+            const logEl = document.getElementById('qyu-log');
+            const badgeEl = document.getElementById('qyu-status-badge');
+            if (logEl) logEl.innerText = logTerakhirQYU;
+            if (badgeEl) badgeEl.innerText = modeTerakhir;
+
+            let delayTotal = 0;
+            urutan.forEach(step => {
+                setTimeout(() => setIndikator369(step.fase), delayTotal);
+                delayTotal += Math.max(step.ms, 250);
+            });
+        }
+
+        function salinPerintahQYU() {
+            if (!logTerakhirQYU) return;
+            navigator.clipboard.writeText(logTerakhirQYU);
+            const badgeEl = document.getElementById('qyu-status-badge');
+            if (badgeEl) badgeEl.innerText = 'TERSALIN';
+        }
+
+        function tambahKeUtamaDanPreset() {
+            if (!logTerakhirQYU) jalankan369QYU('MAJU_PRESISI');
+            const semuaTextarea = document.querySelectorAll('textarea');
+            let kotakPerintah = null;
+
+            semuaTextarea.forEach(ta => {
+                if (ta.value.includes('INIT QYU_CORE')) {
+                    kotakPerintah = ta;
+                }
+            });
+            if (!kotakPerintah && semuaTextarea.length > 0) kotakPerintah = semuaTextarea[0];
+
+            if (kotakPerintah) {
+                kotakPerintah.value = logTerakhirQYU;
+                kotakPerintah.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+
+            const semuaTombol = document.querySelectorAll('button');
+            semuaTombol.forEach(btn => {
+                const teks = btn.innerText.trim().toUpperCase();
+                if (teks.includes('SIMPAN') && !teks.includes('PRESET')) btn.click();
+            });
+            semuaTombol.forEach(btn => {
+                if (btn.innerText.trim().toUpperCase() === 'UTAMA') btn.click();
+            });
+
+            const badgeEl = document.getElementById('qyu-status-badge');
+            if (badgeEl) badgeEl.innerText = 'TERKIRIM';
+        }
         document.addEventListener('click', function(e) {
             const btn = e.target.closest('button');
             if (!btn) return;
             const label = (btn.innerText || '').trim().toUpperCase();
 
             if (label.includes('JEDA (0)') || (label.includes('JEDA') && label.includes('HEMAT'))) {
-                modeTerakhir = 'JEDA';
-                terkunci = false;
-                setTimeout(() => tulisKotakSkrip('EXEC_ZETA|MODE:JEDA|T:0 // JEDA HEMAT'), 20);
+                e.stopImmediatePropagation();
+                jalankan369QYU('JEDA');
                 return;
             }
-
             if (label.includes('KUNCI (-1)') || (label.includes('KUNCI') && label.includes('VETO'))) {
-                modeTerakhir = 'KUNCI';
-                terkunci = true;
-                setTimeout(() => tulisKotakSkrip('EXEC_ZETA|MODE:KUNCI|T:-1 // KUNCI TOTAL'), 20);
+                e.stopImmediatePropagation();
+                jalankan369QYU('KUNCI');
                 return;
             }
 
-            if (label.includes('MAJU PRESISI')) {
-                modeTerakhir = 'MAJU';
-                setTimeout(() => bersihkanSkripMajuMundur(), 20);
-                return;
-            }
-
-            if (label.includes('MUNDUR PRESISI')) {
-                modeTerakhir = 'MUNDUR';
-                setTimeout(() => bersihkanSkripMajuMundur(), 20);
-                return;
-            }
-
-            if (label.includes('SOFT START')) {
-                modeTerakhir = 'SOFT_START';
-                return;
-            }
-
-            if (label.includes('MODE BERAT')) {
-                modeTerakhir = 'MODE_BERAT';
-                return;
-            }
-
-            // Klik manual sakelar 6. TAMENG (+1 / 0 / -1)
             const barisTameng = btn.closest('div, li, tr');
             if (barisTameng && barisTameng.innerText && barisTameng.innerText.includes('6. TAMENG')) {
                 const val = btn.innerText.trim();
                 terkunci = (val === '-1');
-                setTimeout(() => hitungUlangTampilanKPU(), 50);
+                setTimeout(() => hitungUlangTampilanKPU(), 60);
             }
         }, true);
 
-        function tulisKotakSkrip(teksBaru) {
-            if (typeof logTerakhirQYU !== 'undefined') logTerakhirQYU = teksBaru;
-            document.querySelectorAll('pre, code, div, textarea').forEach(el => {
-                const txt = (el.value !== undefined ? el.value : el.innerText) || '';
-                if (txt.includes('EXEC_ZETA') && txt.length < 1500 && !el.querySelector('button')) {
-                    if (el.value !== undefined) el.value = teksBaru;
-                    else el.innerText = teksBaru;
-                }
-            });
-        }
-
-        function bersihkanSkripMajuMundur() {
-            document.querySelectorAll('pre, code, div, textarea').forEach(el => {
-                const txt = (el.value !== undefined ? el.value : el.innerText) || '';
-                if (txt.includes('EXEC_ZETA') && txt.length < 1500 && !el.querySelector('button')) {
-                    const barisBersih = txt
-                        .split('\n')
-                        .map(b => b.trim())
-                        .filter(b =>
-                            b.startsWith('EXEC_ZETA') &&
-                            !b.toUpperCase().includes('DIAM PRESISI KUNCI') &&
-                            !b.toUpperCase().includes('DIAM PRESISI TERKUNCI')
-                        )
-                        .slice(0, 3)
-                        .join('\n');
-                    if (barisBersih) {
-                        if (el.value !== undefined) el.value = barisBersih;
-                        else el.innerText = barisBersih;
-                        if (typeof logTerakhirQYU !== 'undefined') logTerakhirQYU = barisBersih;
+        function aturSakelarJenderalSPU(namaJenderal, nilaiStr) {
+            const target = String(nilaiStr).trim();
+            document.querySelectorAll('div, li, tr, section').forEach(blok => {
+                if (blok.innerText && blok.innerText.toUpperCase().includes(namaJenderal.toUpperCase())) {
+                    const tombol3 = blok.querySelectorAll('button');
+                    if (tombol3.length === 3) {
+                        tombol3.forEach(btn => {
+                            if (btn.innerText.trim() === target) {
+                                btn.click();
+                            }
+                        });
                     }
                 }
             });
@@ -9448,19 +9414,22 @@ document.addEventListener("DOMContentLoaded", function() {
 
         function bacaNilaiJenderal(namaJenderal) {
             let nilai = '0';
-            document.querySelectorAll('div, li, tr').forEach(el => {
-                if (el.innerText && el.innerText.includes(namaJenderal) && el.querySelectorAll('button').length === 3) {
-                    el.querySelectorAll('button').forEach(btn => {
-                        const cs = window.getComputedStyle(btn);
-                        const bg = cs.backgroundColor;
-                        if (
-                            btn.classList.contains('active') ||
-                            btn.classList.contains('aktif') ||
-                            (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' && !bg.includes('30, 41, 59') && !bg.includes('15, 23, 42') && !bg.includes('39, 39, 42') && !bg.includes('24, 24, 27'))
-                        ) {
-                            nilai = btn.innerText.trim();
-                        }
-                    });
+            document.querySelectorAll('div, li, tr, section').forEach(el => {
+                if (el.innerText && el.innerText.includes(namaJenderal)) {
+                    const tombol3 = el.querySelectorAll('button');
+                    if (tombol3.length === 3) {
+                        tombol3.forEach(btn => {
+                            const cs = window.getComputedStyle(btn);
+                            const bg = cs.backgroundColor;
+                            if (
+                                btn.classList.contains('active') ||
+                                btn.classList.contains('aktif') ||
+                                (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' && !bg.includes('30, 41, 59') && !bg.includes('15, 23, 42') && !bg.includes('39, 39, 42') && !bg.includes('24, 24, 27'))
+                            ) {
+                                nilai = btn.innerText.trim();
+                            }
+                        });
+                    }
                 }
             });
             return nilai;
@@ -9492,9 +9461,9 @@ document.addEventListener("DOMContentLoaded", function() {
             document.querySelectorAll('div, span, p, button').forEach(el => {
                 const t = (el.innerText || '').trim();
                 if (t.startsWith('GPU (6)') && el.innerHTML.includes('<br>')) {
-                    el.innerHTML = `GPU (6)<br>${gpuTxt}`;
+                    el.innerHTML = 'GPU (6)<br>' + gpuTxt;
                 } else if (t.startsWith('CPU (5)') && el.innerHTML.includes('<br>')) {
-                    el.innerHTML = `CPU (5)<br>${cpuTxt}`;
+                    el.innerHTML = 'CPU (5)<br>' + cpuTxt;
                 } else if (
                     !el.querySelector('div, button') && (
                         t.startsWith('EKSEKUSI PENUH:') ||
@@ -9509,71 +9478,51 @@ document.addEventListener("DOMContentLoaded", function() {
             });
         }
 
-        function sinkronisasiKeSPU() {
-            const tamengSaatIni = bacaNilaiJenderal('6. TAMENG');
-            terkunci = (tamengSaatIni === '-1');
-
-            // Aturan keamanan: VETO hanya jika TAMENG=-1 saat EKSEKUSI mode gerak dimulai
-            if (terkunci && ['MAJU', 'MUNDUR', 'SOFT_START', 'MODE_BERAT'].includes(modeTerakhir)) {
-                hitungUlangTampilanKPU('DITOLAK: TAMENG terkunci (-1), buka manual dulu.');
-                return;
-            }
-
-            if (modeTerakhir === 'JEDA') {
-                terkunci = false;
-                aturSakelarJenderalSPU('BAYU', '0');
-                aturSakelarJenderalSPU('GADA', '0');
-                aturSakelarJenderalSPU('TAMENG', '0');
-                setTimeout(() => hitungUlangTampilanKPU('JEDA HEMAT: GPU & CPU mati (0), siap gerak lagi'), 80);
-
-            } else if (modeTerakhir === 'KUNCI') {
-                terkunci = true;
-                aturSakelarJenderalSPU('BAYU', '0');
-                aturSakelarJenderalSPU('GADA', '0');
-                aturSakelarJenderalSPU('TAMENG', '-1');
-                setTimeout(() => hitungUlangTampilanKPU('KUNCI TAMENG (-1): KPU memutus listrik ke GPU & CPU'), 80);
-
-            } else if (modeTerakhir === 'MUNDUR') {
-                terkunci = false;
-                aturSakelarJenderalSPU('BAYU', '-1');
-                aturSakelarJenderalSPU('GADA', '+1');
-                aturSakelarJenderalSPU('TAMENG', '+1');
-                setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!'), 80);
-
-            } else if (modeTerakhir === 'SOFT_START') {
-                // Soft Start: dorong halus (+1) dengan pengaman penuh
-                terkunci = false;
-                aturSakelarJenderalSPU('BAYU', '+1');
-                aturSakelarJenderalSPU('GADA', '+1');
-                aturSakelarJenderalSPU('TAMENG', '+1');
-                setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: SOFT START aktif -> KPU mengalirkan listrik bertahap ke GPU & CPU!'), 80);
-
-            } else if (modeTerakhir === 'MODE_BERAT') {
-                // Mode Berat: dorong torsi penuh (+1)
-                terkunci = false;
-                aturSakelarJenderalSPU('BAYU', '+1');
-                aturSakelarJenderalSPU('GADA', '+1');
-                aturSakelarJenderalSPU('TAMENG', '+1');
-                setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: MODE BERAT aktif -> KPU mengalirkan daya penuh ke GPU & CPU!'), 80);
-
-            } else {
-                // MAJU
-                terkunci = false;
-                aturSakelarJenderalSPU('BAYU', '+1');
-                aturSakelarJenderalSPU('GADA', '+1');
-                aturSakelarJenderalSPU('TAMENG', '+1');
-                setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!'), 80);
-            }
-        }
-
         function kirimKe6JenderalSPU() {
             document.querySelectorAll('button').forEach(btn => {
                 if (btn.innerText.trim().toUpperCase() === 'QYU') btn.click();
             });
+
             setTimeout(() => {
-                sinkronisasiKeSPU();
-            }, 150);
+                const tamengSaatIni = bacaNilaiJenderal('6. TAMENG');
+                terkunci = (tamengSaatIni === '-1');
+
+                if (terkunci && ['MAJU', 'MUNDUR', 'SOFT_START', 'MODE_BERAT'].includes(modeTerakhir)) {
+                    hitungUlangTampilanKPU('DITOLAK: TAMENG terkunci (-1), buka manual dulu.');
+                    return;
+                }
+
+                if (modeTerakhir === 'JEDA') {
+                    terkunci = false;
+                    aturSakelarJenderalSPU('3. BAYU', '0');
+                    aturSakelarJenderalSPU('5. GADA', '0');
+                    aturSakelarJenderalSPU('6. TAMENG', '0');
+                    setTimeout(() => hitungUlangTampilanKPU('JEDA HEMAT: GPU & CPU mati (0), siap gerak lagi'), 100);
+
+                } else if (modeTerakhir === 'KUNCI') {
+                    terkunci = true;
+                    aturSakelarJenderalSPU('3. BAYU', '0');
+                    aturSakelarJenderalSPU('5. GADA', '0');
+                    aturSakelarJenderalSPU('6. TAMENG', '-1');
+                    setTimeout(() => hitungUlangTampilanKPU('KUNCI TAMENG (-1): KPU memutus listrik ke GPU & CPU'), 100);
+
+                } else if (modeTerakhir === 'MUNDUR') {
+                    terkunci = false;
+                    aturSakelarJenderalSPU('3. BAYU', '-1');
+                    aturSakelarJenderalSPU('5. GADA', '+1');
+                    aturSakelarJenderalSPU('6. TAMENG', '+1');
+                    setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!'), 100);
+
+                } else {
+                    terkunci = false;
+                    aturSakelarJenderalSPU('3. BAYU', '+1');
+                    aturSakelarJenderalSPU('5. GADA', '+1');
+                    aturSakelarJenderalSPU('6. TAMENG', '+1');
+                    setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!'), 100);
+                }
+            }, 180);
         }
+
   
 
 </script>
