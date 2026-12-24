@@ -9468,12 +9468,33 @@ document.addEventListener("DOMContentLoaded", function() {
                 aturSakelarJenderalSPU('TAMENG', '+1'); aturSakelarJenderalSPU('NETRA', '+1'); aturSakelarJenderalSPU('SWARA', '+1'); aturSakelarJenderalSPU('DUTA', '+1');
                 setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!'), 30);
 
-            } else {
-                terkunci = false;
-                aturSakelarJenderalSPU('BAYU', '+1');
-                aturSakelarJenderalSPU('GADA', '+1');
-                aturSakelarJenderalSPU('TAMENG', '+1'); aturSakelarJenderalSPU('NETRA', '+1'); aturSakelarJenderalSPU('SWARA', '+1'); aturSakelarJenderalSPU('DUTA', '+1');
-                setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!'), 30);
+            } else if (modeTerakhir === 'MAJU') {
+  terkunci = false;
+  aturSakelarJenderalSPU('TAMENG', '+1');
+  aturSakelarJenderalSPU('BAYU', '+1');
+  aturSakelarJenderalSPU('GADA', '+1');
+  setTimeout(() => hitungUlangTampilanKPU('MAJU PRESISI: T:+1 DORONG MAJU'), 50);
+  setTimeout(() => {
+    aturSakelarJenderalSPU('BAYU', '0');
+    aturSakelarJenderalSPU('GADA', '0');
+    hitungUlangTampilanKPU('MAJU PRESISI: T:0 JEDA');
+  }, 900);
+  setTimeout(() => {
+    aturSakelarJenderalSPU('BAYU', '-1');
+    aturSakelarJenderalSPU('GADA', '-1');
+    hitungUlangTampilanKPU('MAJU PRESISI: T:-1 TAHAN');
+  }, 1800);
+  setTimeout(() => {
+    aturSakelarJenderalSPU('BAYU', '0');
+    aturSakelarJenderalSPU('GADA', '0');
+    hitungUlangTampilanKPU('MAJU PRESISI SELESAI: T:0 DIAM PRESISI');
+  }, 2700);
+} else {
+  terkunci = false;
+  aturSakelarJenderalSPU('BAYU', '+1');
+  aturSakelarJenderalSPU('GADA', '+1');
+  aturSakelarJenderalSPU('TAMENG', '+1');
+  setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI SELESAI'), 50);
             }
         }
         const jalankan369QYU_Asli = jalankan369QYU;
