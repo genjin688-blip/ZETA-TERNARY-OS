@@ -3251,6 +3251,8 @@ if (boxMatriks) {
     { id: 'gada',   nama: '5. GADA (Eksekusi)',    ket: 'Perintah Utama', val: 0 },
     { id: 'tameng', nama: '6. TAMENG (Safeguard)', ket: '-1 = KUNCI TOTAL', val: 1 }
   ];
+  window.daftarJenderal = daftarJenderal;
+
   let noiseAktif = false;
 
   const wadahList = document.getElementById('listJenderalQyu');
@@ -3272,9 +3274,11 @@ if (boxMatriks) {
   });
 
   window.setJenderalQyu = function(idx, val) {
-    daftarJenderal[idx].val = val;
-    updateSimulasiQyu();
-  };
+  daftarJenderal[idx].val = val;
+  updateSimulasiQyu();
+  if (typeof hitungUlangTampilanKPU === 'function') hitungUlangTampilanKPU();
+};
+
 
   window.toggleNoiseKpu = function() {
     noiseAktif = !noiseAktif;
@@ -9478,50 +9482,50 @@ document.addEventListener("DOMContentLoaded", function() {
             });
         }
 
-        function kirimKe6JenderalSPU() {
-            document.querySelectorAll('button').forEach(btn => {
-                if (btn.innerText.trim().toUpperCase() === 'QYU') btn.click();
-            });
+      function kirimKe6JenderalSPU() {
+  document.querySelectorAll('button').forEach(btn => {
+    if (btn.innerText.toUpperCase().includes('QYU')) btn.click();
+  });
 
-            setTimeout(() => {
-                const tamengSaatIni = bacaNilaiJenderal('6. TAMENG');
-                terkunci = (tamengSaatIni === '-1');
+  const setJenderal = (kode, valStr) => {
+    if (Array.isArray(window.daftarJenderal) && typeof window.setJenderalQyu === 'function') {
+      const idx = window.daftarJenderal.findIndex(j => j.nama.startsWith(kode));
+      if (idx !== -1) return window.setJenderalQyu(idx, parseInt(valStr, 10));
+    }
+    aturSakelarJenderalSPU(kode, valStr);
+  };
 
-                if (terkunci && ['MAJU', 'MUNDUR', 'SOFT_START', 'MODE_BERAT'].includes(modeTerakhir)) {
-                    hitungUlangTampilanKPU('DITOLAK: TAMENG terkunci (-1), buka manual dulu.');
-                    return;
-                }
+  setTimeout(() => {
+    const t = Array.isArray(window.daftarJenderal) && window.daftarJenderal.find(j => j.id === 'tameng');
+    const tamengSaatIni = t ? String(t.val) : bacaNilaiJenderal('6. TAMENG');
+    terkunci = (tamengSaatIni === '-1');
 
-                if (modeTerakhir === 'JEDA') {
-                    terkunci = false;
-                    aturSakelarJenderalSPU('3. BAYU', '0');
-                    aturSakelarJenderalSPU('5. GADA', '0');
-                    aturSakelarJenderalSPU('6. TAMENG', '0');
-                    setTimeout(() => hitungUlangTampilanKPU('JEDA HEMAT: GPU & CPU mati (0), siap gerak lagi'), 100);
+    if (terkunci && ['MAJU', 'MUNDUR', 'SOFT_START', 'MODE_BERAT'].includes(modeTerakhir)) {
+      hitungUlangTampilanKPU('DITOLAK: TAMENG terkunci (-1), buka manual dulu.');
+      return;
+    }
 
-                } else if (modeTerakhir === 'KUNCI') {
-                    terkunci = true;
-                    aturSakelarJenderalSPU('3. BAYU', '0');
-                    aturSakelarJenderalSPU('5. GADA', '0');
-                    aturSakelarJenderalSPU('6. TAMENG', '-1');
-                    setTimeout(() => hitungUlangTampilanKPU('KUNCI TAMENG (-1): KPU memutus listrik ke GPU & CPU'), 100);
+    if (modeTerakhir === 'JEDA') {
+      terkunci = false;
+      setJenderal('3. BAYU', '0'); setJenderal('5. GADA', '0'); setJenderal('6. TAMENG', '0');
+      setTimeout(() => hitungUlangTampilanKPU('JEDA HEMAT: GPU & CPU mati (0), siap gerak lagi'), 100);
+    } else if (modeTerakhir === 'KUNCI') {
+      terkunci = true;
+      setJenderal('3. BAYU', '0'); setJenderal('5. GADA', '0'); setJenderal('6. TAMENG', '-1');
+      setTimeout(() => hitungUlangTampilanKPU('KUNCI TAMENG (-1): KPU memutus listrik ke GPU & CPU'), 100);
+    } else if (modeTerakhir === 'MUNDUR') {
+      terkunci = false;
+      setJenderal('3. BAYU', '-1'); setJenderal('5. GADA', '+1'); setJenderal('6. TAMENG', '0');
+      setTimeout(() => hitungUlangTampilanKPU(), 100);
+    } else {
+      terkunci = false;
+      setJenderal('3. BAYU', '+1'); setJenderal('5. GADA', '+1'); setJenderal('6. TAMENG', '0');
+      setTimeout(() => hitungUlangTampilanKPU(), 100);
+    }
+  }, 180);
+}
 
-                } else if (modeTerakhir === 'MUNDUR') {
-                    terkunci = false;
-                    aturSakelarJenderalSPU('3. BAYU', '-1');
-                    aturSakelarJenderalSPU('5. GADA', '+1');
-                    aturSakelarJenderalSPU('6. TAMENG', '+1');
-                    setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!'), 100);
 
-                } else {
-                    terkunci = false;
-                    aturSakelarJenderalSPU('3. BAYU', '+1');
-                    aturSakelarJenderalSPU('5. GADA', '+1');
-                    aturSakelarJenderalSPU('6. TAMENG', '+1');
-                    setTimeout(() => hitungUlangTampilanKPU('EKSEKUSI PENUH: SPU aktif -> KPU mengalirkan listrik penuh ke GPU & CPU!'), 100);
-                }
-            }, 180);
-        }
 
   // === OVERRIDE PAKSA LAB 369 & 6 JENDERAL SPU ===
 window.modeTerakhir = window.modeTerakhir || "MAJU";
