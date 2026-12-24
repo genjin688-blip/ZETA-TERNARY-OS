@@ -9348,7 +9348,7 @@ document.addEventListener("DOMContentLoaded", function() {
   }
     // === TAMBAHAN JEMBATAN OTOMATIS KE 6 JENDERAL SPU ===
   function aturSakelarJenderalSPU(namaJenderal, nilaiTernary) {
-    const targetTeks = nilaiTernary.toString().trim();
+    const targetTeks = nilaiTernary === 1 ? '+1' : nilaiTernary.toString();
     document.querySelectorAll('div, li, tr, section').forEach(blok => {
       if (blok.innerText && blok.innerText.toUpperCase().includes(namaJenderal.toUpperCase()) && blok.innerText.length < 180) {
         blok.querySelectorAll('button').forEach(btn => {
