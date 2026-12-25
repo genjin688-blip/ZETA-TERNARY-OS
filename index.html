@@ -10125,5 +10125,39 @@ window.zetaCocok=function(teks,kunci){
   });
 };
 </script>
+
+  <script>
+document.addEventListener('click',function(e){
+  if(!e.target.closest || !e.target.closest('#btnPahamiKalimat')) return;
+  let input=document.querySelector('[id^="inputKalimat"]');
+  if(!input) return;
+  let teks=input.value.trim();
+  let m=teks.match(/^(.+?)\s+(?:itu\s+)?adalah\s+(.+)$/i);
+  if(!m) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+  e.stopImmediatePropagation();
+
+  let bank=[];
+  try{bank=JSON.parse(localStorage.getItem('ZETA_BELAJAR')||'[]')}catch(err){}
+  let nama=m[1].trim();
+  let isi=m[2].trim();
+  bank=bank.filter(x=>x.tanya.toLowerCase()!==nama.toLowerCase());
+  bank.push({tanya:nama,jawab:nama+' adalah '+isi});
+  bank.push({tanya:'apa itu '+nama,jawab:nama+' adalah '+isi});
+  localStorage.setItem('ZETA_BELAJAR',JSON.stringify(bank));
+
+  let d=document.getElementById('zetaJawabanBelajar');
+  if(!d){
+    d=document.createElement('div');
+    d.id='zetaJawabanBelajar';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#121417;color:#fff;border:1.5px solid #f59e0b;border-radius:10px;padding:12px;font-size:16px;white-space:pre-wrap';
+    document.body.appendChild(d);
+  }
+  d.textContent='Kesimpen Qyu: '+nama+' adalah '+isi;
+  input.value='';
+},true);
+</script>
 </body>
 </html>
