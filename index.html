@@ -9911,18 +9911,30 @@ function zetaEkspor(){
   }
   document.getElementById('zetaBungkus').value =
     'ZETA_BUNGKUS_V1:' + JSON.stringify(bungkus);
-  alert('Sudah dibungkus. Salin semua teks di kotak itu.');
+  zetaPesan('Sudah dibungkus. Salin semua teks di kotak itu.');
 }
 function zetaImpor(){
   let teks = document.getElementById('zetaBungkus').value.trim();
   if(!teks.startsWith('ZETA_BUNGKUS_V1:')){
-    alert('Teksnya bukan bungkus ZETA'); return;
+    zetaPesan('Teksnya bukan bungkus ZETA'); return;
   }
   let bungkus = JSON.parse(teks.replace('ZETA_BUNGKUS_V1:',''));
   for(let kunci in bungkus){
     localStorage.setItem(kunci, bungkus[kunci]);
   }
-  alert('Impor selesai. Tutup lalu buka lagi APK-nya.');
+  zetaPesan('Impor selesai. Tutup lalu buka lagi APK-nya.');
+}
+  function zetaPesan(teks){
+  let d=document.getElementById('zetaPesan');
+  if(!d){
+    d=document.createElement('div');
+    d.id='zetaPesan';
+    d.style.cssText='position:fixed;left:10px;right:10px;bottom:90px;background:#000;color:#ffcc00;font-size:20px;font-weight:bold;padding:16px;border:3px solid #ffcc00;border-radius:12px;z-index:99999;text-align:center';
+    document.body.appendChild(d);
+  }
+  d.innerText=teks;
+  d.style.display='block';
+  setTimeout(()=>d.style.display='none',4000);
 }
 </script>
   
