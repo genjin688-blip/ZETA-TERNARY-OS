@@ -7341,7 +7341,7 @@ window.addEventListener('load', () => {
 
       // Cek apakah cocok dengan "Bank Ilmu & Kosakata" yang kamu ajarkan
       const bankIlmu = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
-      const ilmuCocok = bankIlmu.find(item => gabung.includes(item.kunci.toLowerCase()));
+      const bersih = s => ' ' + s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/(.)\1+/g,'$1').trim() + ' '; const gabungBersih = bersih(gabung); const ilmuCocok = [...bankIlmu].sort((a,b)=>b.kunci.length-a.kunci.length).find(item => gabungBersih.includes(bersih(item.kunci)));
 
       if (ilmuCocok) {
         hasilBox.innerHTML =
@@ -7489,7 +7489,7 @@ window.addEventListener('load', () => {
 
       // 1. Prioritas Utama: Cek Bank Ilmu yang sudah kamu simpan
       const bankIlmu = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
-      const ilmuCocok = bankIlmu.find(item => gabung.includes(item.kunci.toLowerCase()));
+      const bersih = s => ' ' + s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/(.)\1+/g,'$1').trim() + ' '; const gabungBersih = bersih(gabung); const ilmuCocok = [...bankIlmu].sort((a,b)=>b.kunci.length-a.kunci.length).find(item => gabungBersih.includes(bersih(item.kunci)));
 
       let htmlTarget = '';
       let cmdTarget = '';
