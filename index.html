@@ -7533,7 +7533,7 @@ window.addEventListener('load', () => {
           `Vektor [X,Y,Z]  : <b style="color:#fbbf24;">[${f(x)}, ${f(y)}, ${f(z)}] | ${status} | VAL: ${val}</b>`;
         cmdTarget = `EXEC_ZETA { TERNARY: ${f(ternary)}, VECTOR: [${f(x)},${f(y)},${f(z)}], TARGET: "${target}", VAL: ${val}, CMD: "${teks}" };`;
       }
-
+      if(!ilmuCocok&&!/maju|mundur|kanan|kiri|naik|turun|nyala|mati|terbang|jalan|gas|stop|buka|tutup/.test(gabung)){const _g=localStorage.getItem('zetaGagal');if(_g&&/^jawab:/i.test(teks.trim())){const _b=JSON.parse(localStorage.getItem('ZETA_BANK_ILMU')||'[]');const _j=teks.trim().replace(/^jawab:\s*/i,'');_b.unshift({kunci:_g,isi:_j,ternary:0});localStorage.setItem('ZETA_BANK_ILMU',JSON.stringify(_b));localStorage.removeItem('zetaGagal');htmlTarget='🧠 <b>Belajar:</b> '+_g+' = '+_j;}else if(teks.trim()){localStorage.setItem('zetaGagal',teks.trim());htmlTarget='❓ <b>Aku belum paham:</b> '+teks+'<br>Ajari aku, ketik: <b>jawab: ...</b>';}}
       if (hasilBox.innerHTML !== htmlTarget) {
         hasilBox.innerHTML = htmlTarget;
       }
