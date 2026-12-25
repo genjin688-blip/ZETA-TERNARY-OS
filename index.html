@@ -10159,5 +10159,39 @@ document.addEventListener('click',function(e){
   input.value='';
 },true);
 </script>
+
+  <script>
+document.addEventListener('click',function(e){
+  if(!e.target.closest || !e.target.closest('#btnPahamiKalimat')) return;
+  let input=document.querySelector('[id^="inputKalimat"]');
+  if(!input) return;
+  let teks=input.value.trim();
+  if(!teks || /^jawab\s*:/i.test(teks)) return;
+  if(/^.+?\s+(?:itu\s+)?adalah\s+.+$/i.test(teks)) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+  e.stopImmediatePropagation();
+
+  function bersih(s){
+    return ' '+String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
+  }
+  let bank=[];
+  try{bank=JSON.parse(localStorage.getItem('ZETA_BELAJAR')||'[]')}catch(err){}
+  let t=bersih(teks);
+  let ketemu=bank
+    .filter(x=>t.indexOf(bersih(x.tanya))!==-1)
+    .sort((a,b)=>b.tanya.length-a.tanya.length)[0];
+
+  let d=document.getElementById('zetaJawabanBelajar');
+  if(!d){
+    d=document.createElement('div');
+    d.id='zetaJawabanBelajar';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#121417;color:#fff;border:1.5px solid #f59e0b;border-radius:10px;padding:12px;font-size:16px;white-space:pre-wrap';
+    document.body.appendChild(d);
+  }
+  d.textContent=ketemu ? ketemu.jawab : 'Aku belum paham itu Qyu. Ajarin pakai: jawab: ...';
+},true);
+</script>
 </body>
 </html>
