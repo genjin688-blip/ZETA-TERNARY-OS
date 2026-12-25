@@ -7341,7 +7341,7 @@ window.addEventListener('load', () => {
 
       // Cek apakah cocok dengan "Bank Ilmu & Kosakata" yang kamu ajarkan
       const bankIlmu = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
-      const bersih = s => ' ' + s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/(.)\1+/g,'$1').trim() + ' '; const gabungBersih = bersih(gabung); const ilmuCocok = [...bankIlmu].sort((a,b)=>b.kunci.length-a.kunci.length).find(item => gabungBersih.includes(bersih(item.kunci)));
+      const bersih = s => ' ' + s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/(.)\1+/g,'$1').trim() + ' '; const gabungBersih = bersih(gabung); const ilmuCocok = [...bankIlmu].sort((a,b)=>b.kunci.length-a.kunci.length).find(item => window.zetaCocok(gabungBersih,item.kunci));
 
       if (ilmuCocok) {
         hasilBox.innerHTML =
@@ -7489,7 +7489,7 @@ window.addEventListener('load', () => {
 
       // 1. Prioritas Utama: Cek Bank Ilmu yang sudah kamu simpan
       const bankIlmu = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
-      const bersih = s => ' ' + s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/(.)\1+/g,'$1').trim() + ' '; const gabungBersih = bersih(gabung); const ilmuCocok = [...bankIlmu].sort((a,b)=>b.kunci.length-a.kunci.length).find(item => gabungBersih.includes(bersih(item.kunci)));
+      const bersih = s => ' ' + s.toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/(.)\1+/g,'$1').trim() + ' '; const gabungBersih = bersih(gabung); const ilmuCocok = [...bankIlmu].sort((a,b)=>b.kunci.length-a.kunci.length).find(item => window.zetaCocok(gabungBersih,item.kunci));
 
       let htmlTarget = '';
       let cmdTarget = '';
@@ -10012,6 +10012,45 @@ function zetaImpor(){
   zetaPesan('Sudah kesalin, tempel ke WA pribadi');
 }
 </script>
-  
+  <script>
+window.zetaCocok=function(input,kunci){
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/(.)\1+/g,'$1').replace(/\s+/g,' ').trim();}
+var grup=['capek lelah letih penat','senang bahagia gembira riang','sedih murung galau','marah kesal emosi jengkel','lapar laper','haus dahaga','ngantuk kantuk','sakit nyeri','takut cemas khawatir waswas','cinta sayang suka','benci sebel','hai halo hei hey','iya iyah','tidak nggak enggak gak ga tak','mau ingin pengen pingin','pergi berangkat','pulang balik kembali','tidur bobok','kerja bekerja','main bermain','tolong bantu bantuan','terima kasih makasih','maaf sori sorry','kenapa mengapa','bagaimana gimana','aku saya gue gua','kamu kau lu elo','banget sangat amat','udah sudah','sekarang kini','baik bagus oke ok','buruk jelek','besar gede','cepat cepet','lambat pelan','susah sulit','mudah gampang','tahu tau','ingat inget','pikir mikir','rasa merasa','dengar denger','lihat liat','bicara ngomong ngobrol','ketawa tertawa','nangis menangis','rindu kangen','bosan bosen jenuh','malas males mager','santai rileks','pusing pening','uang duit','teman kawan sobat','pacar kekasih','ibu mama bunda emak','ayah bapak papa','orang manusia','mati meninggal','doa berdoa','tuhan allah'];
+var peta={};
+grup.forEach(function(g){var k=g.split(' ');k.forEach(function(w){peta[norm(w)]=norm(k[0]);});});
+function akar(w){
+if(peta[w])return peta[w];
+var s=w.replace(/(nya|lah|kah|kan|an|ku|mu|i)$/,function(m){return w.length-m.length>=3?'':m;});
+s=s.replace(/^(meng|meny|men|mem|ber|ter|per|me|di|ke|se|pe)/,function(m){return s.length-m.length>=4?'':m;});
+return peta[s]||s;
+}
+function kata(s){return norm(s).split(' ').filter(Boolean).map(akar);}
+var A=kata(input),B=kata(kunci);
+if(!A.length||!B.length)return false;
+if(norm(input).indexOf(norm(kunci))>=0)return true;
+function dekat(a,b){
+if(a===b)return true;
+if(Math.min(a.length,b.length)>=4&&(a.indexOf(b)>=0||b.indexOf(a)>=0))return true;
+if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;
+var i=0,j=0,d=0;
+while(i<a.length&&j<b.length){
+if(a[i]===b[j]){i++;j++;}
+else{d++;if(d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++;}}
+}
+return d+(a.length-i)+(b.length-j)<=1;
+}
+var ringan={aku:1,kamu:1,dia:1,kita:1,kami:1,mereka:1,yang:1,dan:1,atau:1,di:1,ke:1,dari:1,ini:1,itu:1,ada:1,ya:1,dong:1,sih:1,deh:1,kok:1,kan:1,juga:1,aja:1,saja:1};
+var total=0,dapat=0,isiDapat=0,isiTotal=0,unik={};
+B.forEach(function(b){
+if(unik[b])return;unik[b]=1;
+var bobot=ringan[b]?0.3:1;total+=bobot;
+if(!ringan[b])isiTotal++;
+if(A.some(function(a){return dekat(a,b);})){dapat+=bobot;if(!ringan[b])isiDapat++;}
+});
+if(isiTotal===0)return dapat>=total;
+if(isiTotal===1&&B.length<=2)return isiDapat===1;
+return isiDapat>0&&dapat/total>=0.6;
+};
+</script>
 </body>
 </html>
