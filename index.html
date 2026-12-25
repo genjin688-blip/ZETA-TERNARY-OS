@@ -10110,5 +10110,20 @@ document.addEventListener('click',function(e){
 })();
 
 </script>
+
+  <script>
+window.zetaCocok=function(teks,kunci){
+  function bersih(s){
+    return ' '+String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()+' ';
+  }
+  let t=bersih(teks);
+  let daftar=Array.isArray(kunci)?kunci:[kunci];
+  return daftar.some(function(k){
+    let kk=bersih(k);
+    if(kk.trim().length<3) return false;
+    return t.indexOf(kk)!==-1;
+  });
+};
+</script>
 </body>
 </html>
