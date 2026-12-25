@@ -7391,6 +7391,14 @@ window.addEventListener('load', () => {
             <option value="-1">Aksi: -1 (Rem/Inversi)</option>
           </select>
           <button type="button" id="btnSimpanIlmu" style="flex:1; padding:8px; background:#0284c7; color:#fff; font-weight:bold; border:none; border-radius:6px; font-size:11px;">💾 SIMPAN KE OTAK</button>
+          <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #444;">
+  <div style="color: #f5b041; font-size: 11px; font-weight: bold; margin-bottom: 5px;">
+    ⚡ IMPOR MASSAL (Format: Kata Kunci | Penjelasan | +1)
+  </div>
+  <textarea id="ilmuMassalInput" rows="3" placeholder="Contoh:&#10;a + b = b + a | Sifat komutatif | +1&#10;a × 1 = a | Identitas perkalian | +1" style="width: 100%; background: #0d0e14; color: #fff; border: 1px solid #444; border-radius: 6px; padding: 6px; font-size: 11px; box-sizing: border-box;"></textarea>
+  <button type="button" id="btnImporMassal" style="width: 100%; margin-top: 6px; background: #27ae60; color: #fff; border: none; padding: 8px; border-radius: 6px; font-weight: bold; font-size: 11px; cursor: pointer;">📥 TANAM SEMUA SEKALIGUS</button>
+</div>
+
         </div>
       `;
       hasilBox.parentNode.appendChild(boxIlmu);
@@ -7409,6 +7417,43 @@ window.addEventListener('load', () => {
         document.getElementById('ilmuPenjelasan').value = '';
         hasilBox.innerHTML = `✅ Ilmu <b style="color:#fbbf24;">"${kunci}"</b> berhasil ditanam ke Otak ZETA! Coba ketik kata itu di atas.`;
       });
+      document.getElementById('btnImporMassal').addEventListener('click', () => {
+  const teks = document.getElementById('ilmuMassalInput').value.trim();
+  if (!teks) return;
+
+  const bank = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
+  const kategoriAktif = localStorage.getItem('ZETA_KATEGORI_AKTIF') || 'UMUM';
+  const baris = teks.split('\n');
+  let jumlah = 0;
+
+  baris.forEach(item => {
+    const bagian = item.split('|');
+    if (bagian.length >= 2) {
+      const kunci = bagian[0].trim();
+      const isi = bagian[1].trim();
+      const ternary = (bagian[2] && bagian[2].trim()) ? bagian[2].trim() : '+1';
+
+      if (kunci && isi) {
+        bank.unshift({
+          kunci,
+          isi,
+          ternary,
+          target: 'ZETA_KNOWLEDGE_CORE',
+          val: 200,
+          kategori: kategoriAktif
+        });
+        jumlah++;
+      }
+    }
+  });
+
+  if (jumlah > 0) {
+    localStorage.setItem('ZETA_BANK_ILMU', JSON.stringify(bank));
+    document.getElementById('ilmuMassalInput').value = '';
+    hasilBox.innerHTML = `✅ <b style="color:#2ecc71;">${jumlah} ilmu massal</b> berhasil ditanam ke Otak ZETA!`;
+  }
+});
+
     }
   }, 1600);
 });
