@@ -3788,7 +3788,8 @@ window.addEventListener('load', () => {
       <div class="card" style="border:1.5px solid #f59e0b; background:#121417;">
         <div class="card-title" style="color:#f59e0b;">🗣️ 1. MESIN KOSAKATA & PEMAHAMAN</div>
         <p style="font-size:11px; color:#94a3b8; margin:4px 0 8px;">Ketik perintah bahasa manusia untuk dianalisis menjadi logika Ternary (+1 / 0 / -1):</p>
-        <input type="text" id="inputKalimatZeta" placeholder="Contoh: nyalakan motor utama kecepatan 80" style="width:100%; box-sizing:border-box; padding:10px; background:#0b0d10; color:#f8fafc; border:1px solid #334155; border-radius:8px; font-size:12px;">
+        <textarea id="inputKalimatZeta" rows="4" placeholder="Contoh: nyalakan motor utama kecepatan sedang atau tulis obrolan panjang di sini..." style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; background:#0d1117; color:#ffffff; border:1px solid #334155; font-size:13px; line-height:1.5; resize:vertical;"></textarea>
+
         <div style="display: flex; gap: 6px; margin-top: 6px;">
   <button type="button" onclick="const i=document.getElementById('inputKalimatZeta'); i.value=''; i.focus();" 
     style="background: #2c303a; color: #ff6b6b; border: 1px solid #555; border-radius: 6px; padding: 8px 14px; font-weight: bold; cursor: pointer;">
