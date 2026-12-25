@@ -9900,6 +9900,7 @@ if (document.readyState === "loading") {
 <button onclick="zetaEkspor()" style="width:100%;padding:18px;margin:6px 0;background:#ffcc00;color:#000;font-size:20px;font-weight:bold;border:3px solid #fff;border-radius:12px">EKSPOR ILMU</button>
 <button onclick="zetaImpor()" style="width:100%;padding:18px;margin:6px 0;background:#00ff88;color:#000;font-size:20px;font-weight:bold;border:3px solid #fff;border-radius:12px">IMPOR ILMU</button>
     <button onclick="document.getElementById('zetaBungkus').value=''" style="width:100%;padding:18px;margin:6px 0;background:#ff3333;color:#fff;font-size:20px;font-weight:bold;border:3px solid #fff;border-radius:12px">HAPUS KOTAK</button>
+   <button onclick="zetaSalin()" style="width:100%;padding:18px;margin:6px 0;background:#0066ff;color:#fff;font-size:20px;font-weight:bold;border:3px solid #fff;border-radius:12px">SALIN BUNGKUS</button> 
 <textarea id="zetaBungkus" rows="6" style="width:100%;background:#fff;color:#000;font-size:16px" placeholder="Hasil bungkus muncul di sini"></textarea>
 </div>
 <script>
@@ -9935,6 +9936,21 @@ function zetaImpor(){
   d.innerText=teks;
   d.style.display='block';
   setTimeout(()=>d.style.display='none',4000);
+}
+  function zetaSalin(){
+  let kotak=document.getElementById('zetaBungkus');
+  if(!kotak.value){
+    zetaPesan('Kotaknya masih kosong, EKSPOR dulu');
+    return;
+  }
+  kotak.select();
+  kotak.setSelectionRange(0,999999);
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(kotak.value);
+  }else{
+    document.execCommand('copy');
+  }
+  zetaPesan('Sudah kesalin, tempel ke WA pribadi');
 }
 </script>
   
