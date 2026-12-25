@@ -7544,7 +7544,7 @@ window.addEventListener('load', () => {
 
     // Jika skrip 2D lama mencoba menimpa kotak hasil, langsung kembalikan ke hasil otak baru
     const penjagaAkhir = new MutationObserver(() => {
-      if (hasilBox.innerHTML.includes('OTAK-MANUVER-2D')||hasilBox.innerHTML.includes('SIAGA')) {
+      if (hasilBox.innerHTML.includes('OTAK-MANUVER-2D')||hasilBox.innerHTML.includes('SIAGA')||hasilBox.innerHTML.includes('Basis Ilmu')||hasilBox.innerHTML.includes('Basis Ilmu')) {
         terapkanOtakBaru();
       }
     });
