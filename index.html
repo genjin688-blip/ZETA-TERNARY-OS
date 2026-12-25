@@ -10052,6 +10052,63 @@ if(isiTotal===0)return dapat>=total;
 if(isiTotal===1&&B.length<=2)return isiDapat===1;
 return isiDapat>0&&dapat/total>=0.6;
 };
+  </script>
+    <script>
+(function(){
+let tanyaTerakhir=localStorage.getItem('ZETA_TANYA_TERAKHIR')||'';
+let bank=[];
+try{bank=JSON.parse(localStorage.getItem('ZETA_BELAJAR')||'[]')}catch(e){}
+
+function tampil(teks){
+  let d=document.getElementById('zetaJawabanBelajar');
+  if(!d){
+    d=document.createElement('div');
+    d.id='zetaJawabanBelajar';
+    d.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#121417;color:#fff;border:1.5px solid #f59e0b;border-radius:10px;padding:12px;font-size:16px;white-space:pre-wrap';
+    document.body.appendChild(d);
+  }
+  d.textContent=teks;
+}
+
+document.addEventListener('click',function(e){
+  if(!e.target.closest || !e.target.closest('#btnPahamiKalimat')) return;
+  let input=document.querySelector('[id^="inputKalimat"]');
+  if(!input) return;
+  let teks=input.value.trim();
+  let cocok=teks.match(/^jawab\s*:\s*(.+)$/is);
+
+  if(cocok){
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    if(!tanyaTerakhir){
+      tampil('Belum ada pertanyaan terakhir. Tanya dulu, baru jawab: ...');
+      return;
+    }
+    bank=bank.filter(x=>x.tanya.toLowerCase()!==tanyaTerakhir.toLowerCase());
+    bank.push({tanya:tanyaTerakhir,jawab:cocok[1].trim()});
+    localStorage.setItem('ZETA_BELAJAR',JSON.stringify(bank));
+    tampil('Kesimpen Qyu.\nTanya: '+tanyaTerakhir+'\nJawab: '+cocok[1].trim());
+    input.value='';
+    return;
+  }
+
+  let ketemu=bank.find(x=>x.tanya.toLowerCase()===teks.toLowerCase());
+  if(ketemu){
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    tampil(ketemu.jawab);
+    return;
+  }
+
+  if(teks){
+    tanyaTerakhir=teks;
+    localStorage.setItem('ZETA_TANYA_TERAKHIR',teks);
+  }
+},true);
+})();
+
 </script>
 </body>
 </html>
