@@ -9895,6 +9895,36 @@ if (document.readyState === "loading") {
 </script>
 <!-- === AKHIR MODUL GERAK +1 0 -1 PRO === -->
 
+
+  <div style="padding:10px">
+<button onclick="zetaEkspor()">EKSPOR ILMU</button>
+<button onclick="zetaImpor()">IMPOR ILMU</button>
+<br><br>
+<textarea id="zetaBungkus" rows="6" style="width:100%" placeholder="Hasil bungkus muncul di sini"></textarea>
+</div>
+<script>
+function zetaEkspor(){
+  let bungkus = {};
+  for(let i=0;i<localStorage.length;i++){
+    let kunci = localStorage.key(i);
+    bungkus[kunci] = localStorage.getItem(kunci);
+  }
+  document.getElementById('zetaBungkus').value =
+    'ZETA_BUNGKUS_V1:' + JSON.stringify(bungkus);
+  alert('Sudah dibungkus. Salin semua teks di kotak itu.');
+}
+function zetaImpor(){
+  let teks = document.getElementById('zetaBungkus').value.trim();
+  if(!teks.startsWith('ZETA_BUNGKUS_V1:')){
+    alert('Teksnya bukan bungkus ZETA'); return;
+  }
+  let bungkus = JSON.parse(teks.replace('ZETA_BUNGKUS_V1:',''));
+  for(let kunci in bungkus){
+    localStorage.setItem(kunci, bungkus[kunci]);
+  }
+  alert('Impor selesai. Tutup lalu buka lagi APK-nya.');
+}
+</script>
   
 </body>
 </html>
