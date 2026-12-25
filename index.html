@@ -10027,10 +10027,10 @@ return peta[s]||s;
 function kata(s){return norm(s).split(' ').filter(Boolean).map(akar);}
 var A=kata(input),B=kata(kunci);
 if(!A.length||!B.length)return false;
-if(norm(input).indexOf(norm(kunci))>=0)return true;
+if((' '+norm(input)+' ').indexOf(' '+norm(kunci)+' ')>=0)return true;
 function dekat(a,b){
 if(a===b)return true;
-if(Math.min(a.length,b.length)>=4&&(a.indexOf(b)>=0||b.indexOf(a)>=0))return true;
+if(Math.min(a.length,b.length)>=4&&(a.indexOf(b)===0||b.indexOf(a)===0))return true;
 if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;
 var i=0,j=0,d=0;
 while(i<a.length&&j<b.length){
