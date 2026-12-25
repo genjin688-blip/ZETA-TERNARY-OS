@@ -7337,7 +7337,7 @@ window.addEventListener('load', () => {
         }
       } catch (_) {}
 
-      const gabung = `${teks} ${terjemahan}`.toLowerCase();
+      const _ikut=/\b(terus|trus|lalu|gimana|bagaimana|kenapa|jadi)\b/i.test(teks)&&teks.trim().split(/\s+/).length<=4;const gabung=`${_ikut?(localStorage.getItem('zetaKonteks')||''):''} ${teks} ${terjemahan}`;if(!_ikut)localStorage.setItem('zetaKonteks',teks);
 
       // Cek apakah cocok dengan "Bank Ilmu & Kosakata" yang kamu ajarkan
       const bankIlmu = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
@@ -7485,7 +7485,7 @@ window.addEventListener('load', () => {
     const terapkanOtakBaru = () => {
       const teks = inputKalimat.value.trim();
       if (!teks) return;
-      const gabung = teks.toLowerCase();
+      const _ikut=/\b(terus|trus|lalu|gimana|bagaimana|kenapa|jadi)\b/i.test(teks)&&teks.trim().split(/\s+/).length<=4;const gabung=((_ikut?(localStorage.getItem('zetaKonteks')||'')+' ':'')+teks).toLowerCase();if(!_ikut)localStorage.setItem('zetaKonteks',teks);
 
       // 1. Prioritas Utama: Cek Bank Ilmu yang sudah kamu simpan
       const bankIlmu = JSON.parse(localStorage.getItem('ZETA_BANK_ILMU') || '[]');
