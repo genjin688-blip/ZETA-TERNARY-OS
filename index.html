@@ -404,7 +404,8 @@
           <!-- BARIS 4: SKALA BEBAS, MODE TUMPUK, KUAS & WARNA -->
           <div style="display:grid; grid-template-columns:auto 56px auto auto 54px 32px; gap:4px; align-items:center; margin-bottom:8px; font-size:10.5px; color:#cbd5e1;">
             <span>Skala:</span>
-            <input type="number" id="ukuranObjekGambar" value="1.0" step="0.1" min="0.1" max="3.5" style="margin:0; font-size:11px; padding:6px 4px; text-align:center;">
+            <input type="text" id="ukuranObjekGambar" value="1:1" placeholder="1:1 / 1.5" style="margin:0; font-size:11px; padding:6px 4px; text-align:center;">
+
             <button type="button" id="btnModeTumpuk" style="background:#182030; color:#94a3b8; border:1px solid #303e57; border-radius:6px; padding:6px 6px; font-size:10px; font-weight:800;">🧱 TUMPUK: OFF</button>
             <span>Kuas:</span>
             <select id="ukuranKuas" style="margin:0; font-size:10.5px; padding:6px 2px;">
@@ -519,9 +520,20 @@
             window.gambarDariPerintahKata = function() {
               if (riwayat.length > 15) riwayat.shift();
               riwayat.push(k.toDataURL());
-              gambarGrid();
-              const teks = document.getElementById('perintahKataGambar').value.toLowerCase().trim();
-              const skala = parseFloat((document.getElementById('ukuranObjekGambar') || {value:'1'}).value);
+              if (!modeTumpuk) gambarGrid();
+
+              const rawSkala = (document.getElementById('ukuranObjekGambar') || {value:'1'}).value.trim();
+let skala = 1;
+if (rawSkala.includes(':')) {
+  const p = rawSkala.split(':');
+  const a = parseFloat(p[0]), b = parseFloat(p[1]);
+  if (!isNaN(a) && !isNaN(b) && b !== 0) skala = a / b;
+} else {
+  const v = parseFloat(rawSkala);
+  if (!isNaN(v) && v > 0) skala = v;
+}
+
+              
               const warna = (document.getElementById('warnaKuas') || {value:'#f5b014'}).value;
               const cx = k.width / 2, cy = k.height / 2, r = 46 * skala;
               c.strokeStyle = warna;
