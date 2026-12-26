@@ -2066,23 +2066,281 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
   </div>
 
 
-    
 
-  <!-- KAMAR 6: QYU -->
+      <!-- KAMAR 6: QYU -->
   <div id="kamar6" class="kamar">
     <div>
       <div class="kamar-header">
-        <span class="kamar-judul">⚡ KAMAR 6: QYU</span>
-        <span class="badge-utama">RUANG KHUSUS</span>
+        <span class="kamar-judul">⚡ KAMAR 6: QYU CHIP 65866</span>
+        <span class="badge-utama" id="badgeStatusQyu">4 CINCIN • 25 UNIT</span>
       </div>
+
       <div id="k6_utama" class="sub-layar aktif">
         <div class="kotak-kerja">
-          <h3>Panel Utama Kamar QYU</h3>
-          <p>Ruang kendali arsitektur QYU dan sinkronisasi jalur tembaga / wireless.</p>
+          <h3>⚡ QYU CHIP 65866 — SIMULATOR 4 CINCIN</h3>
+          <p><b>KPU (Kardial Processing Unit - 8 Unit):</b> Pengatur, penyaring noise &amp; pemberi listrik.<br>
+          <b>SPU (Spirit Processing Unit - 6 Unit):</b> 6 Jenderal kendali sensorik &amp; pengunci keamanan.</p>
+        </div>
+
+        <div class="kotak-kerja" style="margin-top:10px;">
+          <h3 style="color:#38bdf8;">📐 BLUEPRINT ARSITEKTUR 2D (25 UNIT)</h3>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+            <button type="button" id="btnQyuWireless" style="background:#f5b014; color:#090c12; border:1px solid #f5b014; border-radius:8px; padding:9px 6px; font-weight:800; font-size:10.5px;">⚡ JALUR WIRELESS<br>(TESLA COIL)</button>
+            <button type="button" id="btnQyuTembaga" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:9px 6px; font-weight:700; font-size:10.5px;">🔌 JALUR KABEL<br>TEMBAGA</button>
+          </div>
+
+          <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:8px; margin-top:8px;">
+            <canvas id="kanvasBlueprintQyu" width="300" height="145" style="width:100%; display:block; margin-bottom:6px;"></canvas>
+            <div id="teksVarianQyu" style="font-size:11px; color:#cbd5e1; line-height:1.45;">
+              <b>Varian A — Wireless Resonansi Induktif:</b> Tesla Coil primer di Chimney Core memancarkan energi ke kumparan sekunder di Ring Chimney &amp; micro-inductor tiap chip tanpa kabel daya fisik.
+            </div>
+          </div>
+        </div>
+
+        <div class="kotak-kerja" style="margin-top:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <h3 style="margin:0; font-size:13px;">💗 REGULATOR LISTRIK KPU (8 UNIT)</h3>
+            <button type="button" id="btnNoiseFilterQyu" style="background:#064e3b; color:#6ee7b7; border:1px solid #10b981; border-radius:6px; padding:5px 8px; font-size:10px; font-weight:800;">ARUS BERSIH (NOISE: OFF)</button>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:10px;">
+            <div id="boxUnitKpu" style="background:#064e3b; border:1px solid #10b981; border-radius:8px; padding:8px 4px; text-align:center;">
+              <div style="color:#6ee7b7; font-weight:800; font-size:11px;">KPU (8)</div>
+              <div id="stUnitKpu" style="color:#a7f3d0; font-size:10px; font-weight:700;">AKTIF</div>
+            </div>
+            <div id="boxUnitSpu" style="background:#064e3b; border:1px solid #10b981; border-radius:8px; padding:8px 4px; text-align:center;">
+              <div style="color:#6ee7b7; font-weight:800; font-size:11px;">SPU (6)</div>
+              <div id="stUnitSpu" style="color:#a7f3d0; font-size:10px; font-weight:700;">AKTIF</div>
+            </div>
+            <div id="boxUnitGpu" style="background:#111622; border:1px solid #263145; border-radius:8px; padding:8px 4px; text-align:center;">
+              <div style="color:#94a3b8; font-weight:800; font-size:11px;">GPU (6)</div>
+              <div id="stUnitGpu" style="color:#94a3b8; font-size:10px; font-weight:700;">MATI (0)</div>
+            </div>
+            <div id="boxUnitCpu" style="background:#111622; border:1px solid #263145; border-radius:8px; padding:8px 4px; text-align:center;">
+              <div style="color:#94a3b8; font-weight:800; font-size:11px;">CPU (5)</div>
+              <div id="stUnitCpu" style="color:#94a3b8; font-size:10px; font-weight:700;">MATI (0)</div>
+            </div>
+          </div>
+
+          <div id="logRegulatorQyu" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:9px; margin-top:8px; font-family:monospace; font-size:11px; color:#f5b014; line-height:1.45;">
+            MODE ZERO-SKIP: 5 Jenderal bernilai 0 -&gt; KPU mematikan GPU &amp; CPU (hemat daya).
+          </div>
+        </div>
+
+        <div class="kotak-kerja" style="margin-top:10px;">
+          <h3>🛡️ SAKELAR 6 JENDERAL SPU (+1 / 0 / -1)</h3>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-top:8px;">
+            <button type="button" id="presetQyuSleep" style="background:#182030; color:#94a3b8; border:1px solid #303e57; border-radius:6px; padding:7px 4px; font-size:10px; font-weight:800;">🛌 ZERO-SKIP</button>
+            <button type="button" id="presetQyuFlight" style="background:#064e3b; color:#6ee7b7; border:1px solid #10b981; border-radius:6px; padding:7px 4px; font-size:10px; font-weight:800;">🚁 MISI AKTIF</button>
+            <button type="button" id="presetQyuLock" style="background:#7f1d1d; color:#fecaca; border:1px solid #ef4444; border-radius:6px; padding:7px 4px; font-size:10px; font-weight:800;">🚨 LOCK (-1)</button>
+          </div>
+          <div id="daftarJenderalSpu" style="display:flex; flex-direction:column; gap:7px; margin-top:8px;"></div>
+
+          <button type="button" id="btnKirimQyuKeTransmisi" style="width:100%; background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:11.5px; margin-top:10px; cursor:pointer;">
+            🚀 KIRIM KONFIGURASI QYU 65866 KE TRANSMISI
+          </button>
         </div>
       </div>
     </div>
+
+
+        <script>
+    (function() {
+      let jalurDayaQyu = 'WIRELESS (TESLA COIL)';
+      let isWirelessMode = true;
+      let noiseFilterOn = true;
+      let pulseRadius = 10;
+
+      const jenderalData = [
+        { id: 1, nama: '1. NETRA (Lihat)', ket: 'Sensor Visual', val: 0 },
+        { id: 2, nama: '2. SWARA (Dengar)', ket: 'Sensor Audio', val: 0 },
+        { id: 3, nama: '3. BAYU (Gerak)', ket: 'Kinematika', val: 0 },
+        { id: 4, nama: '4. DUTA (Rasa)', ket: 'Sinyal Luar', val: 0 },
+        { id: 5, nama: '5. GADA (Eksekusi)', ket: 'Perintah Utama', val: 0 },
+        { id: 6, nama: '6. TAMENG (Safeguard)', ket: '-1 = KUNCI TOTAL', val: 1 }
+      ];
+
+      const kBp = document.getElementById('kanvasBlueprintQyu');
+      const cBp = kBp ? kBp.getContext('2d') : null;
+
+      function gambarBlueprint4Cincin() {
+        if (!cBp) return;
+        cBp.fillStyle = '#070a10';
+        cBp.fillRect(0, 0, kBp.width, kBp.height);
+        const cx = kBp.width / 2, cy = kBp.height / 2;
+        const radii = new Array(12, 28, 45, 62);
+
+        const warnaCincin = isWirelessMode ? ['#f5b014', '#10b981', '#38bdf8', '#a855f7'] : ['#fb923c', '#34d399', '#60a5fa', '#c084fc'];
+        const jumlahNode = new Array(1, 6, 8, 10);
+
+
+        radii.forEach((r, idx) => {
+          cBp.beginPath();
+          cBp.strokeStyle = warnaCincin[idx];
+          cBp.lineWidth = isWirelessMode ? 1.5 : 2.5;
+          if (isWirelessMode) cBp.setLineDash([4, 3]); else cBp.setLineDash([]);
+          cBp.arc(cx, cy, r, 0, Math.PI * 2);
+          cBp.stroke();
+          cBp.setLineDash([]);
+
+          for (let n = 0; n < jumlahNode[idx]; n++) {
+            const ang = (n * 2 * Math.PI / jumlahNode[idx]);
+            const nx = idx === 0 ? cx : cx + r * Math.cos(ang);
+            const ny = idx === 0 ? cy : cy + r * Math.sin(ang);
+            cBp.fillStyle = warnaCincin[idx];
+            cBp.beginPath(); cBp.arc(nx, ny, 3.2, 0, Math.PI * 2); cBp.fill();
+          }
+        });
+
+        pulseRadius += isWirelessMode ? 1.8 : 2.6;
+        if (pulseRadius > 66) pulseRadius = 10;
+        cBp.beginPath();
+        cBp.strokeStyle = jenderalData[5].val === -1 ? 'rgba(239, 68, 68, 0.7)' : (isWirelessMode ? 'rgba(245, 176, 20, 0.55)' : 'rgba(56, 189, 248, 0.65)');
+        cBp.lineWidth = 2;
+        cBp.arc(cx, cy, pulseRadius, 0, Math.PI * 2);
+        cBp.stroke();
+      }
+      setInterval(gambarBlueprint4Cincin, 65);
+
+      const btnW = document.getElementById('btnQyuWireless');
+      const btnT = document.getElementById('btnQyuTembaga');
+      const teksVar = document.getElementById('teksVarianQyu');
+
+      btnW.onclick = function() {
+        isWirelessMode = true;
+        jalurDayaQyu = 'WIRELESS (TESLA COIL)';
+        btnW.style.background = '#f5b014'; btnW.style.color = '#090c12';
+        btnT.style.background = '#182030'; btnT.style.color = '#e2e8f0';
+        teksVar.innerHTML = '<b>Varian A — Wireless Resonansi Induktif:</b> Tesla Coil primer di Chimney Core memancarkan energi ke kumparan sekunder di Ring Chimney &amp; micro-inductor tiap chip tanpa kabel daya fisik.';
+        evaluasiRegulatorKpu();
+      };
+
+      btnT.onclick = function() {
+        isWirelessMode = false;
+        jalurDayaQyu = 'KABEL TEMBAGA (BUS)';
+        btnT.style.background = '#f5b014'; btnT.style.color = '#090c12';
+        btnW.style.background = '#182030'; btnW.style.color = '#e2e8f0';
+        teksVar.innerHTML = '<b>Varian B — Jalur Bus Tembaga Langsung:</b> Distribusi arus berimpedansi ultra-rendah langsung dari regulator KPU 8-Unit ke cincin eksekusi GPU &amp; CPU.';
+        evaluasiRegulatorKpu();
+      };
+
+      document.getElementById('btnNoiseFilterQyu').onclick = function() {
+        noiseFilterOn = !noiseFilterOn;
+        if (noiseFilterOn) {
+          this.innerText = 'ARUS BERSIH (NOISE: OFF)';
+          this.style.background = '#064e3b'; this.style.color = '#6ee7b7';
+        } else {
+          this.innerText = '⚠️ NOISE TERDETEKSI (FILTERING)';
+          this.style.background = '#78350f'; this.style.color = '#fde68a';
+        }
+      };
+
+      const wadahJenderal = document.getElementById('daftarJenderalSpu');
+
+      function evaluasiRegulatorKpu() {
+        const tameng = jenderalData[5].val;
+        const jenderalSensor = jenderalData.slice(0, 5);
+        const jumlahNol = jenderalSensor.filter(j => j.val === 0).length;
+        const aktifCount = 5 - jumlahNol;
+        const logReg = document.getElementById('logRegulatorQyu');
+        const boxGpu = document.getElementById('boxUnitGpu');
+        const boxCpu = document.getElementById('boxUnitCpu');
+        const stGpu = document.getElementById('stUnitGpu');
+        const stCpu = document.getElementById('stUnitCpu');
+
+        const dayaMw = tameng === -1 ? 4 : (12 + aktifCount * 92);
+        const suhuC = (33.5 + aktifCount * 4.8).toFixed(1);
+        const telemetri = `<br><span style="color:#38bdf8;">[TELEMETRI] Daya: ${dayaMw} mW | Suhu Inti: ${suhuC}°C | Jalur: ${jalurDayaQyu}</span>`;
+
+        if (tameng === -1) {
+          boxGpu.style.background = '#7f1d1d'; boxGpu.style.borderColor = '#ef4444';
+          boxCpu.style.background = '#7f1d1d'; boxCpu.style.borderColor = '#ef4444';
+          stGpu.innerText = 'KUNCI (-1)'; stCpu.innerText = 'KUNCI (-1)';
+          logReg.style.color = '#f87171';
+          logReg.innerHTML = '🚨 TAMENG (-1) AKTIF: KUNCI TOTAL! Seluruh daya GPU/CPU diputus.' + telemetri;
+          return;
+        }
+
+        if (jumlahNol === 5) {
+          boxGpu.style.background = '#111622'; boxGpu.style.borderColor = '#263145';
+          boxCpu.style.background = '#111622'; boxCpu.style.borderColor = '#263145';
+          stGpu.innerText = 'MATI (0)'; stGpu.style.color = '#94a3b8';
+          stCpu.innerText = 'MATI (0)'; stCpu.style.color = '#94a3b8';
+          logReg.style.color = '#f5b014';
+          logReg.innerHTML = 'MODE ZERO-SKIP: 5 Jenderal bernilai 0 -&gt; KPU mematikan GPU &amp; CPU (hemat daya).' + telemetri;
+        } else {
+          boxGpu.style.background = '#064e3b'; boxGpu.style.borderColor = '#10b981';
+          boxCpu.style.background = '#064e3b'; boxCpu.style.borderColor = '#10b981';
+          stGpu.innerText = 'AKTIF (+1)'; stGpu.style.color = '#6ee7b7';
+          stCpu.innerText = 'AKTIF (+1)'; stCpu.style.color = '#6ee7b7';
+          logReg.style.color = '#10b981';
+          logReg.innerHTML = `⚡ DAYA PENUH: ${aktifCount} Jenderal aktif -&gt; KPU menyalakan GPU (6) &amp; CPU (5)!` + telemetri;
+        }
+      }
+
+      function renderJenderal() {
+        wadahJenderal.innerHTML = '';
+        jenderalData.forEach((j, idx) => {
+          const baris = document.createElement('div');
+          baris.style.cssText = 'background:#111622; border:1px solid #263145; border-radius:8px; padding:8px 10px; display:flex; justify-content:space-between; align-items:center;';
+          baris.innerHTML = `
+            <div>
+              <div style="font-size:11.5px; font-weight:700; color:#f1f5f9;">${j.nama}</div>
+              <div style="font-size:10px; color:#94a3b8;">${j.ket}</div>
+            </div>
+            <div style="display:flex; gap:4px;">
+              ${[1, 0, -1].map(v => {
+                const aktif = j.val === v;
+                const bg = aktif ? (v === 1 ? '#f5b014' : v === -1 ? '#ef4444' : '#38bdf8') : '#1e293b';
+                const col = aktif ? '#090c12' : '#cbd5e1';
+                const lbl = v === 1 ? '+1' : v === -1 ? '-1' : '0';
+                return `<button type="button" data-idx="${idx}" data-val="${v}" style="background:${bg}; color:${col}; border:none; border-radius:6px; padding:6px 9px; font-weight:800; font-size:11px; cursor:pointer;">${lbl}</button>`;
+              }).join('')}
+            </div>
+          `;
+          wadahJenderal.appendChild(baris);
+        });
+
+        wadahJenderal.querySelectorAll('button').forEach(btn => {
+          btn.onclick = function() {
+            const i = parseInt(this.getAttribute('data-idx'));
+            const v = parseInt(this.getAttribute('data-val'));
+            jenderalData[i].val = v;
+            renderJenderal();
+            evaluasiRegulatorKpu();
+          };
+        });
+      }
+
+      function setVektorJenderal(arr) {
+        arr.forEach((v, idx) => { jenderalData[idx].val = v; });
+        renderJenderal();
+        evaluasiRegulatorKpu();
+      }
+      document.getElementById('presetQyuSleep').onclick = () => setVektorJenderal([0, 0, 0, 0, 0, 1]);
+      document.getElementById('presetQyuFlight').onclick = () => setVektorJenderal([1, 1, 1, 0, 1, 1]);
+      document.getElementById('presetQyuLock').onclick = () => setVektorJenderal([0, 0, 0, 0, 0, -1]);
+
+      renderJenderal();
+      evaluasiRegulatorKpu();
+
+      document.getElementById('btnKirimQyuKeTransmisi').onclick = function() {
+        const vektor = jenderalData.map(j => j.val).join(',');
+        const skripK2 = document.getElementById('skripHw');
+        const logK2 = document.getElementById('logTransmisiHw');
+        if (skripK2) skripK2.value = `QYU_65866_CFG { POWER: "${jalurDayaQyu}", SPU_VECTOR: [${vektor}], RING_UNITS: 25 };`;
+        if (logK2) {
+          logK2.style.color = '#10b981';
+          logK2.innerText = `[QYU-65866 ➔ TRANSMISI] Vektor 6 Jenderal [${vektor}] siap dikirim!`;
+        }
+        if (typeof bukaKamar === 'function') bukaKamar('kamar2', 'KAMAR 2 • TRANSMISI PROYEK');
+      };
+    })();
+    </script>
   </div>
+
+
+    
 
   <!-- OVERLAY MODE TAHAN -->
   <div id="overlayTahan" class="overlay-tahan">
