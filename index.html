@@ -478,25 +478,44 @@
               return;
             }
 
-            const low = tanya.toLowerCase();
+
+                        const low = tanya.toLowerCase();
             let responCerdas = '';
+            const boxBelajar = document.getElementById('kotakBelajarGagal');
+            if (boxBelajar) boxBelajar.style.display = 'none';
 
-            if (low.includes('siapa kamu') || low.includes('nama kamu') || low.includes('your name') || low.includes('who are you')) {
-  responCerdas = 'Saya adalah <b>ZETA Core AI</b> (<i>I am ZETA Core AI</i>), asisten kecerdasan modular berbasis logika Ternary (+1 / 0 / -1) yang terhubung dengan Bank Ilmu, Studio Gambar, Rumus Fisika, dan Hardware.';
-} else if (low.includes('halo') || low.includes('hai') || low.includes('hello') || low.includes('hi ') || low === 'hi' || low.includes('how are you')) {
-  responCerdas = 'Halo! (<i>Hello!</i>) Sistem ZETA Core AI aktif dan siap membantu. Ada pertanyaan, hitungan, atau perintah proyek yang ingin kita kerjakan?';
-
-              
+            if (low.includes('siapa kamu') || low.includes('kamu siapa') || low.includes('nama kamu') || low.includes('your name') || low.includes('who are you')) {
+              responCerdas = 'Saya adalah <b>ZETA Core AI</b> (<i>I am ZETA Core AI</i>), asisten kecerdasan modular berbasis logika Ternary (+1 / 0 / -1) yang terhubung dengan Bank Ilmu, Studio Gambar, Rumus Fisika, dan Hardware.';
+            } else if (low.includes('halo') || low.includes('hai') || low.includes('hello') || low.includes('hi ') || low === 'hi' || low.includes('how are you')) {
+              responCerdas = 'Halo! (<i>Hello!</i>) Sistem ZETA Core AI aktif dan siap membantu. Ada pertanyaan, hitungan, atau perintah proyek yang ingin kita kerjakan?';
             } else if ((low.includes('kenapa') || low.includes('jelaskan') || low.includes('lanjut')) && riwayatObrolan.length > 1) {
               const sblm = riwayatObrolan[riwayatObrolan.length - 2].text;
-              responCerdas = `Melanjutkan topik sebelumnya mengenai <i>"${sblm}"</i>: sistem memprosesnya pada status logika <b>+1 (Valid)</b>. Kamu bisa ajarkan detail tambahan lewat tab <b>Ajarkan Ilmu (Utama)</b>.`;
+              responCerdas = `Melanjutkan topik sebelumnya mengenai <i>"${sblm}"</i>: sistem memprosesnya pada status logika <b>+1 (Valid)</b>. Kamu bisa ajarkan detail tambahan di kotak bawah.`;
             } else {
-              responCerdas = `Saya memahami pertanyaanmu tentang <i>"${tanya}"</i>, namun data spesifiknya belum ada di Bank Ilmu lokal. Ketuk <b>Ajarkan Ilmu (Utama)</b> untuk menambahkannya, atau klik <a href="#" id="linkSetApiZeta" style="color:#f5b014; text-decoration:underline;">Pasang API AI</a> agar saya bisa menjawab segala pengetahuan umum secara online.`;
+              responCerdas = `Saya belum mengenal kalimat <i>"${tanya}"</i>. Ajari jawaban yang benar di kotak kuning bawah, atau klik <a href="#" id="linkSetApiZeta" style="color:#f5b014; text-decoration:underline;">Pasang API AI</a> untuk mode online.`;
+              if (boxBelajar) boxBelajar.style.display = 'block';
             }
 
             riwayatObrolan.push({ role: 'ai', text: responCerdas });
             outOtak.innerHTML = `<span style="color:#38bdf8; font-weight:700;">[ZETA]</span> ${responCerdas}<br><span style="font-size:10px; color:#94a3b8;">4-Engine Cognitive Core • Konteks #${riwayatObrolan.length}</span>`;
 
+            const btnSimpanBelajar = document.querySelector('#kotakBelajarGagal button');
+            if (btnSimpanBelajar) {
+              btnSimpanBelajar.onclick = function() {
+                const inpAjar = document.querySelector('#kotakBelajarGagal input');
+                const jawabanBaru = inpAjar ? inpAjar.value.trim() : '';
+                if (!jawabanBaru) return;
+                const mem = JSON.parse(localStorage.getItem('zeta_memori_belajar') || '{}');
+                mem[tanya.toLowerCase()] = jawabanBaru;
+                localStorage.setItem('zeta_memori_belajar', JSON.stringify(mem));
+                if (inpAjar) inpAjar.value = '';
+                if (boxBelajar) boxBelajar.style.display = 'none';
+                outOtak.innerHTML = `<span style="color:#10b981; font-weight:700;">✅ [TERPELAJARI]</span> ZETA sekarang ingat bahwa <i>"${tanya}"</i> artinya: <b>${jawabanBaru}</b>.`;
+              };
+            }
+
+
+            
             const linkApi = document.getElementById('linkSetApiZeta');
             if (linkApi) {
               linkApi.onclick = function(e) {
