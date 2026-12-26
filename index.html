@@ -2089,12 +2089,17 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
             <button type="button" id="btnQyuTembaga" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:9px 6px; font-weight:700; font-size:10.5px;">🔌 JALUR KABEL<br>TEMBAGA</button>
           </div>
 
-          <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:8px; margin-top:8px;">
-            <canvas id="kanvasBlueprintQyu" width="300" height="145" style="width:100%; display:block; margin-bottom:6px;"></canvas>
-            <div id="teksVarianQyu" style="font-size:11px; color:#cbd5e1; line-height:1.45;">
+                    <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:8px; margin-top:8px;">
+            <div style="position:relative; cursor:pointer; overflow:hidden; border-radius:6px;" id="wadahGambarBlueprintQyu">
+              <img id="imgBlueprintQyu" src="qyu_wireless.jpg" alt="Blueprint QYU Chip 65866" style="width:100%; display:block; border:1px solid #303e57; border-radius:6px;">
+              <canvas id="kanvasOverlayQyu" width="300" height="200" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
+              <span style="position:absolute; bottom:6px; right:6px; background:rgba(9,12,18,0.85); color:#f5b014; font-size:9.5px; padding:3px 7px; border-radius:4px; font-weight:700;">🔍 Ketuk Layar Penuh</span>
+            </div>
+            <div id="teksVarianQyu" style="font-size:11px; color:#cbd5e1; line-height:1.45; margin-top:8px;">
               <b>Varian A — Wireless Resonansi Induktif:</b> Tesla Coil primer di Chimney Core memancarkan energi ke kumparan sekunder di Ring Chimney &amp; micro-inductor tiap chip tanpa kabel daya fisik.
             </div>
           </div>
+
         </div>
 
         <div class="kotak-kerja" style="margin-top:10px;">
@@ -2160,55 +2165,60 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
         { id: 6, nama: '6. TAMENG (Safeguard)', ket: '-1 = KUNCI TOTAL', val: 1 }
       ];
 
-      const kBp = document.getElementById('kanvasBlueprintQyu');
-      const cBp = kBp ? kBp.getContext('2d') : null;
-
-      function gambarBlueprint4Cincin() {
-        if (!cBp) return;
-        cBp.fillStyle = '#070a10';
-        cBp.fillRect(0, 0, kBp.width, kBp.height);
-        const cx = kBp.width / 2, cy = kBp.height / 2;
-        const radii = new Array(12, 28, 45, 62);
-
-        const warnaCincin = isWirelessMode ? ['#f5b014', '#10b981', '#38bdf8', '#a855f7'] : ['#fb923c', '#34d399', '#60a5fa', '#c084fc'];
-        const jumlahNode = new Array(1, 6, 8, 10);
 
 
-        radii.forEach((r, idx) => {
-          cBp.beginPath();
-          cBp.strokeStyle = warnaCincin[idx];
-          cBp.lineWidth = isWirelessMode ? 1.5 : 2.5;
-          if (isWirelessMode) cBp.setLineDash([4, 3]); else cBp.setLineDash([]);
-          cBp.arc(cx, cy, r, 0, Math.PI * 2);
-          cBp.stroke();
-          cBp.setLineDash([]);
-
-          for (let n = 0; n < jumlahNode[idx]; n++) {
-            const ang = (n * 2 * Math.PI / jumlahNode[idx]);
-            const nx = idx === 0 ? cx : cx + r * Math.cos(ang);
-            const ny = idx === 0 ? cy : cy + r * Math.sin(ang);
-            cBp.fillStyle = warnaCincin[idx];
-            cBp.beginPath(); cBp.arc(nx, ny, 3.2, 0, Math.PI * 2); cBp.fill();
-          }
-        });
-
-        pulseRadius += isWirelessMode ? 1.8 : 2.6;
-        if (pulseRadius > 66) pulseRadius = 10;
-        cBp.beginPath();
-        cBp.strokeStyle = jenderalData[5].val === -1 ? 'rgba(239, 68, 68, 0.7)' : (isWirelessMode ? 'rgba(245, 176, 20, 0.55)' : 'rgba(56, 189, 248, 0.65)');
-        cBp.lineWidth = 2;
-        cBp.arc(cx, cy, pulseRadius, 0, Math.PI * 2);
-        cBp.stroke();
-      }
-      setInterval(gambarBlueprint4Cincin, 65);
-
+            const imgBp = document.getElementById('imgBlueprintQyu');
+      const kOv = document.getElementById('kanvasOverlayQyu');
+      const cOv = kOv ? kOv.getContext('2d') : null;
       const btnW = document.getElementById('btnQyuWireless');
       const btnT = document.getElementById('btnQyuTembaga');
       const teksVar = document.getElementById('teksVarianQyu');
+      let sudutAliran = 0;
+
+      setInterval(function() {
+        if (!cOv) return;
+        cOv.clearRect(0, 0, kOv.width, kOv.height);
+        const cx = kOv.width / 2, cy = kOv.height / 2;
+        const tameng = jenderalData[5].val;
+
+        pulseRadius += isWirelessMode ? 1.8 : 2.5;
+        if (pulseRadius > 90) pulseRadius = 8;
+        sudutAliran += 0.08;
+
+        cOv.beginPath();
+        cOv.strokeStyle = tameng === -1
+          ? 'rgba(239, 68, 68, 0.75)'
+          : (isWirelessMode ? 'rgba(245, 176, 20, 0.65)' : 'rgba(56, 189, 248, 0.75)');
+        cOv.lineWidth = 2.5;
+        if (isWirelessMode) cOv.setLineDash([6, 4]); else cOv.setLineDash([]);
+        cOv.arc(cx, cy, pulseRadius, 0, Math.PI * 2);
+        cOv.stroke();
+        cOv.setLineDash([]);
+
+        for (let i = 0; i < 6; i++) {
+          const a = sudutAliran + (i * Math.PI / 3);
+          const rad = isWirelessMode ? 42 : 55;
+          const px = cx + rad * Math.cos(a);
+          const py = cy + rad * Math.sin(a);
+          cOv.fillStyle = tameng === -1 ? '#ef4444' : (isWirelessMode ? '#fde047' : '#38bdf8');
+          cOv.beginPath();
+          cOv.arc(px, py, 3, 0, Math.PI * 2);
+          cOv.fill();
+        }
+      }, 60);
+
+      document.getElementById('wadahGambarBlueprintQyu').onclick = function() {
+        const modal = document.createElement('div');
+        modal.style.cssText = 'position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:12px;';
+        modal.innerHTML = `<img src="${imgBp.src}" style="max-width:100%; max-height:85vh; border-radius:8px; border:1px solid #f5b014;"><div style="color:#f5b014; font-size:12px; font-weight:800; margin-top:12px;">✖ KETUK DI MANA SAJA UNTUK TUTUP</div>`;
+        modal.onclick = () => modal.remove();
+        document.body.appendChild(modal);
+      };
 
       btnW.onclick = function() {
         isWirelessMode = true;
         jalurDayaQyu = 'WIRELESS (TESLA COIL)';
+        imgBp.src = 'qyu_wireless.jpg';
         btnW.style.background = '#f5b014'; btnW.style.color = '#090c12';
         btnT.style.background = '#182030'; btnT.style.color = '#e2e8f0';
         teksVar.innerHTML = '<b>Varian A — Wireless Resonansi Induktif:</b> Tesla Coil primer di Chimney Core memancarkan energi ke kumparan sekunder di Ring Chimney &amp; micro-inductor tiap chip tanpa kabel daya fisik.';
@@ -2218,12 +2228,16 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
       btnT.onclick = function() {
         isWirelessMode = false;
         jalurDayaQyu = 'KABEL TEMBAGA (BUS)';
+        imgBp.src = 'qyu_tembaga.jpg';
         btnT.style.background = '#f5b014'; btnT.style.color = '#090c12';
         btnW.style.background = '#182030'; btnW.style.color = '#e2e8f0';
         teksVar.innerHTML = '<b>Varian B — Jalur Bus Tembaga Langsung:</b> Distribusi arus berimpedansi ultra-rendah langsung dari regulator KPU 8-Unit ke cincin eksekusi GPU &amp; CPU.';
         evaluasiRegulatorKpu();
       };
 
+
+
+      
       document.getElementById('btnNoiseFilterQyu').onclick = function() {
         noiseFilterOn = !noiseFilterOn;
         if (noiseFilterOn) {
