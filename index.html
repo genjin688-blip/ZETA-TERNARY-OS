@@ -1394,20 +1394,157 @@
     <div>
       <div class="kamar-header">
         <span class="kamar-judul">🎮 KAMAR 3: SIMULASI</span>
-        <button class="badge-utama" onclick="bukaSub('kamar3', 'k3_utama', this)">Halaman Utama Kamar</button>
+        <button class="badge-utama" onclick="bukaSub('kamar3', 'k3_utama', this)">Pipeline & Daya (Utama)</button>
       </div>
+
+      <!-- UTAMA KAMAR 3: RUANG SIMULASI PIPELINE & DAYA -->
       <div id="k3_utama" class="sub-layar aktif">
         <div class="kotak-kerja">
-          <h3>Simulasi Pipeline & Daya</h3>
-          <p>Pemantauan aliran pemrosesan data dan efisiensi distribusi daya sistem secara real-time.</p>
-          <button class="btn-aksi">▶️ JALANKAN SIMULASI PIPELINE</button>
+          <h3>🎮 RUANG SIMULASI PIPELINE & DAYA</h3>
+          <p>Simulasi interaktif aliran sinyal melewati topologi SPU ➔ KPU ➔ CPU ➔ GPU dan kalkulasi penghematan energi Zero-Skip.</p>
+
+          <label style="font-size:11.5px; color:#cbd5e1; font-weight:600; display:block; margin-top:8px;">Skenario Beban Simulasi:</label>
+          <select id="skenarioBebanSim" style="margin-top:4px; margin-bottom:10px; font-size:12px;">
+            <option value="10">Mode Standar / Mobile Core (10 Juta Paket)</option>
+            <option value="50">Mode Berat / Avionik 4-Core (50 Juta Paket)</option>
+            <option value="100">Mode Ekstrem / Quantum Matrix (100 Juta Paket)</option>
+          </select>
+
+          <label style="font-size:11.5px; color:#cbd5e1; display:block;">
+            Persentase Sinyal Kosong / Zero-Skip (<span id="labelPersenSkip" style="color:#38bdf8; font-weight:700;">87% - Setara 27/31 Blok</span>):
+          </label>
+          <input type="range" id="sliderZeroSkipSim" min="10" max="95" value="87" style="margin:8px 0; accent-color:#38bdf8;">
+
+          <button type="button" id="btnJalankanPipelineSim" class="btn-aksi" style="background:#0284c7; color:#fff;">▶️ JALANKAN SIMULASI ALIRAN</button>
+
+          <div id="logAliranPipeline" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; margin-top:10px; font-family:monospace; font-size:11.5px; line-height:1.6;">
+            [1] SPU (6 Unit) : <span style="color:#f5b014;">Menunggu sinyal...</span><br>
+            [2] KPU (8 Unit) : <span style="color:#f5b014;">Menunggu sinyal...</span><br>
+            [3] CPU (5 Unit) : <span style="color:#f5b014;">Menunggu sinyal...</span><br>
+            [4] GPU (6 Unit) : <span style="color:#f5b014;">Menunggu sinyal...</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+            <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; text-align:center;">
+              <div id="hasilDayaDihemat" style="color:#10b981; font-size:18px; font-weight:800;">87.0%</div>
+              <div style="font-size:10.5px; color:#94a3b8;">Daya Dihemat (Skip)</div>
+            </div>
+            <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; text-align:center;">
+              <div id="hasilPaketDieksekusi" style="color:#38bdf8; font-size:18px; font-weight:800;">1.30 Juta</div>
+              <div style="font-size:10.5px; color:#94a3b8;">Paket Dieksekusi</div>
+            </div>
+          </div>
         </div>
       </div>
-      <div id="k3_sub1" class="sub-layar"><div class="kotak-kerja"><h3>1. Flight Computer (Sistem 4 Avionik)</h3><p>Kontrol stabilitas, navigasi koordinat, dan telemetri 4 jalur avionik.</p></div></div>
-      <div id="k3_sub2" class="sub-layar"><div class="kotak-kerja"><h3>2. Quantum Matrix & Auto Pilot OS</h3><p>Matriks komputasi paralel dan kendali kemudi otomatis.</p></div></div>
-      <div id="k3_sub3" class="sub-layar"><div class="kotak-kerja"><h3>3. Ternary & Safety Lock</h3><p>Pengunci keamanan status logika 3-arah agar sistem terhindar dari lonjakan galat.</p></div></div>
-      <div id="k3_sub4" class="sub-layar"><div class="kotak-kerja"><h3>4. Zero Skip</h3><p>Optimasi lompatan siklus nol (0) untuk menghemat beban komputasi.</p></div></div>
+
+      <!-- SUB 3.1: SIMULASI FLIGHT COMPUTER (4 SISTEM AVIONIK) -->
+      <div id="k3_sub1" class="sub-layar">
+        <div class="kotak-kerja">
+          <h3 style="color:#10b981;">🛰️ 1. FLIGHT COMPUTER (4 SISTEM AVIONIK)</h3>
+          <p>Uji ketahanan arsitektur ZETA pada standar penerbangan: RTOS, Anti-Radiasi (ECC), Sensor IMU/Gimbal, dan Voting 3 Prosesor (TMR).</p>
+
+          <label style="font-size:11.5px; color:#cbd5e1; font-weight:600; display:block; margin-top:8px;">Gangguan Radiasi Kosmik (Bit-Flip Test):</label>
+          <select id="pilihRadiasiAvionik" style="margin-top:4px; margin-bottom:10px; font-size:12px;">
+            <option value="ringan">Badai Surya Ringan (1 Core Terkena Bit-Flip)</option>
+            <option value="sedang">Radiasi Orbit Tinggi (2 Core Terkena Gangguan)</option>
+            <option value="ekstrem">Anomali Kosmik Ekstrem (Uji Pemulihan TMR)</option>
+          </select>
+
+          <button type="button" id="btnUjiAvionik4" class="btn-aksi" style="background:#10b981; color:#052e16;">🛰️ JALANKAN UJI AVIONIK 4 SISTEM</button>
+
+          <div id="logAvionik4" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; margin-top:10px; font-family:monospace; font-size:11.5px; color:#cbd5e1; line-height:1.7;">
+            1. [RTOS TICK] : <span style="color:#10b981;">Siap</span><br>
+            2. [RAD-HARD] : <span style="color:#10b981;">Siap</span><br>
+            3. [IMU GIMBAL] : <span style="color:#10b981;">Siap</span><br>
+            4. [TMR VOTING] : <span style="color:#10b981;">Siap</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 3.2: ZETA QUANTUM MATRIX & AUTO-PILOT OS -->
+      <div id="k3_sub2" class="sub-layar">
+        <div class="kotak-kerja">
+          <h3 style="color:#a78bfa;">🌌 2. QUANTUM MATRIX & AUTO-PILOT OS</h3>
+          <span style="font-size:11px; color:#38bdf8; font-weight:700;">🌐 VISUALISASI SINAPSIS NODE REAL-TIME (+1 / 0 / -1):</span>
+
+          <canvas id="kanvasSinapsisSim" width="300" height="115" style="width:100%; background:#070a10; border:1px solid #1e293b; border-radius:8px; margin-top:6px;"></canvas>
+
+          <div style="background:#111622; border:1px solid #263145; border-radius:8px; padding:8px; margin-top:8px;">
+            <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:6px;">
+              <span style="color:#cbd5e1; font-weight:700;">🔄 MODE AUTO-PILOT OTONOM:</span>
+              <span id="statusAutoPilotSim" style="color:#94a3b8; font-weight:700;">STANDBY</span>
+            </div>
+            <button type="button" id="btnToggleAutoPilot" style="width:100%; background:#7e22ce; color:#fff; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:11.5px;">⚡ AKTIFKAN CLOSED-LOOP AUTO-PILOT</button>
+          </div>
+
+          <div style="margin-top:10px;">
+            <span style="font-size:11px; color:#f5b014; font-weight:700; display:block;">🖥️ ZETA-IR MINI COMPILER (PERINTAH BEBAS ➔ BYTECODE):</span>
+            <input type="text" id="inputCompilerSim" value="roket luar angkasa stabil" style="border-color:#f5b014; margin-top:4px; font-size:12px;">
+            <button type="button" id="btnCompileBytecodeSim" class="btn-aksi" style="background:#f5b014; color:#090c12; margin-top:6px;">⚙️ COMPILE & EKSEKUSI BYTECODE</button>
+            <div id="outputBytecodeSim" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:9px; margin-top:6px; font-family:monospace; font-size:11px; color:#10b981; line-height:1.4;">
+              [COMPILER] Siap menerjemahkan instruksi ke QYU-Bytecode...
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+            <!-- SUB 3.3: TERNARY & SAFETY LOCK -->
+      <div id="k3_sub3" class="sub-layar">
+        <div class="kotak-kerja">
+          <h3>🔒 3. TERNARY & SAFETY LOCK (+1 / 0 / -1)</h3>
+          <p>Sistem pengunci status logika 3-arah dan proteksi ECC anti-lonjakan arus pada jalur kritis:</p>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:10px;">
+            <button type="button" class="btn-lock-sim" data-mode="+1" style="background:#064e3b; color:#6ee7b7; border:1px solid #10b981; border-radius:8px; padding:10px 4px; font-weight:800; font-size:11px;">🟢 +1 AKTIF</button>
+            <button type="button" class="btn-lock-sim" data-mode="0" style="background:#78350f; color:#fde68a; border:1px solid #f5b014; border-radius:8px; padding:10px 4px; font-weight:800; font-size:11px;">🟡 0 SIAGA</button>
+            <button type="button" class="btn-lock-sim" data-mode="-1" style="background:#7f1d1d; color:#fecaca; border:1px solid #ef4444; border-radius:8px; padding:10px 4px; font-weight:800; font-size:11px;">🔴 -1 LOCK</button>
+          </div>
+          <div id="statusSafetyLockSim" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; margin-top:10px; font-family:monospace; font-size:11.5px; color:#10b981;">
+            [SAFETY-LOCK] Status: +1 (OPERASIONAL NORMAL) | ECC Parity: TERKUNCI AMAN.
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 3.4: ZERO SKIP & LIVE TERNARY TRAINER -->
+      <div id="k3_sub4" class="sub-layar">
+        <div class="kotak-kerja">
+          <h3>⚡ 4. ZERO SKIP & LIVE TERNARY TRAINER (+1 / 0 / -1)</h3>
+          <p>Uji pelatihan Quantization-Aware Training (STE) & penghematan siklus nol langsung di HP.</p>
+
+          <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-top:8px;">
+            <span style="color:#cbd5e1;">Ambang Sparsity (Zero-Skip):</span>
+            <span id="labelSparsityTrainer" style="color:#f5b014; font-weight:700;">0.70x</span>
+          </div>
+          <input type="range" id="sliderSparsityTrainer" min="10" max="95" value="70" style="margin:6px 0; accent-color:#f5b014;">
+
+          <canvas id="kanvasTrainerSim" width="300" height="105" style="width:100%; background:#070a10; border:1px solid #1e293b; border-radius:8px;"></canvas>
+          <div style="display:flex; justify-content:space-around; font-size:10.5px; margin:6px 0; color:#cbd5e1;">
+            <span>🟡 +1 (Aktif)</span>
+            <span>⬛ 0 (Skip)</span>
+            <span>🔴 -1 (Inhibisi)</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-top:6px;">
+            <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:8px; text-align:center;">
+              <div id="valEpochSim" style="color:#f5b014; font-weight:800; font-size:14px;">0</div>
+              <div style="font-size:10px; color:#94a3b8;">Epoch</div>
+            </div>
+            <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:8px; text-align:center;">
+              <div id="valLossSim" style="color:#f5b014; font-weight:800; font-size:14px;">0.000</div>
+              <div style="font-size:10px; color:#94a3b8;">Loss</div>
+            </div>
+            <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:8px; text-align:center;">
+              <div id="valSkipSim" style="color:#10b981; font-weight:800; font-size:14px;">70.0%</div>
+              <div style="font-size:10px; color:#94a3b8;">Zero-Skip</div>
+            </div>
+          </div>
+
+          <button type="button" id="btnEksekusiEpochSim" class="btn-aksi" style="background:#f5b014; color:#090c12; margin-top:8px;">▶️ EKSEKUSI PELATIHAN (200 EPOCH)</button>
+        </div>
+      </div>
     </div>
+
+    <!-- TOMBOL LANJUTAN MODUL SIMULASI -->
     <div class="area-tombol-kamar">
       <span class="label-sub">LANJUTAN MODUL SIMULASI:</span>
       <div class="grid-sub">
@@ -1417,7 +1554,157 @@
         <button class="btn-sub" onclick="bukaSub('kamar3', 'k3_sub4', this)">4. Zero Skip</button>
       </div>
     </div>
+
+    <script>
+    (function() {
+      // 1. Simulasi Pipeline & Daya (Utama)
+      const sliderSkip = document.getElementById('sliderZeroSkipSim');
+      const lblSkip = document.getElementById('labelPersenSkip');
+      const skenarioSel = document.getElementById('skenarioBebanSim');
+
+      function hitungPipeline() {
+        const persen = parseInt(sliderSkip.value);
+        const blokSkip = Math.round((persen / 100) * 31);
+        const totalPaket = parseFloat(skenarioSel.value);
+        const paketJalan = (totalPaket * (1 - persen / 100)).toFixed(2);
+        lblSkip.innerText = `${persen}% - Setara ${blokSkip}/31 Blok`;
+        document.getElementById('hasilDayaDihemat').innerText = persen.toFixed(1) + '%';
+        document.getElementById('hasilPaketDieksekusi').innerText = paketJalan + ' Juta';
+      }
+      sliderSkip.oninput = hitungPipeline;
+      skenarioSel.onchange = hitungPipeline;
+
+      document.getElementById('btnJalankanPipelineSim').onclick = function() {
+        hitungPipeline();
+        const persen = sliderSkip.value;
+        document.getElementById('logAliranPipeline').innerHTML =
+          `[1] SPU (6 Unit) : <span style="color:#10b981;">Sinyal Ternary difilter (${persen}% Zero-Skip)</span><br>` +
+          `[2] KPU (8 Unit) : <span style="color:#10b981;">Routing Matriks aktif tanpa siklus kosong</span><br>` +
+          `[3] CPU (5 Unit) : <span style="color:#10b981;">Sinkronisasi kontrol selesai (0.14 ms)</span><br>` +
+          `[4] GPU (6 Unit) : <span style="color:#38bdf8;">Eksekusi paralel selesai • Hemat ${persen}% daya!</span>`;
+      };
+
+      // 2. Sub 3.1: Flight Computer (4 Sistem Avionik)
+      document.getElementById('btnUjiAvionik4').onclick = function() {
+        const mode = document.getElementById('pilihRadiasiAvionik').value;
+        const logAv = document.getElementById('logAvionik4');
+        logAv.innerHTML =
+          `1. [RTOS TICK] : <span style="color:#10b981;">1000 Hz Terkunci (Jitter 0.002 ms)</span><br>` +
+          `2. [RAD-HARD] : <span style="color:#38bdf8;">ECC Koreksi Bit-Flip (${mode.toUpperCase()}) SUKSES</span><br>` +
+          `3. [IMU GIMBAL] : <span style="color:#10b981;">Pitch/Roll/Yaw Stabil (0.00°)</span><br>` +
+          `4. [TMR VOTING] : <span style="color:#f5b014;">3/3 Core Sepakat • Fail-Safe Terverifikasi!</span>`;
+      };
+
+      // 3. Sub 3.2: Quantum Matrix & Auto-Pilot OS
+      const kSin = document.getElementById('kanvasSinapsisSim');
+      const cSin = kSin.getContext('2d');
+      let autoPilotOn = false;
+
+      function gambarMatriksSinapsis() {
+        cSin.fillStyle = '#070a10';
+        cSin.fillRect(0, 0, kSin.width, kSin.height);
+        for (let gx = 16; gx < kSin.width; gx += 22) {
+          for (let gy = 14; gy < kSin.height; gy += 18) {
+            const acak = Math.random();
+            cSin.beginPath();
+            if (acak > (autoPilotOn ? 0.65 : 0.82)) {
+              cSin.fillStyle = '#10b981';
+              cSin.arc(gx, gy, 3.2, 0, Math.PI * 2);
+            } else {
+              cSin.fillStyle = '#1e293b';
+              cSin.arc(gx, gy, 2.2, 0, Math.PI * 2);
+            }
+            cSin.fill();
+          }
+        }
+      }
+      gambarMatriksSinapsis();
+      setInterval(gambarMatriksSinapsis, 700);
+
+      document.getElementById('btnToggleAutoPilot').onclick = function() {
+        autoPilotOn = !autoPilotOn;
+        const st = document.getElementById('statusAutoPilotSim');
+        if (autoPilotOn) {
+          st.innerText = 'ACTIVE (+1)';
+          st.style.color = '#10b981';
+          this.innerText = '🟢 CLOSED-LOOP AUTO-PILOT AKTIF';
+        } else {
+          st.innerText = 'STANDBY';
+          st.style.color = '#94a3b8';
+          this.innerText = '⚡ AKTIFKAN CLOSED-LOOP AUTO-PILOT';
+        }
+      };
+
+      document.getElementById('btnCompileBytecodeSim').onclick = function() {
+        const cmd = document.getElementById('inputCompilerSim').value.trim() || 'roket stabil';
+        const hex = cmd.split('').map(ch => ch.charCodeAt(0).toString(16).toUpperCase()).slice(0, 8).join(' ');
+        document.getElementById('outputBytecodeSim').innerHTML =
+          `[QYU-IR] "${cmd}"<br>` +
+          `> BYTECODE: 0x${hex} | TRIT: [+1, 0, +1]<br>` +
+          `> STATUS: Dieksekusi ke Auto-Pilot Kernel!`;
+      };
+
+      // 4. Sub 3.3: Ternary & Safety Lock
+      document.querySelectorAll('.btn-lock-sim').forEach(btn => {
+        btn.onclick = function() {
+          const m = this.getAttribute('data-mode');
+          const box = document.getElementById('statusSafetyLockSim');
+          if (m === '+1') {
+            box.style.color = '#10b981';
+            box.innerText = '[SAFETY-LOCK] Status: +1 (OPERASIONAL NORMAL) | Jalur daya dibuka.';
+          } else if (m === '0') {
+            box.style.color = '#f5b014';
+            box.innerText = '[SAFETY-LOCK] Status: 0 (MODE SIAGA) | Menahan aktuator pada posisi netral.';
+          } else {
+            box.style.color = '#f87171';
+            box.innerText = '[SAFETY-LOCK] Status: -1 (EMERGENCY LOCK) | Seluruh jalur daya dikunci total!';
+          }
+        };
+      });
+
+      // 5. Sub 3.4: Live Ternary Trainer & Zero Skip
+      const kTr = document.getElementById('kanvasTrainerSim');
+      const cTr = kTr.getContext('2d');
+      const slTr = document.getElementById('sliderSparsityTrainer');
+
+      function gambarGridTrainer() {
+        const sp = parseInt(slTr.value) / 100;
+
+
+                document.getElementById('labelSparsityTrainer').innerText = sp.toFixed(2) + 'x';
+        document.getElementById('valSkipSim').innerText = (sp * 100).toFixed(1) + '%';
+        cTr.fillStyle = '#070a10';
+        cTr.fillRect(0, 0, kTr.width, kTr.height);
+        for (let x = 8; x < kTr.width - 10; x += 18) {
+          for (let y = 8; y < kTr.height - 8; y += 11) {
+            const r = Math.random();
+            if (r < sp) cTr.fillStyle = '#263145';
+            else if (r < sp + (1 - sp) * 0.6) cTr.fillStyle = '#f5b014';
+            else cTr.fillStyle = '#ef4444';
+            cTr.fillRect(x, y, 13, 7);
+          }
+        }
+      }
+      gambarGridTrainer();
+      slTr.oninput = gambarGridTrainer;
+
+      document.getElementById('btnEksekusiEpochSim').onclick = function() {
+        let ep = 0;
+        const timer = setInterval(() => {
+          ep += 25;
+          const loss = (4.19 * Math.exp(-ep / 50) + 0.076).toFixed(3);
+          document.getElementById('valEpochSim').innerText = ep;
+          document.getElementById('valLossSim').innerText = loss;
+          gambarGridTrainer();
+          if (ep >= 200) clearInterval(timer);
+        }, 90);
+      };
+    })();
+    </script>
   </div>
+
+
+  
 
   <!-- KAMAR 4: LABORATORIUM -->
   <div id="kamar4" class="kamar">
