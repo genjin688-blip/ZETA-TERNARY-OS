@@ -233,7 +233,7 @@
 
     <!-- KAMAR 1: OTAK -->
   <div id="kamar1" class="kamar">
-    <div>
+    <>
       <div class="kamar-header">
         <span class="kamar-judul">🧠 KAMAR 1: OTAK</span>
         <button class="badge-utama" onclick="bukaSub('kamar1', 'k1_utama', this)">Ajarkan Ilmu (Utama)</button>
@@ -960,21 +960,106 @@
       </div>
 
 
-      
-
-      <!-- SUB 1.5: TINDAKAN OTOMATIS KE HARDWARE -->
+            <!-- SUB 1.5: TINDAKAN OTOMATIS KE HARDWARE (FUSI 1+2+3+4) -->
       <div id="k1_sub5" class="sub-layar">
         <div class="kotak-kerja">
-          <h3>⚡ 5. Tindakan Otomatis ke Hardware</h3>
-          <p>Gabungkan hasil Kosakata + Rumus + Fusi menjadi instruksi QYU/ESP32 dan kirim ke Ruang Transmisi:</p>
-          <textarea id="execZetaBox" rows="3" style="font-family:monospace; color:#10b981; background:#070a10;">EXEC_ZETA { TERNARY: +1, TARGET: "ZETA_UNIVERSAL_BUS", VAL: 30, MODE: "FUSION_1_2" };</textarea>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h3 style="margin:0;">⚡ 5. Tindakan Otomatis ke Hardware</h3>
+            <span id="badgeAutoHw" style="font-size:10px; background:#064e3b; color:#6ee7b7; padding:3px 7px; border-radius:6px; font-weight:700;">MODE: +1 AKTIF</span>
+          </div>
+          <p>Rakit hasil Kosakata + Gambar + Rumus + Coding menjadi paket perintah hardware:</p>
+
+          <!-- BARIS PENGATURAN TARGET & STATUS TERNARY -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+            <select id="kanalTargetOtak" style="margin:0; font-size:11px; padding:7px;">
+              <option value="ZETA_UNIVERSAL_BUS">🔌 Bus Universal (Semua)</option>
+              <option value="ESP32_GPIO_13">⚡ ESP32 GPIO / Pin 13</option>
+              <option value="QYU_CORE_38">🧠 QYU Core 38-Pin</option>
+              <option value="BRUSHLESS_ESC_PWM">🚁 Brushless ESC PWM</option>
+            </select>
+            <select id="statusExecTernary" style="margin:0; font-size:11px; padding:7px;">
+              <option value="+1">🟢 +1 (Eksekusi Langsung)</option>
+              <option value="0">🟡 0 (Mode Siaga / Simulasi)</option>
+              <option value="-1">🔴 -1 (Henti / Safety Lock)</option>
+            </select>
+          </div>
+
+          <textarea id="execZetaBox" rows="4" style="font-family:monospace; color:#10b981; background:#070a10; font-size:11.5px; margin-top:8px;">EXEC_ZETA {
+  TERNARY: +1,
+  TARGET: "ZETA_UNIVERSAL_BUS",
+  MODE: "FUSION_1_2_3_4",
+  STATUS: "READY"
+};</textarea>
+
           <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:8px; margin-top:8px;">
-            <button type="button" onclick="rakitPerintahHw()" style="background:#1e293b; color:#38bdf8; border:1px solid #0284c7; border-radius:8px; padding:10px; font-weight:700; font-size:11.5px;">🔗 RAKIT PERINTAH</button>
-            <button type="button" onclick="kirimOtakKeTransmisi()" style="background:#10b981; color:#052e16; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:11.5px;">🚀 KIRIM KE TRANSMISI</button>
+            <button type="button" id="btnRakitFusiHw" style="background:#1e293b; color:#38bdf8; border:1px solid #0284c7; border-radius:8px; padding:10px; font-weight:700; font-size:11.5px;">🔗 RAKIT FUSI (1-4)</button>
+            <button type="button" id="btnKirimKeTransmisiHw" style="background:#10b981; color:#052e16; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:11.5px;">🚀 KIRIM KE TRANSMISI</button>
+          </div>
+
+          <div id="infoAutoHw" style="margin-top:8px; font-size:11px; color:#94a3b8;">
+            Menghubungkan Otak ZETA (Kamar 1) ➔ Pusat Transmisi (Kamar 2).
           </div>
         </div>
+
+        <script>
+        (function() {
+          const boxExec = document.getElementById('execZetaBox');
+          const selKanal = document.getElementById('kanalTargetOtak');
+          const selStatus = document.getElementById('statusExecTernary');
+          const badge = document.getElementById('badgeAutoHw');
+          const info = document.getElementById('infoAutoHw');
+
+          function rakitPaketOtomatis() {
+            const tr = selStatus.value;
+            const target = selKanal.value;
+            const niat = (document.getElementById('inputKalimatOtak') || {value:'DIRECT_CMD'}).value.trim() || 'DIRECT_CMD';
+            const visual = (document.getElementById('statusKanvas') || {innerText:'NONE'}).innerText;
+            const rumus = (document.getElementById('inputRumusOtak') || {value:'0'}).value.trim() || '0';
+            const kode = (document.getElementById('outputCodingOtak') || {value:'NO_CODE'}).value.trim().split('\n')[0] || 'NO_CODE';
+
+            badge.innerText = `MODE: ${tr}`;
+            badge.style.background = tr === '+1' ? '#064e3b' : tr === '-1' ? '#7f1d1d' : '#78350f';
+            badge.style.color = tr === '+1' ? '#6ee7b7' : tr === '-1' ? '#fecaca' : '#fde68a';
+
+            boxExec.value =
+`EXEC_ZETA {
+  TERNARY: ${tr},
+  TARGET: "${target}",
+  NIAT: "${niat.substring(0, 28)}",
+  VISUAL: "${visual}",
+  RUMUS: "${rumus}",
+  KODE: "${kode.substring(0, 32)}"
+};`;
+            info.style.color = '#38bdf8';
+            info.innerText = `✅ Paket Fusi dirakit untuk ${target} dengan status [${tr}].`;
+          }
+
+          selKanal.onchange = rakitPaketOtomatis;
+          selStatus.onchange = rakitPaketOtomatis;
+          document.getElementById('btnRakitFusiHw').onclick = rakitPaketOtomatis;
+
+          document.getElementById('btnKirimKeTransmisiHw').onclick = function() {
+            rakitPaketOtomatis();
+            const paketFinal = boxExec.value;
+            const skripKamar2 = document.getElementById('skripHw');
+            const logKamar2 = document.getElementById('logTransmisiHw');
+
+            if (skripKamar2) skripKamar2.value = paketFinal;
+            if (logKamar2) {
+              logKamar2.style.color = '#10b981';
+              logKamar2.innerText = `[OTAK ➔ TRANSMISI] Paket Fusi diterima dari Kamar 1. Siap kirim ke Hardware!`;
+            }
+
+            if (typeof bukaKamar === 'function') {
+              bukaKamar('kamar2', 'KAMAR 2 • TRANSMISI PROYEK');
+            }
+          };
+        })();
+        </script>
       </div>
-    </div>
+
+
+    
 
     <!-- TOMBOL LANJUTAN MODUL OTAK -->
     <div class="area-tombol-kamar">
