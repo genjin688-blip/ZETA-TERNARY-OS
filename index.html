@@ -1882,6 +1882,16 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
       document.getElementById('btnResetModular').onclick = function() { boxMod.value = 'ROUTE_MODULAR [31_BLOK]: SIAP DIRANGKAI;'; };
 
 
+            document.querySelectorAll('.btn-harmonik-369').forEach(btn => {
+        btn.onclick = function() {
+          const hz = this.getAttribute('data-hz');
+          document.getElementById('outputHarmonik369').innerText = `[RESONANSI FASE ${hz}] Frekuensi: ${parseInt(hz) * 111} Hz | Harmonik 3-6-9 TERKUNCI!`;
+        };
+      });
+    })();
+    </script>
+  </div>
+
 
 
 
