@@ -1174,12 +1174,7 @@
 
 
     // === MESIN GAMBAR, CORETAN JARI & GEOMETRI ZETA (BERSIH) ===
-  const cvs = document.getElementById('kanvasZeta');
-  const ctx = cvs ? cvs.getContext('2d') : null;
   let lukisManual = false;
-  let labelGambarAktif = "Skema Kosong";
-  let nilaiLogikaGambar = "0";
-  let memoriVisualPola = JSON.parse(localStorage.getItem('zeta_pola_visual') || '{}');
 
   function gambarGridAwal() {
     if (!ctx) return;
