@@ -496,6 +496,18 @@
               outOtak.innerHTML = `<span style="color:#10b981; font-weight:700;">[ZETA]</span> Konteks percakapan direset. Siap memulai obrolan baru!`;
             };
           }
+                    setTimeout(function() {
+            document.querySelectorAll('#k1_sub1 button').forEach(b => {
+              if (b.innerText.includes('KIRIM KE ZETA')) { b.onclick = jalankanAiZeta; }
+              if (b.innerText.includes('RESET KONTEKS')) {
+                b.onclick = function() {
+                  riwayatObrolan = []; inpOtak.value = '';
+                  outOtak.innerHTML = `<span style="color:#10b981; font-weight:700;">[ZETA]</span> Konteks percakapan direset. Siap memulai obrolan baru!`;
+                };
+              }
+            });
+          }, 200);
+
         })();
         </script>
 
