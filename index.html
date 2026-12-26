@@ -239,29 +239,62 @@
         <button class="badge-utama" onclick="bukaSub('kamar1', 'k1_utama', this)">Ajarkan Ilmu (Utama)</button>
       </div>
 
-      <!-- UTAMA KAMAR 1: AJARKAN ILMU & KOSAKATA BARU -->
+
+
+            <!-- UTAMA KAMAR 1: AJARKAN ILMU & KOSAKATA BARU -->
       <div id="k1_utama" class="sub-layar aktif">
         <div class="kotak-kerja">
-          <h3>📚 Ajarkan Ilmu & Kosakata Baru ke Otak ZETA</h3>
-          <div style="display:grid; grid-template-columns:1fr auto auto auto; gap:6px; align-items:center; margin-top:8px;">
-            <select id="judulIlmuZeta" style="margin:0; font-size:12px;">
-              <option>📁 Judul: B.IND OBROLAN (1011)</option>
-              <option>📁 Judul: FISIKA & AVIONIK</option>
-              <option>📁 Judul: LOGIKA TERNARY (+1/0/-1)</option>
-            </select>
-            <button type="button" onclick="alert('Tambah judul folder ilmu')" style="background:#1e293b; color:#fff; border:1px solid #334155; border-radius:8px; padding:9px 11px; font-weight:bold;">+</button>
-            <button type="button" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:9px 10px;">✏️</button>
-            <button type="button" style="background:#dc2626; color:#fff; border:none; border-radius:8px; padding:9px 10px;">🗑️</button>
-          </div>
-          <input type="text" id="kataKunciIlmu" placeholder="Kata kunci / Istilah (misal: gravitasi, hukum ohm, terbang)">
-          <textarea id="isiIlmuZeta" rows="2" placeholder="Isi ilmu / rumus / penjelasan yang harus dipahami ZETA..."></textarea>
-          <button type="button" class="btn-aksi" onclick="simpanIlmuSatuan()" style="background:#0284c7; color:#fff;">💾 SIMPAN KE OTAK</button>
+          <h3>📚 AJARKAN ILMU & KOSAKATA BARU KE OTAK ZETA:</h3>
 
-          <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #263145;">
-            <span style="font-size:11.5px; color:#f5b014; font-weight:700;">⚡ IMPOR MASSAL (Format: Kata Kunci | Penjelasan | +1)</span>
-            <textarea id="imporMassalZeta" rows="3" placeholder="Contoh:&#10;a + b = b + a | Sifat komutatif | +1&#10;a x 1 = a | Identitas perkalian | +1"></textarea>
-            <button type="button" class="btn-aksi" onclick="tanamMassalZeta()" style="background:#16a34a; color:#fff;">📥 TANAM SEMUA SEKALIGUS</button>
+          <!-- PILIH JUDUL + TOMBOL TAMBAH / EDIT / HAPUS -->
+          <div style="display:grid; grid-template-columns:1fr auto auto auto; gap:6px; align-items:center; margin-top:8px;">
+            <select id="judulIlmuZeta" onchange="muatDaftarIsiFolder()" style="margin:0; font-size:12px;">
+              <option value="B.IND OBROLAN">📁 Judul: B.IND OBROLAN</option>
+              <option value="FISIKA & AVIONIK">📁 Judul: FISIKA & AVIONIK</option>
+              <option value="LOGIKA TERNARY">📁 Judul: LOGIKA TERNARY (+1/0/-1)</option>
+            </select>
+            <button type="button" onclick="tambahJudulIlmu()" style="background:#1e293b; color:#fff; border:1px solid #334155; border-radius:8px; padding:9px 11px; font-weight:bold; cursor:pointer;">+</button>
+            <button type="button" onclick="editJudulIlmu()" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:9px 10px; cursor:pointer;">✏️</button>
+            <button type="button" onclick="hapusJudulIlmu()" style="background:#dc2626; color:#fff; border:none; border-radius:8px; padding:9px 10px; cursor:pointer;">🗑️</button>
           </div>
+
+          <!-- KATA KUNCI -->
+          <input type="text" id="kataKunciIlmu" placeholder="Kata kunci / Istilah (misal: gravitasi, hukum ohm, terbang)">
+
+          <!-- PILIHAN +1 / 0 / -1 DI BAWAH KATA KUNCI SEBELUM JAWABAN -->
+          <div style="display:grid; grid-template-columns:auto 1fr; gap:8px; align-items:center; margin-top:8px;">
+            <span style="font-size:11.5px; color:#cbd5e1; font-weight:600;">Nilai Logika:</span>
+            <select id="nilaiTernaryIlmu" style="margin:0; font-size:12px; padding:8px;">
+              <option value="+1">+1 (Positif / Aktif / Benar)</option>
+              <option value="0">0 (Netral / Seimbang)</option>
+              <option value="-1">-1 (Negatif / Henti / Larangan)</option>
+            </select>
+          </div>
+
+
+          
+          <!-- ISI ILMU / JAWABAN -->
+          <textarea id="isiIlmuZeta" rows="2" placeholder="Isi ilmu / rumus / jawaban yang harus dipahami ZETA..."></textarea>
+
+          <!-- IMPOR MASSAL -->
+          <div style="margin-top:10px; padding-top:10px; border-top:1px dashed #263145;">
+            <span style="font-size:11px; color:#f5b014; font-weight:700; display:block;">⚡ IMPOR MASSAL (Format: Kata Kunci | Penjelasan | +1)</span>
+            <textarea id="imporMassalZeta" rows="3" placeholder="Contoh:&#10;a + b = b + a | Sifat komutatif | +1&#10;a x 1 = a | Identitas perkalian | +1"></textarea>
+            <button type="button" class="btn-aksi" onclick="tanamMassalZeta()" style="background:#16a34a; color:#fff; margin-top:8px;">📥 TANAM SEMUA SEKALIGUS</button>
+          </div>
+
+          <!-- TOMBOL SIMPAN KE OTAK DI BAWAH TANAM SEMUA SEKALIGUS -->
+          <button type="button" class="btn-aksi" onclick="simpanSemuaKeOtak()" style="background:#0284c7; color:#fff; margin-top:8px;">💾 SIMPAN KE OTAK</button>
+
+          <!-- DAFTAR ISI FOLDER + EDIT + HAPUS -->
+          <div style="display:grid; grid-template-columns:1fr auto auto; gap:6px; align-items:center; margin-top:10px; padding-top:10px; border-top:1px solid #1e293b;">
+            <select id="daftarIsiIlmu" style="margin:0; font-size:11.5px;">
+              <option value="">-- Daftar Isi Tersimpan (0) --</option>
+            </select>
+            <button type="button" onclick="editIsiTerpilih()" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:9px 10px; font-weight:800; font-size:11px; cursor:pointer;">✏️ EDIT</button>
+            <button type="button" onclick="hapusIsiTerpilih()" style="background:#dc2626; color:#fff; border:none; border-radius:8px; padding:9px 10px; font-size:12px; cursor:pointer;">🗑️</button>
+          </div>
+
           <div id="statusIlmuOtak" style="margin-top:8px; font-size:11.5px; color:#38bdf8;">Siap menerima ilmu baru.</div>
         </div>
       </div>
@@ -683,14 +716,163 @@
     }
   }
 
-  function kembaliLangkah() {
-    if (modeTahan) return;
-    if (riwayatLayar.length > 1) {
-      riwayatLayar.pop();
-      const sebelumnya = riwayatLayar[riwayatLayar.length - 1];
-      renderLayar(sebelumnya);
+    // === PERBAIKAN JUDUL FOLDER, SIMPAN & TOMBOL KEMBALI PINTAR ===
+  let databaseIlmuZeta = JSON.parse(localStorage.getItem('zeta_db_ilmu') || '{"B.IND OBROLAN":[],"FISIKA & AVIONIK":[],"LOGIKA TERNARY":[]}');
+
+  function renderDropdownJudul(pilihNama) {
+    const sel = document.getElementById('judulIlmuZeta');
+    if (!sel) return;
+    sel.innerHTML = '';
+    Object.keys(databaseIlmuZeta).forEach(nama => {
+      const opt = document.createElement('option');
+      opt.value = nama;
+      opt.text = `📁 Judul: ${nama} (${databaseIlmuZeta[nama].length})`;
+      if (pilihNama && nama === pilihNama) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    muatDaftarIsiFolder();
+  }
+
+  function tambahJudulIlmu() {
+    const namaBaru = prompt('Masukkan nama Judul / Folder Ilmu baru:');
+    if (!namaBaru || !namaBaru.trim()) return;
+    const bersih = namaBaru.trim().toUpperCase();
+    if (!databaseIlmuZeta[bersih]) {
+      databaseIlmuZeta[bersih] = [];
+      localStorage.setItem('zeta_db_ilmu', JSON.stringify(databaseIlmuZeta));
+    }
+    renderDropdownJudul(bersih);
+    document.getElementById('statusIlmuOtak').innerText = `✅ Judul "${bersih}" berhasil ditambahkan.`;
+  }
+
+  function editJudulIlmu() {
+    const sel = document.getElementById('judulIlmuZeta');
+    const lama = sel.value;
+    if (!lama) return;
+    const baru = prompt('Ubah nama Judul:', lama);
+    if (!baru || !baru.trim() || baru.trim().toUpperCase() === lama) return;
+    const bersih = baru.trim().toUpperCase();
+    databaseIlmuZeta[bersih] = databaseIlmuZeta[lama];
+    delete databaseIlmuZeta[lama];
+    localStorage.setItem('zeta_db_ilmu', JSON.stringify(databaseIlmuZeta));
+    renderDropdownJudul(bersih);
+    document.getElementById('statusIlmuOtak').innerText = `✏️ Judul diubah menjadi "${bersih}".`;
+  }
+
+  function hapusJudulIlmu() {
+    const sel = document.getElementById('judulIlmuZeta');
+    const target = sel.value;
+    if (!target) return;
+    if (Object.keys(databaseIlmuZeta).length <= 1) {
+      alert('Minimal harus ada 1 folder judul.');
+      return;
+    }
+    if (confirm(`Hapus folder "${target}" beserta seluruh isinya?`)) {
+      delete databaseIlmuZeta[target];
+      localStorage.setItem('zeta_db_ilmu', JSON.stringify(databaseIlmuZeta));
+      renderDropdownJudul();
+      document.getElementById('statusIlmuOtak').innerText = `🗑️ Folder "${target}" dihapus.`;
     }
   }
+
+  function simpanSemuaKeOtak() {
+    const folder = document.getElementById('judulIlmuZeta').value;
+    const kata = document.getElementById('kataKunciIlmu').value.trim();
+    const nilai = document.getElementById('nilaiTernaryIlmu').value;
+    const isi = document.getElementById('isiIlmuZeta').value.trim();
+
+    if (kata && isi) {
+      databaseIlmuZeta[folder].push({ kata, nilai, isi });
+      // Sekaligus ajarkan ke memori obrolan cerdas
+      if (typeof memoriBelajarZeta !== 'undefined') {
+        memoriBelajarZeta[kata.toLowerCase()] = `${isi} [Logika: ${nilai}]`;
+        localStorage.setItem('zeta_memori_belajar', JSON.stringify(memoriBelajarZeta));
+      }
+      document.getElementById('kataKunciIlmu').value = '';
+      document.getElementById('isiIlmuZeta').value = '';
+    }
+    localStorage.setItem('zeta_db_ilmu', JSON.stringify(databaseIlmuZeta));
+    renderDropdownJudul(folder);
+    document.getElementById('statusIlmuOtak').innerText = `💾 Tersimpan permanen ke Otak ZETA (${folder}).`;
+  }
+
+  function tanamMassalZeta() {
+    const folder = document.getElementById('judulIlmuZeta').value;
+    const teks = document.getElementById('imporMassalZeta').value.trim();
+    if (!teks) return;
+    let masuk = 0;
+    teks.split('\n').forEach(baris => {
+      const bagian = baris.split('|');
+      if (bagian.length >= 2) {
+        const kata = bagian[0].trim();
+        const isi = bagian[1].trim();
+        const nilai = bagian[2] ? bagian[2].trim() : '+1';
+        databaseIlmuZeta[folder].push({ kata, nilai, isi });
+        if (typeof memoriBelajarZeta !== 'undefined') {
+          memoriBelajarZeta[kata.toLowerCase()] = `${isi} [Logika: ${nilai}]`;
+        }
+        masuk++;
+      }
+    });
+    if (typeof memoriBelajarZeta !== 'undefined') {
+      localStorage.setItem('zeta_memori_belajar', JSON.stringify(memoriBelajarZeta));
+    }
+    document.getElementById('imporMassalZeta').value = '';
+    renderDropdownJudul(folder);
+    document.getElementById('statusIlmuOtak').innerText = `📥 ${masuk} ilmu ditanam. Tekan "SIMPAN KE OTAK" untuk mengunci memori.`;
+  }
+
+  function muatDaftarIsiFolder() {
+    const folder = document.getElementById('judulIlmuZeta').value;
+    const list = databaseIlmuZeta[folder] || [];
+    const selIsi = document.getElementById('daftarIsiIlmu');
+    selIsi.innerHTML = `<option value="">-- Isi ${folder} (${list.length}) --</option>`;
+    list.forEach((item, i) => {
+      selIsi.innerHTML += `<option value="${i}">[${item.nilai}] ${item.kata} → ${item.isi.substring(0, 22)}...</option>`;
+    });
+  }
+
+  function editIsiTerpilih() {
+    const folder = document.getElementById('judulIlmuZeta').value;
+    const idx = document.getElementById('daftarIsiIlmu').value;
+    if (idx === '') return;
+    const item = databaseIlmuZeta[folder][parseInt(idx)];
+    document.getElementById('kataKunciIlmu').value = item.kata;
+    document.getElementById('nilaiTernaryIlmu').value = item.nilai;
+    document.getElementById('isiIlmuZeta').value = item.isi;
+    databaseIlmuZeta[folder].splice(parseInt(idx), 1);
+    renderDropdownJudul(folder);
+    document.getElementById('statusIlmuOtak').innerText = `✏️ Data dimuat ke kotak atas. Silakan ubah lalu tekan SIMPAN KE OTAK.`;
+  }
+
+  function hapusIsiTerpilih() {
+    const folder = document.getElementById('judulIlmuZeta').value;
+    const idx = document.getElementById('daftarIsiIlmu').value;
+    if (idx === '') return;
+    databaseIlmuZeta[folder].splice(parseInt(idx), 1);
+    localStorage.setItem('zeta_db_ilmu', JSON.stringify(databaseIlmuZeta));
+    renderDropdownJudul(folder);
+    document.getElementById('statusIlmuOtak').innerText = `🗑️ Item terpilih dihapus.`;
+  }
+
+  // Tombol KEMBALI Pintar: Jika di sub-modul kamar -> kembali ke Halaman Utama Kamar dulu
+  function kembaliLangkah() {
+    if (modeTahan) return;
+    const kamarAktif = document.querySelector('.kamar.aktif');
+    if (kamarAktif) {
+      const idKamar = kamarAktif.id;
+      const subUtamaId = 'k' + idKamar.replace('kamar', '') + '_utama';
+      const subAktif = kamarAktif.querySelector('.sub-layar.aktif');
+      if (subAktif && subAktif.id !== subUtamaId) {
+        bukaSub(idKamar, subUtamaId, null);
+        return;
+      }
+    }
+    keHalamanUtama();
+  }
+
+  renderDropdownJudul();
+
 
   // === 4 MESIN KECERDASAN OTAK ZETA ===
   const kamusSinonimZeta = {
