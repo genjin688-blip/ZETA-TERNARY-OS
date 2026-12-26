@@ -692,49 +692,100 @@
     }
   }
 
+  // === 4 MESIN KECERDASAN OTAK ZETA ===
+  const kamusSinonimZeta = {
+    "kondisi_lelah": ["capek", "lelah", "letih", "lesu", "ngantuk", "pegal"],
+    "perintah_nyala": ["nyalakan", "hidupkan", "aktifkan", "on", "gas", "mulai"],
+    "perintah_mati": ["matikan", "padamkan", "nonaktifkan", "off", "stop", "henti"],
+    "sapaan": ["halo", "hai", "pagi", "siang", "sore", "malam", "apa kabar"],
+    "tanya_lanjut": ["tadi", "lanjut", "terus", "maksudnya", "gimana", "itu"]
+  };
 
+  let memoriBelajarZeta = JSON.parse(localStorage.getItem('zeta_memori_belajar') || '{}');
+  let riwayatKonteksZeta = [];
+  let kalimatGagalTerakhir = "";
 
+  function deteksiAkarSinonim(teks) {
+    const kata = teks.toLowerCase().split(/\s+/);
+    let ditemukan = [];
+    for (const [akar, daftar] of Object.entries(kamusSinonimZeta)) {
+      if (kata.some(k => daftar.includes(k))) {
+        ditemukan.push(akar);
+      }
+    }
+    return ditemukan;
+  }
 
-        <!-- SUB 1.1: MESIN KOSAKATA & PEMAHAMAN (4 MESIN CERDAS) -->
-      <div id="k1_sub1" class="sub-layar">
-        <div class="kotak-kerja">
-          <h3>🗣️ 1. Mesin Kosakata & Pemahaman (4-Engine AI)</h3>
-          <p>Dilengkapi <b>Sinonim</b>, <b>Ingatan Konteks</b>, <b>Susun Jawaban</b>, & <b>Belajar dari Gagal</b>:</p>
+  function prosesOtakCerdas() {
+    const inp = document.getElementById('inputKalimatOtak');
+    const teks = inp.value.trim();
+    if (!teks) return;
 
-          <!-- Indikator 4 Mesin Aktif -->
-          <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:5px; margin:8px 0; font-size:10.5px;">
-            <span style="background:#172554; color:#93c5fd; padding:4px 7px; border-radius:6px;">✅ 1. Kamus Sinonim</span>
-            <span style="background:#172554; color:#93c5fd; padding:4px 7px; border-radius:6px;">✅ 2. Ingatan Konteks (<span id="jumlahKonteks">0</span>)</span>
-            <span style="background:#172554; color:#93c5fd; padding:4px 7px; border-radius:6px;">✅ 3. Susun Jawaban</span>
-            <span style="background:#172554; color:#93c5fd; padding:4px 7px; border-radius:6px;">✅ 4. Belajar dari Gagal</span>
-          </div>
+    const kotakHasil = document.getElementById('hasilAnalisisOtak');
+    const kotakGagal = document.getElementById('kotakBelajarGagal');
+    kotakGagal.style.display = 'none';
 
-          <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:start; margin-top:6px;">
-            <textarea id="inputKalimatOtak" rows="3" style="margin:0;" placeholder="Ajak ZETA ngobrol atau beri perintah (misal: aku capek banget, nyalakan mesin, dll)..."></textarea>
-            <div style="display:flex; flex-direction:column; gap:8px;">
-              <button type="button" onclick="alert('Mikrofon siap mendengarkan...')" style="background:#dc2626; color:#fff; border:none; border-radius:8px; padding:10px 12px; font-size:14px;">🎤</button>
-              <button type="button" onclick="bacaSuaraOtak()" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:10px 12px; font-size:14px;">🔊</button>
-            </div>
-          </div>
+    const kunciKecil = teks.toLowerCase();
+    const akar = deteksiAkarSinonim(kunciKecil);
+    let jawabanRangkai = [];
 
-          <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:8px; margin-top:8px;">
-            <button type="button" onclick="resetKonteksZeta()" style="background:#3f1d24; color:#fca5a5; border:1px solid #7f1d1d; border-radius:8px; padding:10px; font-weight:700; font-size:11.5px;">🧹 RESET KONTEKS</button>
-            <button type="button" onclick="prosesOtakCerdas()" style="background:#10b981; color:#052e16; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:12px;">⚡ KIRIM KE ZETA</button>
-          </div>
+    // 1. Cek Memori Hasil Belajar dari Gagal
+    if (memoriBelajarZeta[kunciKecil]) {
+      jawabanRangkai.push(memoriBelajarZeta[kunciKecil]);
+    }
 
-          <!-- Kotak Jawaban ZETA -->
-          <div id="hasilAnalisisOtak" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; margin-top:8px; font-family:system-ui, sans-serif; font-size:12px; color:#38bdf8; line-height:1.5;">
-            [ZETA] Halo! 4 mesin pemahaman aktif. Silakan ajak ngobrol atau uji kalimat baru.
-          </div>
+    // 2. Susun Jawaban Mandiri dari Sinonim & Niat
+    if (akar.includes("sapaan")) {
+      jawabanRangkai.push("Halo! ZETA siap membantu.");
+    }
+    if (akar.includes("kondisi_lelah")) {
+      jawabanRangkai.push("Terdeteksi kondisi lelah/capek. Sebaiknya istirahat sebentar atau aktifkan mode otomatis agar lebih ringan.");
+    }
+    if (akar.includes("perintah_nyala")) {
+      jawabanRangkai.push("Perintah AKTIFKAN (+1) dikenali dan siap diteruskan ke modul eksekusi.");
+    }
+    if (akar.includes("perintah_mati")) {
+      jawabanRangkai.push("Perintah MATIKAN (-1) dikenali dan siap menghentikan jalur daya.");
+    }
 
-          <!-- Kotak Belajar dari Salah/Gagal (Muncul Otomatis saat ZETA Bingung) -->
-          <div id="kotakBelajarGagal" style="display:none; background:#1e1b18; border:1px solid #f5b014; border-radius:8px; padding:10px; margin-top:8px;">
-            <span style="font-size:11.5px; color:#f5b014; font-weight:700; display:block; margin-bottom:4px;">🤔 ZETA belum paham kalimat ini. Ajari jawaban yang benar:</span>
-            <input type="text" id="inputAjariGagal" placeholder="Tulis jawaban/arti yang seharusnya..." style="margin-top:4px; font-size:12px;">
-            <button type="button" onclick="simpanBelajarGagal()" style="width:100%; background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:8px; font-weight:800; font-size:11.5px; margin-top:6px;">💾 SIMPAN KE MEMORI ZETA</button>
-          </div>
-        </div>
-      </div>
+    // 3. Cek Ingatan Konteks Obrolan Sebelumnya
+    if (akar.includes("tanya_lanjut") && riwayatKonteksZeta.length > 0) {
+      const konteksLalu = riwayatKonteksZeta[riwayatKonteksZeta.length - 1];
+      jawabanRangkai.push(`Menyambung topik sebelumnya ("${konteksLalu.tanya}"), status logika masih tersimpan.`);
+    }
+
+    // 4. Jika tetap tidak dikenal -> Aktifkan Belajar dari Salah/Gagal
+    if (jawabanRangkai.length === 0) {
+      kalimatGagalTerakhir = kunciKecil;
+      kotakHasil.style.color = '#f5b014';
+      kotakHasil.innerHTML = `<b>[ZETA BINGUNG]</b> Saya belum mengenal kalimat <i>"${teks}"</i>.<br>Silakan ajari di kotak bawah agar lain kali langsung paham!`;
+      kotakGagal.style.display = 'block';
+    } else {
+      const finalJawab = jawabanRangkai.join(" ");
+      riwayatKonteksZeta.push({ tanya: teks, jawab: finalJawab });
+      document.getElementById('jumlahKonteks').innerText = riwayatKonteksZeta.length;
+      kotakHasil.style.color = '#38bdf8';
+      kotakHasil.innerHTML = `<b>[ZETA]</b> ${finalJawab}<br><span style="font-size:10.5px; color:#94a3b8;">Akar Sinonim: ${akar.join(', ') || 'Memori Terlatih'} | Konteks: #${riwayatKonteksZeta.length}</span>`;
+    }
+  }
+
+  function simpanBelajarGagal() {
+    const ajar = document.getElementById('inputAjariGagal').value.trim();
+    if (!ajar || !kalimatGagalTerakhir) return;
+    memoriBelajarZeta[kalimatGagalTerakhir] = ajar;
+    localStorage.setItem('zeta_memori_belajar', JSON.stringify(memoriBelajarZeta));
+    document.getElementById('inputAjariGagal').value = '';
+    document.getElementById('kotakBelajarGagal').style.display = 'none';
+    document.getElementById('hasilAnalisisOtak').style.color = '#10b981';
+    document.getElementById('hasilAnalisisOtak').innerHTML = `✅ <b>Tersimpan!</b> Sekarang ZETA sudah paham bahwa <i>"${kalimatGagalTerakhir}"</i> berarti: <b>${ajar}</b>.`;
+  }
+
+  function resetKonteksZeta() {
+    riwayatKonteksZeta = [];
+    document.getElementById('jumlahKonteks').innerText = '0';
+    document.getElementById('inputKalimatOtak').value = '';
+    document.getElementById('hasilAnalisisOtak').innerText = '[ZETA] Ingatan konteks sesi dibersihkan. Memori permanen tetap aman.';
+  }
 
   
 </script>
