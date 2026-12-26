@@ -1607,9 +1607,11 @@
         } catch (err) {}
 
         try {
-          const a = document.createElement('a');
-          a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(teksJson);
-          a.download = namaFile;
+          const b64 = btoa(unescape(encodeURIComponent(teksJson)));
+const a = document.createElement('a');
+a.href = 'data:application/octet-stream;base64,' + b64;
+a.download = namaFile;
+
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
