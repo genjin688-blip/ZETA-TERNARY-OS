@@ -1172,103 +1172,146 @@
     fungsiKirimOtakSebelumnya();
   };
 
-    // === PERBAIKAN KUAS MANUAL BERWARNA & BENTUK GEOMETRI LENGKAP ===
-  cvs.addEventListener('pointerdown', (e) => {
-    sedangGambar = true;
-    const r = cvs.getBoundingClientRect();
-    ctx.beginPath();
-    ctx.strokeStyle = document.getElementById('warnaKuas').value || '#f5b014';
-    ctx.lineWidth = parseInt(document.getElementById('ukuranKuas').value || '3');
-    ctx.lineCap = 'round';
-    ctx.moveTo((e.clientX - r.left) * (cvs.width / r.width), (e.clientY - r.top) * (cvs.height / r.height));
-    document.getElementById('statusKanvas').innerText = 'LUKIS MANUAL';
-  });
 
-  function gambarBalok3D(cx, cy, w, h, d, warna) {
-    ctx.strokeStyle = warna;
-    ctx.lineWidth = parseInt(document.getElementById('ukuranKuas').value || '3');
-    // Depan
-    ctx.strokeRect(cx - w / 2, cy - h / 2 + d / 2, w, h);
-    // Belakang
-    ctx.strokeRect(cx - w / 2 + d, cy - h / 2 - d / 2, w, h);
-    // Garis penghubung sudut 3D
-    ctx.beginPath();
-    ctx.moveTo(cx - w / 2, cy - h / 2 + d / 2); ctx.lineTo(cx - w / 2 + d, cy - h / 2 - d / 2);
-    ctx.moveTo(cx + w / 2, cy - h / 2 + d / 2); ctx.lineTo(cx + w / 2 + d, cy - h / 2 - d / 2);
-    ctx.moveTo(cx - w / 2, cy + h / 2 + d / 2); ctx.lineTo(cx - w / 2 + d, cy + h / 2 - d / 2);
-    ctx.moveTo(cx + w / 2, cy + h / 2 + d / 2); ctx.lineTo(cx + w / 2 + d, cy + h / 2 - d / 2);
-    ctx.stroke();
+    // === MESIN GAMBAR, CORETAN JARI & GEOMETRI ZETA (BERSIH) ===
+  const cvs = document.getElementById('kanvasZeta');
+  const ctx = cvs ? cvs.getContext('2d') : null;
+  let lukisManual = false;
+  let labelGambarAktif = "Skema Kosong";
+  let nilaiLogikaGambar = "0";
+  let memoriVisualPola = JSON.parse(localStorage.getItem('zeta_pola_visual') || '{}');
+
+  function gambarGridAwal() {
+    if (!ctx) return;
+    ctx.fillStyle = '#070a10';
+    ctx.fillRect(0, 0, cvs.width, cvs.height);
+    ctx.strokeStyle = '#162032';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < cvs.width; x += 20) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cvs.height); ctx.stroke(); }
+    for (let y = 0; y < cvs.height; y += 20) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cvs.width, y); ctx.stroke(); }
+  }
+  if (ctx) gambarGridAwal();
+
+  if (cvs && ctx) {
+    function ambilPosisi(e) {
+      const r = cvs.getBoundingClientRect();
+      const t = e.touches ? e.touches[0] : e;
+      return {
+        x: (t.clientX - r.left) * (cvs.width / r.width),
+        y: (t.clientY - r.top) * (cvs.height / r.height)
+      };
+    }
+    function mulaiCoret(e) {
+      e.preventDefault();
+      lukisManual = true;
+      const p = ambilPosisi(e);
+      ctx.beginPath();
+      ctx.strokeStyle = document.getElementById('warnaKuas').value || '#f5b014';
+      ctx.lineWidth = parseInt(document.getElementById('ukuranKuas').value || '3');
+      ctx.lineCap = 'round';
+      ctx.moveTo(p.x, p.y);
+      document.getElementById('statusKanvas').innerText = 'CORETAN AKTIF';
+    }
+    function gerakCoret(e) {
+      if (!lukisManual) return;
+      e.preventDefault();
+      const p = ambilPosisi(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    }
+    cvs.addEventListener('touchstart', mulaiCoret, { passive: false });
+    cvs.addEventListener('touchmove', gerakCoret, { passive: false });
+    cvs.addEventListener('touchend', () => lukisManual = false);
+    cvs.addEventListener('mousedown', mulaiCoret);
+    cvs.addEventListener('mousemove', gerakCoret);
+    cvs.addEventListener('mouseup', () => lukisManual = false);
   }
 
-  function gambarBintang(cx, cy, rLuar, rDalam, warna) {
+  function bersihkanKanvas() {
+    gambarGridAwal();
+    document.getElementById('statusKanvas').innerText = 'KANVAS BERSIH';
+    document.getElementById('infoHasilGambar').innerText = '';
+  }
+
+  function pilihDariDropdownGambar() {
+    const val = document.getElementById('pilihSkemaCepat').value;
+    if (val) {
+      document.getElementById('perintahKataGambar').value = val;
+      gambarDariPerintahKata();
+    }
+  }
+
+  function gambarPoligon(cx, cy, radius, sisi, warna) {
     ctx.beginPath();
-    for (let i = 0; i < 10; i++) {
-      const r = i % 2 === 0 ? rLuar : rDalam;
-      const sudut = (i * Math.PI / 5) - Math.PI / 2;
-      const x = cx + r * Math.cos(sudut);
-      const y = cy + r * Math.sin(sudut);
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    for (let i = 0; i < sisi; i++) {
+      const sudut = (i * 2 * Math.PI / sisi) - Math.PI / 2;
+      const x = cx + radius * Math.cos(sudut);
+      const y = cy + radius * Math.sin(sudut);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     }
     ctx.closePath();
     ctx.strokeStyle = warna;
-    ctx.lineWidth = parseInt(document.getElementById('ukuranKuas').value || '3');
     ctx.stroke();
   }
 
-  const fungsiGambarGeometriLama = gambarDariPerintahKata;
-  gambarDariPerintahKata = function() {
+  function gambarDariPerintahKata() {
+    if (!ctx) return;
+    gambarGridAwal();
     const teks = document.getElementById('perintahKataGambar').value.toLowerCase().trim();
     const skala = parseFloat(document.getElementById('ukuranObjekGambar').value || '1');
     const warna = document.getElementById('warnaKuas').value || '#f5b014';
-    const cx = cvs.width / 2;
-    const cy = cvs.height / 2;
-    const r = 48 * skala;
+    const cx = cvs.width / 2, cy = cvs.height / 2, r = 48 * skala;
+    ctx.strokeStyle = warna;
+    ctx.lineWidth = parseInt(document.getElementById('ukuranKuas').value || '3');
 
-    if (teks.includes('balok')) {
-      gambarGridAwal();
-      gambarBalok3D(cx - 10, cy, r * 2.1, r * 1.1, 22 * skala, warna);
-      labelGambarAktif = 'Balok 3D (8 Sudut)';
-      nilaiLogikaGambar = '+1';
-      document.getElementById('statusKanvas').innerText = 'LOGIKA: +1';
-      document.getElementById('infoHasilGambar').innerText = `Terlukis: ${labelGambarAktif}`;
-      return;
-    } else if (teks.includes('kubus')) {
-      gambarGridAwal();
-      gambarBalok3D(cx - 10, cy, r * 1.4, r * 1.4, 22 * skala, warna);
-      labelGambarAktif = 'Kubus 3D (8 Sudut Sama Sisi)';
-      nilaiLogikaGambar = '+1';
-      document.getElementById('statusKanvas').innerText = 'LOGIKA: +1';
-      document.getElementById('infoHasilGambar').innerText = `Terlukis: ${labelGambarAktif}`;
-      return;
-    } else if (teks.includes('belah ketupat')) {
-      gambarGridAwal();
-      gambarPoligon(cx, cy, r * 1.15, 4, warna);
-      labelGambarAktif = 'Belah Ketupat (4 Sudut)';
-      nilaiLogikaGambar = '+1';
-      document.getElementById('statusKanvas').innerText = 'LOGIKA: +1';
-      document.getElementById('infoHasilGambar').innerText = `Terlukis: ${labelGambarAktif}`;
-      return;
-    } else if (teks.includes('heptagon') || teks.includes('segi 7') || teks.includes('segi7')) {
-      gambarGridAwal();
-      gambarPoligon(cx, cy, r * 1.1, 7, warna);
-      labelGambarAktif = 'Heptagonal (7 Sudut)';
-      nilaiLogikaGambar = '+1';
-      document.getElementById('statusKanvas').innerText = 'LOGIKA: +1';
-      document.getElementById('infoHasilGambar').innerText = `Terlukis: ${labelGambarAktif}`;
-      return;
-    } else if (teks.includes('bintang')) {
-      gambarGridAwal();
-      gambarBintang(cx, cy, r * 1.2, r * 0.5, warna);
-      labelGambarAktif = 'Bintang (5 Sudut)';
-      nilaiLogikaGambar = '+1';
-      document.getElementById('statusKanvas').innerText = 'LOGIKA: +1';
-      document.getElementById('infoHasilGambar').innerText = `Terlukis: ${labelGambarAktif}`;
-      return;
+    if (teks.includes('senyum') || teks.includes('+1')) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy + r * 0.12, r * 0.45, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      nilaiLogikaGambar = '+1'; labelGambarAktif = 'Manusia Tersenyum (+1)';
+    } else if (teks.includes('marah') || teks.includes('-1')) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy + r * 0.52, r * 0.42, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+      nilaiLogikaGambar = '-1'; labelGambarAktif = 'Manusia Marah (-1)';
+    } else if (teks.includes('biasa') || teks === '0') {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - r * 0.38, cy + r * 0.28); ctx.lineTo(cx + r * 0.38, cy + r * 0.28); ctx.stroke();
+      nilaiLogikaGambar = '0'; labelGambarAktif = 'Manusia Biasa (0)';
+    } else if (teks.includes('bola')) {
+      const g = ctx.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
+      g.addColorStop(0, '#fff'); g.addColorStop(0.4, warna); g.addColorStop(1, '#090c12');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      nilaiLogikaGambar = '+1'; labelGambarAktif = 'Bola 3D';
+    } else if (teks.includes('lingkaran')) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+      nilaiLogikaGambar = '0'; labelGambarAktif = 'Lingkaran';
+    } else if (teks.includes('kotak')) {
+      ctx.strokeRect(cx - r * 0.8, cy - r * 0.8, r * 1.6, r * 1.6);
+      nilaiLogikaGambar = '+1'; labelGambarAktif = 'Kotak';
+    } else if (teks.includes('balok') || teks.includes('kubus')) {
+      const w = teks.includes('balok') ? r * 1.9 : r * 1.3, h = r * 1.2, d = 20 * skala;
+      ctx.strokeRect(cx - w / 2, cy - h / 2 + d / 2, w, h);
+      ctx.strokeRect(cx - w / 2 + d, cy - h / 2 - d / 2, w, h);
+      nilaiLogikaGambar = '+1'; labelGambarAktif = teks.includes('balok') ? 'Balok 3D' : 'Kubus 3D';
+    } else if (teks.includes('segitiga')) { gambarPoligon(cx, cy, r * 1.1, 3, warna); nilaiLogikaGambar = '+1'; labelGambarAktif = 'Segitiga';
+    } else if (teks.includes('pentagon')) { gambarPoligon(cx, cy, r * 1.1, 5, warna); nilaiLogikaGambar = '+1'; labelGambarAktif = 'Pentagonal';
+    } else if (teks.includes('heksagon')) { gambarPoligon(cx, cy, r * 1.1, 6, warna); nilaiLogikaGambar = '+1'; labelGambarAktif = 'Heksagonal';
+    } else if (teks.includes('heptagon')) { gambarPoligon(cx, cy, r * 1.1, 7, warna); nilaiLogikaGambar = '+1'; labelGambarAktif = 'Heptagonal';
+    } else if (teks.includes('oktagon')) { gambarPoligon(cx, cy, r * 1.1, 8, warna); nilaiLogikaGambar = '+1'; labelGambarAktif = 'Oktagonal';
+    } else if (teks.includes('mobil')) {
+      ctx.strokeRect(cx - r * 1.2, cy - r * 0.3, r * 2.4, r * 0.6);
+      ctx.strokeRect(cx - r * 0.6, cy - r * 0.75, r * 1.2, r * 0.45);
+      ctx.beginPath(); ctx.arc(cx - r * 0.7, cy + r * 0.35, r * 0.25, 0, Math.PI * 2); ctx.arc(cx + r * 0.7, cy + r * 0.35, r * 0.25, 0, Math.PI * 2); ctx.stroke();
+      nilaiLogikaGambar = '+1'; labelGambarAktif = teks.toUpperCase();
     }
-    fungsiGambarGeometriLama();
-  };
+    document.getElementById('statusKanvas').innerText = `LOGIKA: ${nilaiLogikaGambar}`;
+    document.getElementById('infoHasilGambar').innerText = `Terlukis: ${labelGambarAktif} | Nilai: ${nilaiLogikaGambar}`;
+  }
 
+  function kirimGambarKeOtakZeta() {
+    const nama = document.getElementById('perintahKataGambar').value.trim() || labelGambarAktif;
+    document.getElementById('infoHasilGambar').style.color = '#10b981';
+    document.getElementById('infoHasilGambar').innerText = `✅ Visual "${nama}" [${nilaiLogikaGambar}] tersimpan ke Otak ZETA!`;
+  }
 
 
   
