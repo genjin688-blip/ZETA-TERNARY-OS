@@ -343,6 +343,163 @@
       </div>
 
 
+            <script>
+        (function() {
+          const inpOtak = document.getElementById('inputKalimatOtak');
+          const outOtak = document.getElementById('hasilAnalisisOtak');
+          const btnKirim = document.querySelector('#k1_sub1 button[onclick*="prosesOtakZeta"]');
+          const btnReset = document.querySelector('#k1_sub1 button[onclick*="resetKonteksZeta"]');
+
+          let riwayatObrolan = [];
+          let apiKeyZeta = localStorage.getItem('zeta_ai_api_key') || '';
+
+          const kamusAngka = {
+            'nol': 0, 'kosong': 0, 'satu': 1, 'se': 1, 'dua': 2, 'tiga': 3,
+            'empat': 4, 'lima': 5, 'enam': 6, 'tujuh': 7, 'delapan': 8,
+            'sembilan': 9, 'sepuluh': 10, 'sebelas': 11, 'seratus': 100, 'seribu': 1000
+          };
+
+          function hitungBahasaAlami(kalimat) {
+            let teks = kalimat.toLowerCase()
+              .replace(/kalo|kalau|berapa|hasilnya|hasil|dari|sama dengan|adalah|itu|\?/g, ' ')
+              .replace(/\btambah\b|\bplus\b|\bdan\b/g, ' + ')
+              .replace(/\bkurang\b|\bminus\b/g, ' - ')
+              .replace(/\bkali\b|\bdikali\b|\bx\b/g, ' * ')
+              .replace(/\bbagi\b|\bdibagi\b/g, ' / ');
+
+            Object.keys(kamusAngka).forEach(k => {
+              teks = teks.replace(new RegExp('\\b' + k + '\\b', 'g'), kamusAngka[k]);
+            });
+
+            const cocok = teks.match(/(-?\d+(?:\.\d+)?)\s*([+\-*/])\s*(-?\d+(?:\.\d+)?)/);
+            if (!cocok) return null;
+
+            const a = parseFloat(cocok[1]), op = cocok[2], b = parseFloat(cocok[3]);
+            let res = 0;
+            if (op === '+') res = a + b;
+            else if (op === '-') res = a - b;
+            else if (op === '*') res = a * b;
+            else if (op === '/') res = b !== 0 ? a / b : 'Tak terhingga';
+            return { ekspresi: `${a} ${op} ${b}`, hasil: res };
+          }
+
+          function cariDariBankIlmu(pertanyaan) {
+            const kataTanya = pertanyaan.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2);
+            const db = JSON.parse(localStorage.getItem('zeta_db_ilmu') || '{}');
+            const mem = JSON.parse(localStorage.getItem('zeta_memori_belajar') || '{}');
+            let skorTertinggi = 0, jawabanTerbaik = null;
+
+            Object.keys(mem).forEach(k => {
+              let skor = 0;
+              kataTanya.forEach(w => { if (k.includes(w)) skor += 2; });
+              if (skor > skorTertinggi) {
+                skorTertinggi = skor;
+                jawabanTerbaik = { sumber: 'Memori Terlatih', teks: mem[k], nilai: '+1' };
+              }
+            });
+
+            Object.keys(db).forEach(folder => {
+              (db[folder] || []).forEach(item => {
+                let skor = 0;
+                const gabung = (item.kata + ' ' + item.isi).toLowerCase();
+                kataTanya.forEach(w => { if (gabung.includes(w)) skor += 2; });
+                if (skor > skorTertinggi) {
+                  skorTertinggi = skor;
+                  jawabanTerbaik = { sumber: `Folder ${folder}`, teks: `${item.kata}: ${item.isi}`, nilai: item.nilai };
+                }
+              });
+            });
+            return skorTertinggi >= 2 ? jawabanTerbaik : null;
+          }
+
+          async function jalankanAiZeta() {
+            const tanya = inpOtak.value.trim();
+            if (!tanya) return;
+
+            outOtak.innerHTML = `<span style="color:#f5b014;">⏳ ZETA sedang berpikir & menganalisis konteks...</span>`;
+            riwayatObrolan.push({ role: 'user', text: tanya });
+
+            if (apiKeyZeta) {
+              try {
+                const urlGemini = 'https://googleapis.com' + apiKeyZeta;
+                const res = await fetch(urlGemini, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({
+                    contents: [{ parts: [{ text: `Kamu adalah ZETA AI Core OS yang cerdas, singkat, dan membantu dalam bahasa Indonesia. Konteks: ${JSON.stringify(riwayatObrolan.slice(-4))}. Pertanyaan: ${tanya}` }] }]
+                  })
+                });
+                const data = await res.json();
+                const balasan = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (balasan) {
+                  riwayatObrolan.push({ role: 'ai', text: balasan });
+                  outOtak.innerHTML = `<span style="color:#10b981; font-weight:700;">[ZETA AI CLOUD]</span> ${balasan.replace(/\n/g, '<br>')}<br><span style="font-size:10px; color:#94a3b8;">Mode: Neural Cloud LLM • Konteks #${riwayatObrolan.length}</span>`;
+                  return;
+                }
+              } catch (e) {}
+            }
+
+            const hitungan = hitungBahasaAlami(tanya);
+            if (hitungan) {
+              const jawab = `Hasil dari <b>${hitungan.ekspresi}</b> adalah <b>${hitungan.hasil}</b>.`;
+              riwayatObrolan.push({ role: 'ai', text: jawab });
+              outOtak.innerHTML = `<span style="color:#10b981; font-weight:700;">[ZETA]</span> ${jawab}<br><span style="font-size:10px; color:#94a3b8;">Mesin Nalar Hitung • Ternary: +1 | Konteks #${riwayatObrolan.length}</span>`;
+              return;
+            }
+
+            const ilmuCocok = cariDariBankIlmu(tanya);
+            if (ilmuCocok) {
+              riwayatObrolan.push({ role: 'ai', text: ilmuCocok.teks });
+              outOtak.innerHTML = `<span style="color:#10b981; font-weight:700;">[ZETA]</span> ${ilmuCocok.teks}<br><span style="font-size:10px; color:#94a3b8;">Sumber: ${ilmuCocok.sumber} [${ilmuCocok.nilai}] • Konteks #${riwayatObrolan.length}</span>`;
+              return;
+            }
+
+            const low = tanya.toLowerCase();
+            let responCerdas = '';
+            if (low.includes('siapa kamu') || low.includes('nama kamu')) {
+              responCerdas = 'Saya adalah <b>ZETA Core AI</b>, asisten kecerdasan modular berbasis logika Ternary (+1 / 0 / -1) yang terhubung dengan Bank Ilmu, Studio Gambar, Rumus Fisika, dan Hardware.';
+            } else if (low.includes('halo') || low.includes('hai') || low.includes('pagi') || low.includes('malam')) {
+              responCerdas = 'Halo! Sistem ZETA Core AI aktif dan siap membantu. Ada pertanyaan, hitungan, atau perintah proyek yang ingin kita kerjakan?';
+            } else if ((low.includes('kenapa') || low.includes('jelaskan') || low.includes('lanjut')) && riwayatObrolan.length > 1) {
+              const sblm = riwayatObrolan[riwayatObrolan.length - 2].text;
+              responCerdas = `Melanjutkan topik sebelumnya mengenai <i>"${sblm}"</i>: sistem memprosesnya pada status logika <b>+1 (Valid)</b>. Kamu bisa ajarkan detail tambahan lewat tab <b>Ajarkan Ilmu (Utama)</b>.`;
+            } else {
+              responCerdas = `Saya memahami pertanyaanmu tentang <i>"${tanya}"</i>, namun data spesifiknya belum ada di Bank Ilmu lokal. Ketuk <b>Ajarkan Ilmu (Utama)</b> untuk menambahkannya, atau klik <a href="#" id="linkSetApiZeta" style="color:#f5b014; text-decoration:underline;">Pasang API AI</a> agar saya bisa menjawab segala pengetahuan umum secara online.`;
+            }
+
+            riwayatObrolan.push({ role: 'ai', text: responCerdas });
+            outOtak.innerHTML = `<span style="color:#38bdf8; font-weight:700;">[ZETA]</span> ${responCerdas}<br><span style="font-size:10px; color:#94a3b8;">4-Engine Cognitive Core • Konteks #${riwayatObrolan.length}</span>`;
+
+            const linkApi = document.getElementById('linkSetApiZeta');
+            if (linkApi) {
+              linkApi.onclick = function(e) {
+                e.preventDefault();
+                const k = prompt('Masukkan Gemini API Key (kosongkan untuk mode Offline):', apiKeyZeta);
+                if (k !== null) {
+                  apiKeyZeta = k.trim();
+                  localStorage.setItem('zeta_ai_api_key', apiKeyZeta);
+                  alert(apiKeyZeta ? '✅ API AI Cloud aktif! Sekarang ZETA terhubung ke LLM sungguhan.' : 'ℹ️ Mode AI Offline aktif.');
+                }
+              };
+            }
+          }
+
+          if (btnKirim) {
+            btnKirim.removeAttribute('onclick');
+            btnKirim.onclick = jalankanAiZeta;
+          }
+          if (btnReset) {
+            btnReset.removeAttribute('onclick');
+            btnReset.onclick = function() {
+              riwayatObrolan = [];
+              inpOtak.value = '';
+              outOtak.innerHTML = `<span style="color:#10b981; font-weight:700;">[ZETA]</span> Konteks percakapan direset. Siap memulai obrolan baru!`;
+            };
+          }
+        })();
+        </script>
+
+
       
 
             <!-- SUB 1.2: STUDIO GAMBAR & SKEMA ZETA PINTAR (GALERI + 3D/4D/5D) -->
