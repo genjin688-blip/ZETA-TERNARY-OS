@@ -1590,13 +1590,41 @@
         logBox.innerText = '🚀 Paket memori ilmu dimuat ke layar pengiriman Hardware!';
       };
 
-      document.getElementById('btnUnduhFileIlmuK2').onclick = function() {
-        if (!boxJson.value) document.getElementById('btnEksporIlmuK2').click();
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([boxJson.value], { type: 'application/json' }));
-        a.download = 'zeta_bank_ilmu.json';
-        a.click();
+
+            document.getElementById('btnUnduhFileIlmuK2').onclick = async function() {
+        if (!boxJson.value.trim()) document.getElementById('btnEksporIlmuK2').click();
+        const teksJson = boxJson.value;
+        const namaFile = 'zeta_bank_ilmu.json';
+
+        try {
+          const fileObj = new File([teksJson], namaFile, { type: 'application/json' });
+          if (navigator.canShare && navigator.canShare({ files: [fileObj] })) {
+            await navigator.share({ files: [fileObj], title: 'Cadangan Ilmu ZETA' });
+            stK2.style.color = '#10b981';
+            stK2.innerText = '💾 File zeta_bank_ilmu.json berhasil dibagikan/disimpan!';
+            return;
+          }
+        } catch (err) {}
+
+        try {
+          const a = document.createElement('a');
+          a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(teksJson);
+          a.download = namaFile;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          stK2.style.color = '#10b981';
+          stK2.innerText = '💾 Unduhan zeta_bank_ilmu.json dipicu! (Jika pratinjau Acode memblokir unduhan, gunakan SALIN DATA).';
+        } catch (e) {
+          boxJson.select();
+          navigator.clipboard.writeText(teksJson);
+          stK2.style.color = '#f5b014';
+          stK2.innerText = '📋 Data JSON otomatis disalin ke clipboard!';
+        }
       };
+
+
+      
     })();
     </script>
   </div>
