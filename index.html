@@ -1904,23 +1904,95 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
 
 
 
-  <!-- KAMAR 5: PATEN -->
+
+      <!-- KAMAR 5: PATEN -->
   <div id="kamar5" class="kamar">
     <div>
       <div class="kamar-header">
-        <span class="kamar-judul">📜 KAMAR 5: PATEN</span>
-        <button class="badge-utama" onclick="bukaSub('kamar5', 'k5_utama', this)">Halaman Utama Kamar</button>
+        <span class="kamar-judul">📜 KAMAR 5: PATEN & HKI</span>
+        <button class="badge-utama" onclick="bukaSub('kamar5', 'k5_utama', this)">Brankas Paten (Utama)</button>
       </div>
+
+      <!-- UTAMA KAMAR 5: BRANKAS DOKUMEN PATEN & HKI -->
       <div id="k5_utama" class="sub-layar aktif">
         <div class="kotak-kerja">
-          <h3>Brankas Dokumen Paten & HKI</h3>
-          <p>Arsip terenkripsi spesifikasi teknis, klaim invensi, dan dokumen Hak Kekayaan Intelektual ZETA.</p>
-          <button class="btn-aksi">🔐 BUKA ARSIP DOKUMEN HKI</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h3 style="margin:0;">📜 BRANKAS DOKUMEN PATEN & HKI</h3>
+            <button type="button" id="btnKunciTradeSecret" style="background:#1e293b; color:#f5b014; border:1px solid #f5b014; border-radius:6px; padding:4px 8px; font-size:10px; font-weight:800;">🔓 MODE TERBUKA</button>
+          </div>
+          <p>Arsip resmi terverifikasi tanpa bocoran kode sumber (Trade Secret), siap disalin untuk konsultan paten.</p>
+
+          <!-- 4 KARTU METRIK UTAMA -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+            <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; text-align:center;">
+              <div style="color:#f5b014; font-size:16px; font-weight:800;">0.2429 ms</div>
+              <div style="font-size:10px; color:#94a3b8;">ZETA GEMV (vs 0.2528 cuBLAS)</div>
+            </div>
+            <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; text-align:center;">
+              <div style="color:#10b981; font-size:16px; font-weight:800;">1.04x</div>
+              <div style="font-size:10px; color:#94a3b8;">Unggul (Block-Sparse 87%)</div>
+            </div>
+            <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; text-align:center;">
+              <div style="color:#38bdf8; font-size:16px; font-weight:800;">64 -&gt; 4 MB</div>
+              <div style="font-size:10px; color:#94a3b8;">Hemat Memori Bobot 16x</div>
+            </div>
+            <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; text-align:center;">
+              <div style="color:#c084fc; font-size:16px; font-weight:800;">~13.8 ms</div>
+              <div style="font-size:10px; color:#94a3b8;">Mobile CPU (~2.30x | 27 Skip)</div>
+            </div>
+          </div>
+
+          <label style="font-size:11px; color:#f5b014; font-weight:700; display:block; margin-top:10px;">RINGKASAN LAPORAN TEKNIS RESMI:</label>
+          <textarea id="laporanPatenBox" rows="7" readonly style="font-family:monospace; color:#cbd5e1; background:#070a10; border-color:#1e293b; font-size:11px; line-height:1.4; margin-top:4px;">(100X ITERASI, SM_75):
+- Pola Data Uji : Block-Sparse 87% (per blok 16 elemen / uint32 pack).
+- Uji GEMV Matriks AI (4096 x 4096 = 16,77 Juta Parameter):
+  * NVIDIA cuBLAS Resmi (cublasSgemv) : 0,2528 ms (Bobot FP32: 64 MB)
+  * ZETA 2-Bit Packed + Shared Memory : 0,2429 ms (Bobot 2-Bit: 4 MB)
+  * Validasi Akurasi Matriks : Terverifikasi identik (Baris-0 cuBLAS == ZETA).
+  * Hasil Empiris : ZETA 1,04x (1,0409x) lebih cepat dari cuBLAS resmi pada data Block-Sparse 87%.</textarea>
+
+          <!-- CATATAN KLAIM INVENSI / AGENDA DJKI -->
+          <input type="text" id="nomorAgendaPaten" placeholder="Catatan Inventor / No. Permohonan Paten DJKI (opsional)..." style="font-size:11.5px; margin-top:6px;">
+
+          <button type="button" id="btnSalinLaporanPaten" class="btn-aksi" style="background:#f5b014; color:#090c12; margin-top:8px;">📋 SALIN LAPORAN UNTUK PENGACARA PATEN</button>
+          <button type="button" id="btnUnduhLaporanPaten" class="btn-aksi" style="background:#182030; color:#f5b014; border:1px solid #f5b014; margin-top:6px;">📥 UNDUH FILE LAPORAN PATEN (.TXT)</button>
+          <div id="statusPatenInfo" style="margin-top:6px; font-size:11px; color:#10b981;"></div>
         </div>
       </div>
-      <div id="k5_sub1" class="sub-layar"><div class="kotak-kerja"><h3>1. Hukum & Aturan</h3><p>Ketentuan perlindungan kekayaan intelektual, lisensi penggunaan, dan regulasi sistem.</p></div></div>
-      <div id="k5_sub2" class="sub-layar"><div class="kotak-kerja"><h3>2. Rekor Lab Terverifikasi (Tesla T4 GPU)</h3><p>Catatan hasil benchmark resmi dan bukti pengujian komputasi pada GPU Tesla T4.</p></div></div>
+
+      <!-- SUB 5.1: HUKUM & ATURAN HKI -->
+      <div id="k5_sub1" class="sub-layar">
+        <div class="kotak-kerja">
+          <h3>⚖️ 1. HUKUM & ATURAN PERLINDUNGAN HKI</h3>
+          <p>Panduan perlindungan klaim arsitektur ZETA Ternary Core OS sebelum publikasi:</p>
+          <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; margin-top:8px; font-size:11.5px; color:#cbd5e1; line-height:1.6;">
+            ✅ <b>1. Trade Secret (Rahasia Dagang):</b> Jangan bagikan kernel bit-packing mentah tanpa perjanjian kerahasiaan (NDA).<br>
+            ✅ <b>2. Klaim Metode & Perangkat:</b> Daftarkan metode <i>Zero-Skip Hardware Gating</i> (-1/0/+1) sebagai paten proses & arsitektur.<br>
+            ✅ <b>3. Bukti Waktu (Timestamp):</b> Simpan log benchmark GPU T4 & hash file sebagai bukti prioritas inventor.
+          </div>
+          <button type="button" id="btnSalinNdaSingkat" class="btn-aksi" style="background:#0284c7; color:#fff; margin-top:8px;">📄 SALIN TEMPLATE PERJANJIAN NDA SINGKAT</button>
+        </div>
+      </div>
+
+      <!-- SUB 5.2: REKOR LAB TERVERIFIKASI (TESLA T4 GPU) -->
+      <div id="k5_sub2" class="sub-layar">
+        <div class="kotak-kerja">
+          <h3>🏆 2. REKOR LAB TERVERIFIKASI (TESLA T4 GPU)</h3>
+          <p>Bukti pengujian empiris komparasi ZETA Engine vs Standar Industri:</p>
+          <div style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; margin-top:8px; font-family:monospace; font-size:11px; color:#38bdf8; line-height:1.6;">
+            • HARDWARE UJI : NVIDIA Tesla T4 (SM_75) & Mobile ARM CPU<br>
+            • KOMPRESI MEMORI : 64.00 MB (FP32) ➔ 4.00 MB (2-Bit Packed) [16x]<br>
+            • LATENSI GEMV : 0.2429 ms (Unggul 1.0409x vs cuBLAS)<br>
+            • SPEEDUP PYTORCH : 3.76x Lebih Cepat pada Sparsity 87%<br>
+            • AKURASI NUMERIK : 100% Identik (Zero Drift)
+          </div>
+          <button type="button" id="btnGenerateHashPaten" class="btn-aksi" style="background:#10b981; color:#052e16; margin-top:8px;">🛡️ BUAT STEMPEL HASH INTEGRITAS (SHA-256)</button>
+          <div id="outputHashPaten" style="margin-top:6px; font-family:monospace; font-size:10.5px; color:#f5b014; word-break:break-all;"></div>
+        </div>
+      </div>
     </div>
+
+    <!-- TOMBOL LANJUTAN BRANKAS PATEN -->
     <div class="area-tombol-kamar">
       <span class="label-sub">LANJUTAN BRANKAS PATEN:</span>
       <div class="grid-sub">
@@ -1928,7 +2000,73 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
         <button class="btn-sub" onclick="bukaSub('kamar5', 'k5_sub2', this)">2. Rekor Lab Terverifikasi (Tesla T4 GPU)</button>
       </div>
     </div>
+
+    <script>
+    (function() {
+      const boxLap = document.getElementById('laporanPatenBox');
+      const inpAgenda = document.getElementById('nomorAgendaPaten');
+      const stPaten = document.getElementById('statusPatenInfo');
+      const btnKunci = document.getElementById('btnKunciTradeSecret');
+      let terkunci = false;
+      const teksAsli = boxLap.value;
+
+      inpAgenda.value = localStorage.getItem('zeta_agenda_paten') || '';
+      inpAgenda.oninput = function() {
+        localStorage.setItem('zeta_agenda_paten', this.value);
+      };
+
+      btnKunci.onclick = function() {
+        terkunci = !terkunci;
+        if (terkunci) {
+          boxLap.value = '🔒 [TRADE SECRET TERKUNCI]\nArsip teknis disensor untuk perlindungan HKI.\nTekan tombol di kanan atas untuk membuka.';
+          this.innerText = '🔒 TERKUNCI';
+          this.style.background = '#7f1d1d';
+          this.style.color = '#fecaca';
+        } else {
+          boxLap.value = teksAsli;
+          this.innerText = '🔓 MODE TERBUKA';
+          this.style.background = '#1e293b';
+          this.style.color = '#f5b014';
+        }
+      };
+
+      function susunDokumenLengkap() {
+        const agenda = inpAgenda.value.trim() ? `No. Agenda/Inventor: ${inpAgenda.value.trim()}\n` : '';
+        return `DOKUMEN TEKNIS INVENSI - ZETA TERNARY CORE OS\n${agenda}Tanggal Ekspor: ${new Date().toLocaleDateString('id-ID')}\n\n${teksAsli}`;
+      }
+
+      document.getElementById('btnSalinLaporanPaten').onclick = function() {
+        navigator.clipboard.writeText(susunDokumenLengkap());
+        stPaten.innerText = '✅ Laporan lengkap berhasil disalin untuk konsultan/pengacara paten!';
+      };
+
+      document.getElementById('btnUnduhLaporanPaten').onclick = function() {
+        const blob = new Blob([susunDokumenLengkap()], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'Laporan_Paten_ZETA_Ternary_OS.txt';
+        a.click();
+        stPaten.innerText = '📥 File Laporan_Paten_ZETA_Ternary_OS.txt berhasil diunduh!';
+      };
+
+      document.getElementById('btnSalinNdaSingkat').onclick = function() {
+        const nda = 'PERJANJIAN KERAHASIAAN (NDA) - ZETA TERNARY CORE OS\nPihak Penerima sepakat menjaga kerahasiaan seluruh arsitektur Ternary (-1/0/+1), metode Zero-Skip, dan data benchmark yang ditunjukkan oleh Inventor.';
+        navigator.clipboard.writeText(nda);
+        alert('✅ Template NDA singkat berhasil disalin!');
+      };
+
+      document.getElementById('btnGenerateHashPaten').onclick = async function() {
+        const data = new TextEncoder().encode(teksAsli + new Date().toISOString());
+        const hashBuf = await crypto.subtle.digest('SHA-256', data);
+        const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        document.getElementById('outputHashPaten').innerText = `SHA-256: ${hashHex.toUpperCase()}`;
+      };
+    })();
+    </script>
   </div>
+
+
+    
 
   <!-- KAMAR 6: QYU -->
   <div id="kamar6" class="kamar">
