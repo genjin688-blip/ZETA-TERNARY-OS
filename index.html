@@ -456,10 +456,13 @@
 
             const low = tanya.toLowerCase();
             let responCerdas = '';
-            if (low.includes('siapa kamu') || low.includes('nama kamu')) {
-              responCerdas = 'Saya adalah <b>ZETA Core AI</b>, asisten kecerdasan modular berbasis logika Ternary (+1 / 0 / -1) yang terhubung dengan Bank Ilmu, Studio Gambar, Rumus Fisika, dan Hardware.';
-            } else if (low.includes('halo') || low.includes('hai') || low.includes('pagi') || low.includes('malam')) {
-              responCerdas = 'Halo! Sistem ZETA Core AI aktif dan siap membantu. Ada pertanyaan, hitungan, atau perintah proyek yang ingin kita kerjakan?';
+
+            if (low.includes('siapa kamu') || low.includes('nama kamu') || low.includes('your name') || low.includes('who are you')) {
+  responCerdas = 'Saya adalah <b>ZETA Core AI</b> (<i>I am ZETA Core AI</i>), asisten kecerdasan modular berbasis logika Ternary (+1 / 0 / -1) yang terhubung dengan Bank Ilmu, Studio Gambar, Rumus Fisika, dan Hardware.';
+} else if (low.includes('halo') || low.includes('hai') || low.includes('hello') || low.includes('hi ') || low === 'hi' || low.includes('how are you')) {
+  responCerdas = 'Halo! (<i>Hello!</i>) Sistem ZETA Core AI aktif dan siap membantu. Ada pertanyaan, hitungan, atau perintah proyek yang ingin kita kerjakan?';
+
+              
             } else if ((low.includes('kenapa') || low.includes('jelaskan') || low.includes('lanjut')) && riwayatObrolan.length > 1) {
               const sblm = riwayatObrolan[riwayatObrolan.length - 2].text;
               responCerdas = `Melanjutkan topik sebelumnya mengenai <i>"${sblm}"</i>: sistem memprosesnya pada status logika <b>+1 (Valid)</b>. Kamu bisa ajarkan detail tambahan lewat tab <b>Ajarkan Ilmu (Utama)</b>.`;
