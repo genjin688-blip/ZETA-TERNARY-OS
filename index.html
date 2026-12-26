@@ -792,34 +792,175 @@
 
       
 
-      <!-- SUB 1.4: OTAK CODING & FUSI (BOLAK-BALIK TRANSLATE) -->
+           <!-- SUB 1.4: OTAK CODING & FUSI (BOLAK-BALIK TRANSLATE LENGKAP) -->
       <div id="k1_sub4" class="sub-layar">
         <div class="kotak-kerja">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <h3 style="margin:0;">💻 4. Otak Coding & Fusi (1+2+3)</h3>
-            <span id="arahTranslateLabel" style="font-size:10px; background:#312e81; color:#c7d2fe; padding:3px 7px; border-radius:6px;">MANUSIA ➔ KODE</span>
+            <span id="arahTranslateLabel" style="font-size:10px; background:#312e81; color:#c7d2fe; padding:3px 7px; border-radius:6px; font-weight:700;">MANUSIA ➔ KODE</span>
           </div>
+
           <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:6px; margin-bottom:6px;">
-            <button type="button" onclick="tarikFusiOtak()" style="background:#1e1b4b; color:#a5b4fc; border:1px solid #4338ca; border-radius:8px; padding:8px; font-size:11px; font-weight:700;">🔗 TARIK DATA 1+2+3</button>
-            <button type="button" onclick="balikArahTranslate()" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:8px; font-size:11px; font-weight:800;">⇄ BALIK ARAH</button>
+            <button type="button" id="btnTarikFusiZeta" style="background:#1e1b4b; color:#a5b4fc; border:1px solid #4338ca; border-radius:8px; padding:8px; font-size:11px; font-weight:700;">🔗 TARIK DATA 1+2+3</button>
+            <button type="button" id="btnBalikArahZeta" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:8px; font-size:11px; font-weight:800;">⇄ BALIK ARAH</button>
           </div>
-          <textarea id="inputCodingOtak" rows="3" placeholder="Contoh:&#10;nyalakan pin 13&#10;kirim hasil rumus ke pin 12&#10;tunggu 2 detik"></textarea>
-          <div style="display:grid; grid-template-columns:1.1fr 1.2fr auto; gap:6px; margin-top:8px;">
-            <select id="bahasaCodingOtak" style="margin:0; font-size:11.5px; padding:8px;">
-              <option>C++ (ESP32)</option>
-              <option>Python / Colab</option>
-              <option>Ternary QYU</option>
+
+          <textarea id="inputCodingOtak" rows="3" placeholder="Contoh:&#10;Nyalakan pin 13&#10;Kirim hasil rumus ke pin 12&#10;Tunggu 2 detik"></textarea>
+
+          <div style="display:grid; grid-template-columns:1.2fr 1.1fr auto; gap:6px; margin-top:8px;">
+            <select id="bahasaCodingOtak" style="margin:0; font-size:11px; padding:8px;">
+              <optgroup label="🔌 HARDWARE & TERNARY">
+                <option value="C++ (ESP32 / Arduino)">C++ (ESP32 / Arduino)</option>
+                <option value="Ternary QYU (+1/0/-1)">Ternary QYU (+1/0/-1)</option>
+                <option value="Verilog / FPGA">Verilog / FPGA</option>
+                <option value="MicroPython (IoT)">MicroPython (IoT)</option>
+              </optgroup>
+              <optgroup label="🎨 FRONTEND & UI">
+                <option value="HTML / CSS / JS">HTML / CSS / JS</option>
+                <option value="React / Next.js">React / Next.js</option>
+                <option value="TypeScript / Tailwind">TypeScript / Tailwind</option>
+              </optgroup>
+              <optgroup label="⚙️ BACKEND & API">
+                <option value="Python / FastAPI">Python / FastAPI</option>
+                <option value="Node.js / NestJS">Node.js / NestJS</option>
+                <option value="Rust / Systems">Rust / Systems</option>
+                <option value="Django (Python)">Django (Python)</option>
+              </optgroup>
+              <optgroup label="🗄️ DATABASE & CLOUD">
+                <option value="SQL / PostgreSQL">SQL / PostgreSQL</option>
+                <option value="Supabase / Firebase">Supabase / Firebase</option>
+                <option value="Redis / Cache">Redis / Cache</option>
+              </optgroup>
+              <optgroup label="🚀 DEVOPS & AI">
+                <option value="Docker / Kubernetes">Docker / Kubernetes</option>
+                <option value="AI Prompt / Agent">AI Prompt / Agent</option>
+              </optgroup>
             </select>
-            <button type="button" onclick="jalankanTranslateCoding()" style="background:#7e22ce; color:#fff; border:none; border-radius:8px; padding:8px; font-weight:700; font-size:11.5px;">⚡ TRANSLATE</button>
-            <button type="button" onclick="document.getElementById('inputCodingOtak').value=''; document.getElementById('outputCodingOtak').value='';" style="background:#7f1d1d; color:#fecaca; border:none; border-radius:8px; padding:8px 10px; font-size:11.5px;">🗑️</button>
+            <button type="button" id="btnTranslateCodingZeta" style="background:#7e22ce; color:#fff; border:none; border-radius:8px; padding:8px; font-weight:700; font-size:11.5px;">⚡ TRANSLATE</button>
+            <button type="button" id="btnHapusCodingZeta" style="background:#7f1d1d; color:#fecaca; border:none; border-radius:8px; padding:8px 10px; font-size:11.5px;">🗑️</button>
           </div>
-          <textarea id="outputCodingOtak" rows="4" style="font-family:monospace; color:#38bdf8; background:#070a10;" placeholder="Hasil terjemahan kode atau penjelasan bahasa manusia muncul di sini..."></textarea>
+
+          <textarea id="outputCodingOtak" rows="4" style="font-family:monospace; color:#38bdf8; background:#070a10; font-size:11.5px;" placeholder="Hasil terjemahan kode atau penjelasan bahasa manusia muncul di sini..."></textarea>
+
           <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:6px; margin-top:8px;">
-            <button type="button" onclick="suntikKeHardwareOtak()" style="background:#059669; color:#fff; border:none; border-radius:8px; padding:9px; font-weight:700; font-size:11.5px;">⚡ SUNTIK KE HW (5)</button>
-            <button type="button" onclick="salinHasilCoding()" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:9px; font-weight:700; font-size:11.5px;">📋 SALIN HASIL</button>
+            <button type="button" id="btnSuntikHwZeta" style="background:#059669; color:#fff; border:none; border-radius:8px; padding:9px; font-weight:700; font-size:11.5px;">⚡ SUNTIK KE HW (5)</button>
+            <button type="button" id="btnSalinCodingZeta" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:9px; font-weight:700; font-size:11.5px;">📋 SALIN HASIL</button>
           </div>
         </div>
+
+                <script>
+        (function() {
+          let arahKeKode = true;
+          const lblArah = document.getElementById('arahTranslateLabel');
+          const inpCode = document.getElementById('inputCodingOtak');
+          const outCode = document.getElementById('outputCodingOtak');
+          const selBahasa = document.getElementById('bahasaCodingOtak');
+
+          document.getElementById('btnBalikArahZeta').onclick = function() {
+            arahKeKode = !arahKeKode;
+            const tukar = inpCode.value;
+            inpCode.value = outCode.value;
+            outCode.value = tukar;
+            if (arahKeKode) {
+              lblArah.innerText = 'MANUSIA ➔ KODE';
+              lblArah.style.background = '#312e81';
+              inpCode.placeholder = 'Contoh:\nNyalakan pin 13\nKirim hasil rumus ke pin 12\nTunggu 2 detik';
+            } else {
+              lblArah.innerText = 'KODE ➔ MANUSIA';
+              lblArah.style.background = '#78350f';
+              inpCode.placeholder = 'Tempel kode C++, Python, React, SQL, atau Ternary di sini untuk diterjemahkan ke bahasa manusia...';
+            }
+          };
+
+          document.getElementById('btnTarikFusiZeta').onclick = function() {
+            const kat = (document.getElementById('inputKalimatOtak') || {value:'Nyalakan pin 13'}).value.trim() || 'Nyalakan pin 13';
+            const skema = (document.getElementById('statusKanvas') || {innerText:'SKEMA AKTIF'}).innerText;
+            const rumus = (document.getElementById('inputRumusOtak') || {value:'30'}).value.trim();
+            inpCode.value = `// FUSI DATA OTAK (1 + 2 + 3)\nPerintah: ${kat}\nVisual: ${skema}\nRumus: ${rumus}\nTunggu 1 detik`;
+          };
+
+          document.getElementById('btnTranslateCodingZeta').onclick = function() {
+            const teks = inpCode.value.trim();
+            const bahasa = selBahasa.value;
+            if (!teks) return;
+
+            if (arahKeKode) {
+              let hasil = `// ZETA FUSION GENERATOR [${bahasa}]\n`;
+              teks.split('\n').forEach(baris => {
+                const l = baris.toLowerCase().trim();
+                if (!l || l.startsWith('//')) return;
+                const angka = (l.match(/\d+/) || ['13'])[0];
+
+                if (l.includes('nyalakan') || l.includes('hidupkan') || l.includes('on') || l.includes('+1')) {
+                  if (bahasa.includes('Python')) hasil += `pin_${angka}.value(1)  # Status +1\n`;
+                  else if (bahasa.includes('Ternary')) hasil += `SET_TRIT(CH_${angka}, +1);\n`;
+                  else if (bahasa.includes('React') || bahasa.includes('JS')) hasil += `setPinState(${angka}, true); // +1\n`;
+                  else if (bahasa.includes('SQL')) hasil += `UPDATE hardware_pins SET state = 1 WHERE pin = ${angka};\n`;
+                  else hasil += `digitalWrite(${angka}, HIGH); // +1\n`;
+                } else if (l.includes('matikan') || l.includes('off') || l.includes('-1')) {
+                  if (bahasa.includes('Python')) hasil += `pin_${angka}.value(0)  # Status -1\n`;
+                  else if (bahasa.includes('Ternary')) hasil += `SET_TRIT(CH_${angka}, -1);\n`;
+                  else if (bahasa.includes('React') || bahasa.includes('JS')) hasil += `setPinState(${angka}, false); // -1\n`;
+                  else if (bahasa.includes('SQL')) hasil += `UPDATE hardware_pins SET state = -1 WHERE pin = ${angka};\n`;
+                  else hasil += `digitalWrite(${angka}, LOW); // -1\n`;
+                } else if (l.includes('tunggu') || l.includes('delay')) {
+                  const dtk = (l.match(/\d+/) || ['1'])[0];
+                  if (bahasa.includes('Python')) hasil += `time.sleep(${dtk})\n`;
+                  else if (bahasa.includes('JS') || bahasa.includes('React')) hasil += `await new Promise(r => setTimeout(r, ${parseInt(dtk)*1000}));\n`;
+                  else hasil += `delay(${parseInt(dtk) * 1000});\n`;
+                } else if (l.includes('rumus') || l.includes('kirim')) {
+                  hasil += `// Integrasi nilai rumus ke jalur ${bahasa}\nsendPayload(${angka});\n`;
+                } else {
+                  hasil += `// Instruksi [${bahasa}]: ${baris}\n`;
+                }
+              });
+              outCode.value = hasil;
+            } else {
+              let indo = `📖 PENJELASAN KODE KE BAHASA MANUSIA (${bahasa}):\n`;
+              teks.split('\n').forEach(baris => {
+                const l = baris.toLowerCase().trim();
+                if (!l || l.startsWith('//') || l.startsWith('#')) return;
+                const angka = (l.match(/\d+/) || [''])[0];
+                if (l.includes('high') || l.includes('value(1)') || l.includes('+1') || l.includes('true')) {
+                  indo += `• Menyalakan / memberi sinyal POSITIF (+1) pada jalur ${angka || 'utama'}.\n`;
+                } else if (l.includes('low') || l.includes('value(0)') || l.includes('-1') || l.includes('false')) {
+                  indo += `• Mematikan / memberi sinyal NEGATIF (-1) pada jalur ${angka || 'utama'}.\n`;
+                } else if (l.includes('delay') || l.includes('sleep') || l.includes('settimeout')) {
+                  indo += `• Menahan jeda waktu eksekusi sistem sementara.\n`;
+                } else if (l.includes('select') || l.includes('update') || l.includes('insert')) {
+                  indo += `• Membaca atau memperbarui data pada basis data (${bahasa}).\n`;
+                } else {
+                  indo += `• Menjalankan perintah sistem: "${baris}"\n`;
+                }
+              });
+              outCode.value = indo;
+            }
+          };
+
+          document.getElementById('btnHapusCodingZeta').onclick = function() {
+            inpCode.value = '';
+            outCode.value = '';
+          };
+
+          document.getElementById('btnSalinCodingZeta').onclick = function() {
+            if (!outCode.value) return;
+            outCode.select();
+            navigator.clipboard.writeText(outCode.value);
+            alert('✅ Hasil terjemahan berhasil disalin!');
+          };
+
+          document.getElementById('btnSuntikHwZeta').onclick = function() {
+            const kode = (outCode.value || inpCode.value || 'INIT_QYU').replace(/\n/g, ' ');
+            const boxHw = document.getElementById('execZetaBox');
+            if (boxHw) boxHw.value = `EXEC_ZETA { TERNARY: +1, STACK: "${selBahasa.value}", PAYLOAD: "${kode}" };`;
+            if (typeof bukaSub === 'function') bukaSub('kamar1', 'k1_sub5', null);
+          };
+        })();
+        </script>
       </div>
+
+
+      
 
       <!-- SUB 1.5: TINDAKAN OTOMATIS KE HARDWARE -->
       <div id="k1_sub5" class="sub-layar">
