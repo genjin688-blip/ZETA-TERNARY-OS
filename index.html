@@ -642,24 +642,155 @@
 
 
 
-      
-
-      <!-- SUB 1.3: OTAK RUMUS & LOGIKA HITUNG -->
+            <!-- SUB 1.3: OTAK RUMUS & LOGIKA HITUNG LENGKAP -->
       <div id="k1_sub3" class="sub-layar">
         <div class="kotak-kerja">
-          <h3>🧮 3. Otak Rumus & Logika Hitung</h3>
-          <p>Hitung ekspresi Matematika, Fisika, atau konversi PWM/ADC:</p>
-          <select id="pilihRumusCepat" onchange="isiRumusTerpilih()">
-            <option value="">-- Pilih Rumus Fisika & Ilmu Hitung --</option>
-            <option value="(12 * 0.5) + 24">Daya & Tegangan: (12 * 0.5) + 24</option>
-            <option value="9.8 * 2.5">Gaya Gravitasi (F = m * g): 9.8 * 2.5</option>
-            <option value="(3 + 6 + 9) * 3">Harmonik Ternary: (3 + 6 + 9) * 3</option>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h3 style="margin:0;">🧮 3. Otak Rumus & Logika Hitung</h3>
+            <span id="badgeTernaryRumus" style="font-size:10px; background:#1e1b4b; color:#a5b4fc; padding:3px 8px; border-radius:6px; font-weight:700;">SIAP HITUNG</span>
+          </div>
+          <p>Pilih rumus Matematika & Fisika (Klasik hingga Kuantum) atau tulis ekspresi sendiri:</p>
+
+          <select id="pilihRumusCepat" style="margin-top:8px; font-size:11.5px;">
+            <option value="">-- Pilih Katalog Rumus Fisika & Matematika --</option>
+
+            <optgroup label="📐 MATEMATIKA DASAR & GEOMETRI">
+              <option value="(12 * 0.5) + 24" data-ket="Aritmetika Dasar">Aritmetika Dasar: (12 * 0.5) + 24</option>
+              <option value="pi * (7 ^ 2)" data-ket="Luas Lingkaran (π × r²)">Luas Lingkaran (π × r²): r = 7</option>
+              <option value="sqrt((3 ^ 2) + (4 ^ 2))" data-ket="Teorema Pythagoras √(a² + b²)">Pythagoras √(a² + b²): a=3, b=4</option>
+              <option value="(4 / 3) * pi * (5 ^ 3)" data-ket="Volume Bola (4/3 × π × r³)">Volume Bola (4/3 × π × r³): r = 5</option>
+              <option value="(1 + sqrt(5)) / 2" data-ket="Rasio Emas / Fibonacci (φ)">Rasio Emas / Golden Ratio (φ)</option>
+            </optgroup>
+
+            <optgroup label="📈 MATEMATIKA LANJUT, TRIGONOMETRI & KALKULUS">
+              <option value="(sin(30 * pi / 180) ^ 2) + (cos(30 * pi / 180) ^ 2)" data-ket="Identitas Trigonometri (sin²θ + cos²θ = 1)">Trigonometri: sin²(30°) + cos²(30°)</option>
+              <option value="log(1000) / log(10)" data-ket="Logaritma Basis 10: log₁₀(1000)">Logaritma: log₁₀(1000)</option>
+              <option value="(e ^ 1) * 1" data-ket="Bilangan Euler (e ≈ 2.71828)">Konstanta Euler (e¹)</option>
+              <option value="(3 + 6 + 9) * (3 ^ 2)" data-ket="Deret Harmonik Ternary 3-6-9">Harmonik Ternary 3-6-9: (3+6+9) × 3²</option>
+            </optgroup>
+
+            <optgroup label="🍎 FISIKA KLASIK (PENEMUAN AWAL)">
+              <option value="1000 * 9.8 * 0.05" data-ket="Gaya Apung Archimedes (Fa = ρ × g × V)">Hukum Archimedes (Fa = ρ·g·V)</option>
+              <option value="150 / 12" data-ket="Kecepatan Gerak Lurus (v = s / t)">Kecepatan (v = s / t): 150m / 12s</option>
+              <option value="50 * 9.8" data-ket="Hukum II Newton & Gravitasi (F = m × a)">Hukum II Newton (F = m·a): 50kg × 9.8</option>
+              <option value="0.5 * 10 * (20 ^ 2)" data-ket="Energi Kinetik (Ek = ½ × m × v²)">Energi Kinetik (Ek = ½mv²): m=10, v=20</option>
+              <option value="10 * 9.8 * 15" data-ket="Energi Potensial (Ep = m × g × h)">Energi Potensial (Ep = m·g·h): h=15m</option>
+              <option value="2.5 * 12" data-ket="Hukum Ohm (V = I × R)">Hukum Ohm (V = I·R): 2.5A × 12Ω</option>
+              <option value="220 * 4.5" data-ket="Daya Listrik (P = V × I)">Daya Listrik (P = V·I): 220V × 4.5A</option>
+            </optgroup>
+
+            <optgroup label="⚛️ FISIKA MODERN, RELATIVITAS & KUANTUM (TERTINGGI)">
+              <option value="0.001 * (299792458 ^ 2)" data-ket="Relativitas Einstein (E = m × c²)">Relativitas Einstein (E = mc²): m = 1g</option>
+              <option value="1 / sqrt(1 - (0.8 ^ 2))" data-ket="Faktor Lorentz Relativistik (γ) pada 0.8c">Dilatasi Waktu Lorentz (γ) pada 0.8c</option>
+              <option value="(6.626e-34) * (5e14)" data-ket="Energi Foton Kuantum Planck (E = h × f)">Kuantum Planck (E = h·f): f = 5×10¹⁴ Hz</option>
+              <option value="(6.626e-34) / (9.11e-31 * 2e6)" data-ket="Gelombang Materi de Broglie (λ = h / p)">Gelombang de Broglie (λ = h / m·v)</option>
+              <option value="(6.626e-34) / (4 * pi)" data-ket="Batas Ketidakpastian Heisenberg (ħ / 2)">Prinsip Ketidakpastian Heisenberg (Δx·Δp)</option>
+            </optgroup>
           </select>
-          <input type="text" id="inputRumusOtak" value="(12 * 0.5) + 24">
-          <button type="button" class="btn-aksi" onclick="hitungRumusOtak()" style="background:#0284c7; color:#fff;">⚙️ PROSES RUMUS & LOGIKA</button>
-          <div id="hasilRumusOtak" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; margin-top:8px; font-family:monospace; font-size:12px; color:#10b981;">Hasil kalkulasi siap...</div>
+
+          <input type="text" id="inputRumusOtak" value="(12 * 0.5) + 24" placeholder="Tulis rumus atau angka (mendukung +, -, *, /, ^, sqrt, sin, cos, pi)...">
+          <div id="keteranganRumusAktif" style="font-size:11px; color:#f5b014; margin-top:5px;">Rumus: Aritmetika Dasar</div>
+
+          <button type="button" id="btnProsesRumusZeta" class="btn-aksi" style="background:#0284c7; color:#fff;">⚙️ PROSES RUMUS & LOGIKA</button>
+
+          <div id="hasilRumusOtak" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; margin-top:8px; font-family:monospace; font-size:12px; color:#10b981; line-height:1.5;">
+            Hasil kalkulasi siap...
+          </div>
+
+          <!-- TOMBOL KIRIM KE OTAK ZETA -->
+          <button type="button" id="btnKirimRumusKeOtak" style="width:100%; background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:12px; margin-top:8px; cursor:pointer;">
+            🧠 KIRIM RUMUS & HASIL KE OTAK ZETA
+          </button>
         </div>
+
+                <script>
+        (function() {
+          const selRumus = document.getElementById('pilihRumusCepat');
+          const inpRumus = document.getElementById('inputRumusOtak');
+          const ketRumus = document.getElementById('keteranganRumusAktif');
+          const boxHasil = document.getElementById('hasilRumusOtak');
+          const badge = document.getElementById('badgeTernaryRumus');
+          let namaRumusSekarang = 'Aritmetika Dasar';
+          let nilaiHasilSekarang = 30;
+          let statusTernarySekarang = '+1';
+
+          selRumus.onchange = function() {
+            const opt = selRumus.options[selRumus.selectedIndex];
+            if (!opt.value) return;
+            inpRumus.value = opt.value;
+            namaRumusSekarang = opt.getAttribute('data-ket') || opt.text;
+            ketRumus.innerText = 'Rumus: ' + namaRumusSekarang;
+            prosesHitung();
+          };
+
+          function prosesHitung() {
+            const raw = inpRumus.value.trim();
+            if (!raw) return;
+            try {
+              const ekspresiJs = raw
+                .replace(/\^/g, '**')
+                .replace(/\bpi\b/gi, 'Math.PI')
+                .replace(/\be\b/g, 'Math.E')
+                .replace(/\bsqrt\(/gi, 'Math.sqrt(')
+                .replace(/\bsin\(/gi, 'Math.sin(')
+                .replace(/\bcos\(/gi, 'Math.cos(')
+                .replace(/\btan\(/gi, 'Math.tan(')
+                .replace(/\blog\(/gi, 'Math.log(');
+
+              const hasil = Function('"use strict"; return (' + ekspresiJs + ')')();
+              if (typeof hasil !== 'number' || isNaN(hasil)) throw new Error('Invalid');
+
+              nilaiHasilSekarang = hasil;
+              statusTernarySekarang = hasil > 0 ? '+1' : hasil < 0 ? '-1' : '0';
+              const tampilAngka = (Math.abs(hasil) < 0.0001 || Math.abs(hasil) > 1e9) && hasil !== 0
+                ? hasil.toExponential(4)
+                : Number(hasil.toFixed(6));
+
+              badge.innerText = 'TERNARY: ' + statusTernarySekarang;
+              boxHasil.style.color = '#10b981';
+              boxHasil.innerHTML =
+                `<b>Hasil:</b> ${tampilAngka}<br>` +
+                `<b>Logika Ternary:</b> ${statusTernarySekarang} | <b>Ekspresi:</b> ${raw}`;
+
+              if (typeof window.hasilKalkulasiTerakhir !== 'undefined') {
+                window.hasilKalkulasiTerakhir = tampilAngka;
+              }
+            } catch (err) {
+              boxHasil.style.color = '#f87171';
+              boxHasil.innerText = 'Format rumus belum valid. Periksa tanda kurung atau operator (+, -, *, /, ^).';
+            }
+          }
+
+          document.getElementById('btnProsesRumusZeta').onclick = prosesHitung;
+
+          document.getElementById('btnKirimRumusKeOtak').onclick = function() {
+            prosesHitung();
+            const ekspresi = inpRumus.value.trim();
+            const ringkasan = `${namaRumusSekarang} [${ekspresi}] = ${nilaiHasilSekarang}`;
+
+            // Simpan ke Database Ilmu Folder Otak ZETA
+            const db = JSON.parse(localStorage.getItem('zeta_db_ilmu') || '{"B.IND OBROLAN":[],"FISIKA & AVIONIK":[],"LOGIKA TERNARY":[]}');
+            const targetFolder = db['FISIKA & AVIONIK'] ? 'FISIKA & AVIONIK' : Object.keys(db)[0];
+            db[targetFolder].push({
+              kata: namaRumusSekarang,
+              nilai: statusTernarySekarang,
+              isi: `Rumus: ${ekspresi} → Hasil: ${nilaiHasilSekarang}`
+            });
+            localStorage.setItem('zeta_db_ilmu', JSON.stringify(db));
+
+            // Simpan ke Memori Belajar Obrolan Cerdas
+            const mem = JSON.parse(localStorage.getItem('zeta_memori_belajar') || '{}');
+            mem[namaRumusSekarang.toLowerCase()] = `${ringkasan} (Logika ${statusTernarySekarang})`;
+            localStorage.setItem('zeta_memori_belajar', JSON.stringify(mem));
+
+            boxHasil.style.color = '#f5b014';
+            boxHasil.innerHTML = `✅ <b>Tersimpan ke Otak ZETA!</b><br>${ringkasan} [${statusTernarySekarang}]`;
+          };
+        })();
+        </script>
       </div>
+
+      
 
       <!-- SUB 1.4: OTAK CODING & FUSI (BOLAK-BALIK TRANSLATE) -->
       <div id="k1_sub4" class="sub-layar">
