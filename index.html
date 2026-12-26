@@ -271,24 +271,80 @@
   <div id="kamar2" class="kamar">
     <div>
       <div class="kamar-header">
-        <span class="kamar-judul">📡 KAMAR 2: PUSAT TRANSMISI PROYEK</span>
-        <button class="badge-utama" onclick="bukaSub('kamar2', 'k2_utama', this)">Halaman Utama Kamar</button>
+        <span class="kamar-judul">⚡ PUSAT TRANSMISI & PROYEK HARDWARE</span>
+        <button class="badge-utama" id="statusKirimHw" onclick="bukaSub('kamar2', 'k2_utama', this)">SIAP KIRIM</button>
       </div>
+
+      <!-- HALAMAN UTAMA KAMAR 2 -->
       <div id="k2_utama" class="sub-layar aktif">
         <div class="kotak-kerja">
-          <h3>Jalur Transmisi & Koneksi Hardware</h3>
-          <p>Pilih jalur pengiriman paket proyek (Kabel USB, Bluetooth BLE, Wi-Fi Lokal, atau File Paket).</p>
-          <button class="btn-aksi">⚡ KIRIM PAKET KE HARDWARE</button>
+          <label style="font-size:12px; color:#cbd5e1; font-weight:600;">1. Target Perangkat Penerima:</label>
+          <select id="targetHw" style="margin-bottom:12px;">
+            <option>🌐 Semua Hardware (Universal Multi-Target)</option>
+            <option>🔌 Mikrokontroler / ESP32 / Arduino</option>
+            <option>🧠 FPGA / Ternary Core Board</option>
+            <option>🚁 Flight Controller / Avionik</option>
+          </select>
+
+          <label style="font-size:12px; color:#cbd5e1; font-weight:600; display:block; margin-bottom:8px;">2. Jalur Transmisi Data:</label>
+          <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px;">
+            <button type="button" class="btn-jalur" onclick="pilihJalur(this, 'Bluetooth BLE')" style="background:#f5b014; color:#090c12; border:1px solid #f5b014; border-radius:8px; padding:10px 6px; font-weight:700; font-size:11.5px; cursor:pointer;">📡 Bluetooth BLE</button>
+            <button type="button" class="btn-jalur" onclick="pilihJalur(this, 'Kabel USB / OTG')" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:10px 6px; font-weight:600; font-size:11.5px; cursor:pointer;">🔌 Kabel USB / OTG</button>
+            <button type="button" class="btn-jalur" onclick="pilihJalur(this, 'Wi-Fi / IP Lokal')" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:10px 6px; font-weight:600; font-size:11.5px; cursor:pointer;">📶 Wi-Fi / IP Lokal</button>
+            <button type="button" class="btn-jalur" onclick="pilihJalur(this, 'Ekspor Paket File')" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:10px 6px; font-weight:600; font-size:11.5px; cursor:pointer;">💾 Ekspor Paket File</button>
+          </div>
+
+          <label style="font-size:12px; color:#cbd5e1; font-weight:600; display:block; margin-bottom:8px;">3. Muatan Data Proyek yang Dikirim:</label>
+          <div style="background:#111622; border:1px solid #263145; border-radius:10px; padding:10px; margin-bottom:12px; display:flex; flex-direction:column; gap:8px; font-size:12px;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input type="checkbox" checked style="width:16px; height:16px; margin:0; accent-color:#f5b014;"> Perintah Ternary (+1 / 0 / -1) & Routing Blok
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input type="checkbox" checked style="width:16px; height:16px; margin:0; accent-color:#f5b014;"> Konfigurasi Pinout & Register Hardware
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input type="checkbox" checked style="width:16px; height:16px; margin:0; accent-color:#f5b014;"> Kode Firmware / Skrip Eksekusi
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input type="checkbox" checked style="width:16px; height:16px; margin:0; accent-color:#f5b014;"> Log & Memori Sesi ZETA
+            </label>
+          </div>
+
+          <label style="font-size:12px; color:#cbd5e1; font-weight:600;">4. Perintah Proyek / Skrip Eksekusi:</label>
+          <textarea id="skripHw" rows="3" style="font-family:monospace; color:#38bdf8; background:#070a10; border-color:#263145; margin-bottom:10px;">INIT QYU_CORE_38; ROUTE BLOCK_ALL [+1,0,-1]; SYNC_READY;</textarea>
+
+          <!-- BARIS PRESET -->
+          <div style="display:grid; grid-template-columns: 1fr auto auto; gap:6px; align-items:center; margin-bottom:10px;">
+            <select id="pilihPresetHw" onchange="muatPresetHw()" style="margin:0; font-size:11.5px; padding:9px 8px;">
+              <option value="">-- Pilih Preset Tersimpan (0) --</option>
+            </select>
+            <button type="button" onclick="simpanPresetHw()" style="background:#1e293b; color:#f5b014; border:1px solid #f5b014; border-radius:8px; padding:9px 12px; font-weight:700; font-size:11.5px; cursor:pointer;">💾 SIMPAN</button>
+            <button type="button" onclick="hapusPresetHw()" style="background:#2a181c; color:#ff6b6b; border:1px solid #5c2830; border-radius:8px; padding:9px 10px; font-weight:700; font-size:11.5px; cursor:pointer;">🗑️</button>
+          </div>
+
+          <!-- TOMBOL AKSI UTAMA -->
+          <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:8px; margin-bottom:10px;">
+            <button type="button" onclick="kirimKeHardware()" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:11px 8px; font-weight:800; font-size:12px; cursor:pointer;">🚀 KIRIM KE HARDWARE</button>
+            <button type="button" onclick="eksporPaketBin()" style="background:#182030; color:#f5b014; border:1px solid #303e57; border-radius:8px; padding:11px 8px; font-weight:700; font-size:12px; cursor:pointer;">📦 .JSON / .BIN</button>
+          </div>
+
+          <!-- KOTAK TERMINAL LOG -->
+          <div id="logTransmisiHw" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; font-family:monospace; font-size:11.5px; color:#38bdf8; line-height:1.4;">
+            [ZETA-HW] Modul Multi-Transmisi aktif. Pilih jalur & tekan Kirim.
+          </div>
         </div>
       </div>
+
+      <!-- SUB 2.1: EKSPOR & IMPOR ILMU -->
       <div id="k2_sub1" class="sub-layar">
         <div class="kotak-kerja">
           <h3>1. Ekspor & Impor Ilmu</h3>
           <p>Cadangkan (Ekspor .JSON/.BIN) atau muat ulang (Impor) bank memori ilmu ZETA.</p>
-          <button class="btn-aksi">📤 EKSPOR MEMORI ILMU (.JSON)</button>
+          <button type="button" class="btn-aksi" onclick="eksporPaketBin()">📤 EKSPOR MEMORI ILMU (.JSON)</button>
         </div>
       </div>
     </div>
+
     <div class="area-tombol-kamar">
       <span class="label-sub">LANJUTAN TRANSMISI:</span>
       <div class="grid-sub satu-kolom">
@@ -296,6 +352,8 @@
       </div>
     </div>
   </div>
+
+  
 
   <!-- KAMAR 3: SIMULASI -->
   <div id="kamar3" class="kamar">
