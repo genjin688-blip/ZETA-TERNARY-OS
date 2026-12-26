@@ -384,14 +384,36 @@
           }
 
           function cariDariBankIlmu(pertanyaan) {
-            const kataTanya = pertanyaan.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2);
+
+                        const stopWords = ['apakah','kamu','tau','tahu','rumus','itu','apa','yang','dan','dari','jelaskan','tolong','berapa'];
+            const kataTanya = pertanyaan.toLowerCase().replace(/[^a-z0-9\s]/g, '').split(/\s+/).filter(w => w.length > 2 && !stopWords.includes(w));
+
+            // Ensiklopedia Fisika & Matematika Bawaan ZETA
+            const ensiklopedia = [
+              { kunci: ['relativitas', 'einstein', 'mc2'], judul: 'Relativitas Khusus Einstein', isi: 'E = m × c² (Energi sama dengan massa dikali kecepatan cahaya kuadrat, c ≈ 299.792.458 m/s).' },
+              { kunci: ['pythagoras', 'segitiga', 'siku'], judul: 'Teorema Pythagoras', isi: 'c = √(a² + b²) — kuadrat sisi miring sama dengan jumlah kuadrat kedua sisi penyikunya.' },
+              { kunci: ['newton', 'gaya'], judul: 'Hukum II Newton', isi: 'F = m × a (Gaya sama dengan massa dikali percepatan, dalam satuan Newton).' },
+              { kunci: ['kinetik', 'gerak'], judul: 'Energi Kinetik', isi: 'Ek = ½ × m × v² (Setengah massa dikali kuadrat kecepatan).' },
+              { kunci: ['potensial', 'gravitasi'], judul: 'Energi Potensial', isi: 'Ep = m × g × h (Massa × percepatan gravitasi × ketinggian).' },
+              { kunci: ['ohm', 'listrik', 'tegangan', 'hambatan'], judul: 'Hukum Ohm', isi: 'V = I × R (Tegangan sama dengan kuat arus dikali hambatan).' },
+              { kunci: ['planck', 'kuantum', 'foton'], judul: 'Energi Foton Kuantum Planck', isi: 'E = h × f (Konstanta Planck h ≈ 6,626×10⁻³⁴ J·s dikali frekuensi gelombang).' },
+              { kunci: ['lingkaran', 'luas'], judul: 'Luas & Keliling Lingkaran', isi: 'Luas = π × r² | Keliling = 2 × π × r.' },
+              { kunci: ['ternary', 'qyu', '369'], judul: 'Logika Ternary ZETA (+1 / 0 / -1)', isi: 'Sistem 3 keadaan seimbang: +1 (Aktif/Positif), 0 (Zero-Skip/Hemat Daya), dan -1 (Inhibisi/Balik).' }
+            ];
+
+            for (const item of ensiklopedia) {
+              if (kataTanya.some(w => item.kunci.some(k => k.includes(w) || w.includes(k)))) {
+                return { sumber: 'Ensiklopedia Sains ZETA', teks: `<b>${item.judul}:</b> ${item.isi}`, nilai: '+1' };
+              }
+            }
+
             const db = JSON.parse(localStorage.getItem('zeta_db_ilmu') || '{}');
             const mem = JSON.parse(localStorage.getItem('zeta_memori_belajar') || '{}');
             let skorTertinggi = 0, jawabanTerbaik = null;
 
             Object.keys(mem).forEach(k => {
               let skor = 0;
-              kataTanya.forEach(w => { if (k.includes(w)) skor += 2; });
+              kataTanya.forEach(w => { if (k.includes(w)) skor += 3; });
               if (skor > skorTertinggi) {
                 skorTertinggi = skor;
                 jawabanTerbaik = { sumber: 'Memori Terlatih', teks: mem[k], nilai: '+1' };
@@ -402,14 +424,16 @@
               (db[folder] || []).forEach(item => {
                 let skor = 0;
                 const gabung = (item.kata + ' ' + item.isi).toLowerCase();
-                kataTanya.forEach(w => { if (gabung.includes(w)) skor += 2; });
+                kataTanya.forEach(w => { if (gabung.includes(w)) skor += 3; });
                 if (skor > skorTertinggi) {
                   skorTertinggi = skor;
                   jawabanTerbaik = { sumber: `Folder ${folder}`, teks: `${item.kata}: ${item.isi}`, nilai: item.nilai };
                 }
               });
             });
-            return skorTertinggi >= 2 ? jawabanTerbaik : null;
+            return skorTertinggi >= 3 ? jawabanTerbaik : null;
+
+            
           }
 
           async function jalankanAiZeta() {
