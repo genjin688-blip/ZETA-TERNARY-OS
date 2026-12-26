@@ -229,42 +229,172 @@
     </button>
   </div>
 
-  <!-- KAMAR 1: OTAK -->
+
+
+    <!-- KAMAR 1: OTAK -->
   <div id="kamar1" class="kamar">
     <div>
       <div class="kamar-header">
         <span class="kamar-judul">🧠 KAMAR 1: OTAK</span>
-        <button class="badge-utama" onclick="bukaSub('kamar1', 'k1_utama', this)">Halaman Utama Kamar</button>
+        <button class="badge-utama" onclick="bukaSub('kamar1', 'k1_utama', this)">Ajarkan Ilmu (Utama)</button>
       </div>
+
+      <!-- UTAMA KAMAR 1: AJARKAN ILMU & KOSAKATA BARU -->
       <div id="k1_utama" class="sub-layar aktif">
         <div class="kotak-kerja">
-          <h3>Mengajarkan Ilmu & Kosakata Baru ke ZETA</h3>
-          <p>Masukkan konsep, istilah baru, atau aturan dasar untuk disimpan ke inti pemahaman ZETA.</p>
-          <input type="text" placeholder="Judul ilmu / kosakata baru...">
-          <textarea rows="3" placeholder="Penjelasan atau makna yang diajarkan..."></textarea>
-          <button class="btn-aksi">💾 TANAMKAN KE OTAK ZETA</button>
+          <h3>📚 Ajarkan Ilmu & Kosakata Baru ke Otak ZETA</h3>
+          <div style="display:grid; grid-template-columns:1fr auto auto auto; gap:6px; align-items:center; margin-top:8px;">
+            <select id="judulIlmuZeta" style="margin:0; font-size:12px;">
+              <option>📁 Judul: B.IND OBROLAN (1011)</option>
+              <option>📁 Judul: FISIKA & AVIONIK</option>
+              <option>📁 Judul: LOGIKA TERNARY (+1/0/-1)</option>
+            </select>
+            <button type="button" onclick="alert('Tambah judul folder ilmu')" style="background:#1e293b; color:#fff; border:1px solid #334155; border-radius:8px; padding:9px 11px; font-weight:bold;">+</button>
+            <button type="button" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:9px 10px;">✏️</button>
+            <button type="button" style="background:#dc2626; color:#fff; border:none; border-radius:8px; padding:9px 10px;">🗑️</button>
+          </div>
+          <input type="text" id="kataKunciIlmu" placeholder="Kata kunci / Istilah (misal: gravitasi, hukum ohm, terbang)">
+          <textarea id="isiIlmuZeta" rows="2" placeholder="Isi ilmu / rumus / penjelasan yang harus dipahami ZETA..."></textarea>
+          <button type="button" class="btn-aksi" onclick="simpanIlmuSatuan()" style="background:#0284c7; color:#fff;">💾 SIMPAN KE OTAK</button>
+
+          <div style="margin-top:12px; padding-top:10px; border-top:1px dashed #263145;">
+            <span style="font-size:11.5px; color:#f5b014; font-weight:700;">⚡ IMPOR MASSAL (Format: Kata Kunci | Penjelasan | +1)</span>
+            <textarea id="imporMassalZeta" rows="3" placeholder="Contoh:&#10;a + b = b + a | Sifat komutatif | +1&#10;a x 1 = a | Identitas perkalian | +1"></textarea>
+            <button type="button" class="btn-aksi" onclick="tanamMassalZeta()" style="background:#16a34a; color:#fff;">📥 TANAM SEMUA SEKALIGUS</button>
+          </div>
+          <div id="statusIlmuOtak" style="margin-top:8px; font-size:11.5px; color:#38bdf8;">Siap menerima ilmu baru.</div>
         </div>
       </div>
-      <div id="k1_sub1" class="sub-layar"><div class="kotak-kerja"><h3>1. Kosakata & Pemahaman</h3><p>Kamus semantik dan pemetaan makna kata kunci ZETA.</p></div></div>
-      <div id="k1_sub2" class="sub-layar"><div class="kotak-kerja"><h3>2. Lukis Logika Hitung</h3><p>Visualisasi alur logika perhitungan dan cabang keputusan.</p></div></div>
-      <div id="k1_sub3" class="sub-layar"><div class="kotak-kerja"><h3>3. Skema Gambar</h3><p>Pengolahan diagram teknis, denah sistem, dan pengenalan visual.</p></div></div>
-      <div id="k1_sub4" class="sub-layar"><div class="kotak-kerja"><h3>4. Rumus & Logika Hitung</h3><p>Mesin kalkulasi formula matematika dan logika ternary (+1 / 0 / -1).</p></div></div>
-      <div id="k1_sub5" class="sub-layar"><div class="kotak-kerja"><h3>5. Coding & Fusi</h3><p>Penyusunan skrip otomatis dan penggabungan modul kode.</p></div></div>
-      <div id="k1_sub6" class="sub-layar"><div class="kotak-kerja"><h3>6. Tindakan Otomatis ke Hardware</h3><p>Pemicu eksekusi langsung dari perintah otak menuju perangkat keras.</p></div></div>
+
+      <!-- SUB 1.1: MESIN KOSAKATA & PEMAHAMAN -->
+      <div id="k1_sub1" class="sub-layar">
+        <div class="kotak-kerja">
+          <h3>🗣️ 1. Mesin Kosakata & Pemahaman</h3>
+          <p>Ketik perintah bahasa manusia untuk dianalisis menjadi logika Ternary (+1 / 0 / -1):</p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+            <select style="margin:0; font-size:11.5px;"><option>🌐 Deteksi Otomatis</option><option>🇮🇩 Indonesia</option><option>🇬🇧 English</option><option>🇯🇵 日本語</option></select>
+            <select style="margin:0; font-size:11.5px;"><option>➡️ Terjemahkan ke: Indo</option><option>➡️ English</option><option>➡️ Logika Ternary</option></select>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:start; margin-top:8px;">
+            <textarea id="inputKalimatOtak" rows="3" style="margin:0;" placeholder="Ketik bahasa apa saja (ID, EN, 日本語, العربية, 中文, RU, dll)..."></textarea>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button type="button" onclick="alert('Mikrofon siap mendengarkan perintah suara...')" style="background:#dc2626; color:#fff; border:none; border-radius:8px; padding:10px 12px; font-size:14px;">🎤</button>
+              <button type="button" onclick="bacaSuaraOtak()" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:10px 12px; font-size:14px;">🔊</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1.6fr; gap:8px; margin-top:8px;">
+            <button type="button" onclick="document.getElementById('inputKalimatOtak').value=''" style="background:#3f1d24; color:#fca5a5; border:1px solid #7f1d1d; border-radius:8px; padding:10px; font-weight:700; font-size:12px;">✖ HAPUS</button>
+            <button type="button" onclick="analisisKalimatOtak()" style="background:#10b981; color:#052e16; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:12px;">⚡ KIRIM PERINTAH</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:8px; margin-top:8px;">
+            <button type="button" onclick="analisisKalimatOtak()" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:10px; font-weight:700; font-size:11.5px;">🧠 ANALISIS KOSAKATA & NIAT</button>
+            <button type="button" onclick="bukaSub('kamar1', 'k1_utama', null)" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:10px; font-weight:700; font-size:11.5px;">+ TAMBAH KATA</button>
+          </div>
+          <div id="hasilAnalisisOtak" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; margin-top:8px; font-family:monospace; font-size:11.5px; color:#38bdf8;">Menunggu masukan kalimat...</div>
+        </div>
+      </div>
+
+      <!-- SUB 1.2: STUDIO GAMBAR & SKEMA ZETA -->
+      <div id="k1_sub2" class="sub-layar">
+        <div class="kotak-kerja">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h3 style="margin:0;">🎨 Studio Gambar & Skema ZETA</h3>
+            <span id="statusKanvas" style="font-size:10px; background:#1e1b4b; color:#a5b4fc; padding:3px 8px; border-radius:6px;">KANVAS BERSIH</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:6px;">
+            <select id="pilihSkemaCepat" onchange="gambarSkemaCepat()" style="margin:0; font-size:11.5px;">
+              <option value="">-- Pilih Skema / Objek Cepat --</option>
+              <option value="grid">Jaring Koordinat Ternary</option>
+              <option value="lingkaran">Diagram Resonansi 3-6-9</option>
+              <option value="panah">Vektor Arah +1 / 0 / -1</option>
+            </select>
+            <button type="button" onclick="alert('Membuka kamera pemindai skema...')" style="background:#7e22ce; color:#fff; border:none; border-radius:8px; padding:8px; font-weight:700; font-size:11.5px;">📷 KAMERA</button>
+          </div>
+          <canvas id="kanvasZeta" width="320" height="190" style="width:100%; background:#070a10; border:1px solid #334155; border-radius:8px; margin-top:8px; touch-action:none;"></canvas>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px;">
+            <button type="button" onclick="bersihkanKanvas()" style="background:#7f1d1d; color:#fecaca; border:none; border-radius:8px; padding:8px 4px; font-size:11px; font-weight:700;">🧹 BERSIH</button>
+            <button type="button" onclick="simpanSkemaMemori()" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:8px 4px; font-size:11px; font-weight:700;">💾 SIMPAN</button>
+            <button type="button" onclick="unduhSkemaPng()" style="background:#10b981; color:#052e16; border:none; border-radius:8px; padding:8px 4px; font-size:11px; font-weight:700;">📥 PNG</button>
+            <button type="button" onclick="gambarSkemaCepat()" style="background:#db2777; color:#fff; border:none; border-radius:8px; padding:8px 4px; font-size:11px; font-weight:700;">🖌️ SKEMA</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 1.3: OTAK RUMUS & LOGIKA HITUNG -->
+      <div id="k1_sub3" class="sub-layar">
+        <div class="kotak-kerja">
+          <h3>🧮 3. Otak Rumus & Logika Hitung</h3>
+          <p>Hitung ekspresi Matematika, Fisika, atau konversi PWM/ADC:</p>
+          <select id="pilihRumusCepat" onchange="isiRumusTerpilih()">
+            <option value="">-- Pilih Rumus Fisika & Ilmu Hitung --</option>
+            <option value="(12 * 0.5) + 24">Daya & Tegangan: (12 * 0.5) + 24</option>
+            <option value="9.8 * 2.5">Gaya Gravitasi (F = m * g): 9.8 * 2.5</option>
+            <option value="(3 + 6 + 9) * 3">Harmonik Ternary: (3 + 6 + 9) * 3</option>
+          </select>
+          <input type="text" id="inputRumusOtak" value="(12 * 0.5) + 24">
+          <button type="button" class="btn-aksi" onclick="hitungRumusOtak()" style="background:#0284c7; color:#fff;">⚙️ PROSES RUMUS & LOGIKA</button>
+          <div id="hasilRumusOtak" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:10px; margin-top:8px; font-family:monospace; font-size:12px; color:#10b981;">Hasil kalkulasi siap...</div>
+        </div>
+      </div>
+
+      <!-- SUB 1.4: OTAK CODING & FUSI (BOLAK-BALIK TRANSLATE) -->
+      <div id="k1_sub4" class="sub-layar">
+        <div class="kotak-kerja">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <h3 style="margin:0;">💻 4. Otak Coding & Fusi (1+2+3)</h3>
+            <span id="arahTranslateLabel" style="font-size:10px; background:#312e81; color:#c7d2fe; padding:3px 7px; border-radius:6px;">MANUSIA ➔ KODE</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:6px; margin-bottom:6px;">
+            <button type="button" onclick="tarikFusiOtak()" style="background:#1e1b4b; color:#a5b4fc; border:1px solid #4338ca; border-radius:8px; padding:8px; font-size:11px; font-weight:700;">🔗 TARIK DATA 1+2+3</button>
+            <button type="button" onclick="balikArahTranslate()" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:8px; font-size:11px; font-weight:800;">⇄ BALIK ARAH</button>
+          </div>
+          <textarea id="inputCodingOtak" rows="3" placeholder="Contoh:&#10;nyalakan pin 13&#10;kirim hasil rumus ke pin 12&#10;tunggu 2 detik"></textarea>
+          <div style="display:grid; grid-template-columns:1.1fr 1.2fr auto; gap:6px; margin-top:8px;">
+            <select id="bahasaCodingOtak" style="margin:0; font-size:11.5px; padding:8px;">
+              <option>C++ (ESP32)</option>
+              <option>Python / Colab</option>
+              <option>Ternary QYU</option>
+            </select>
+            <button type="button" onclick="jalankanTranslateCoding()" style="background:#7e22ce; color:#fff; border:none; border-radius:8px; padding:8px; font-weight:700; font-size:11.5px;">⚡ TRANSLATE</button>
+            <button type="button" onclick="document.getElementById('inputCodingOtak').value=''; document.getElementById('outputCodingOtak').value='';" style="background:#7f1d1d; color:#fecaca; border:none; border-radius:8px; padding:8px 10px; font-size:11.5px;">🗑️</button>
+          </div>
+          <textarea id="outputCodingOtak" rows="4" style="font-family:monospace; color:#38bdf8; background:#070a10;" placeholder="Hasil terjemahan kode atau penjelasan bahasa manusia muncul di sini..."></textarea>
+          <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:6px; margin-top:8px;">
+            <button type="button" onclick="suntikKeHardwareOtak()" style="background:#059669; color:#fff; border:none; border-radius:8px; padding:9px; font-weight:700; font-size:11.5px;">⚡ SUNTIK KE HW (5)</button>
+            <button type="button" onclick="salinHasilCoding()" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:9px; font-weight:700; font-size:11.5px;">📋 SALIN HASIL</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 1.5: TINDAKAN OTOMATIS KE HARDWARE -->
+      <div id="k1_sub5" class="sub-layar">
+        <div class="kotak-kerja">
+          <h3>⚡ 5. Tindakan Otomatis ke Hardware</h3>
+          <p>Gabungkan hasil Kosakata + Rumus + Fusi menjadi instruksi QYU/ESP32 dan kirim ke Ruang Transmisi:</p>
+          <textarea id="execZetaBox" rows="3" style="font-family:monospace; color:#10b981; background:#070a10;">EXEC_ZETA { TERNARY: +1, TARGET: "ZETA_UNIVERSAL_BUS", VAL: 30, MODE: "FUSION_1_2" };</textarea>
+          <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:8px; margin-top:8px;">
+            <button type="button" onclick="rakitPerintahHw()" style="background:#1e293b; color:#38bdf8; border:1px solid #0284c7; border-radius:8px; padding:10px; font-weight:700; font-size:11.5px;">🔗 RAKIT PERINTAH</button>
+            <button type="button" onclick="kirimOtakKeTransmisi()" style="background:#10b981; color:#052e16; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:11.5px;">🚀 KIRIM KE TRANSMISI</button>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- TOMBOL LANJUTAN MODUL OTAK -->
     <div class="area-tombol-kamar">
-      <span class="label-sub">LANJUTAN MODUL OTAK:</span>
+      <span class="label-sub">PILIH MODUL OTAK (ANTI-NUMPUK):</span>
       <div class="grid-sub">
-        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub1', this)">1. Kosakata Pemahaman</button>
-        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub2', this)">2. Lukis Logika Hitung</button>
-        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub3', this)">3. Skema Gambar</button>
-        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub4', this)">4. Rumus & Logika Hitung</button>
-        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub5', this)">5. Coding & Fusi</button>
-        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub6', this)">6. Tindakan Otomatis ke Hardware</button>
+        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub1', this)">1. Kosakata & Pemahaman</button>
+        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub2', this)">2. Studio Gambar & Skema</button>
+        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub3', this)">3. Rumus & Logika Hitung</button>
+        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub4', this)">4. Coding & Fusi (⇄)</button>
+        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub5', this)" style="grid-column: span 2;">5. Tindakan Otomatis ke Hardware</button>
       </div>
     </div>
   </div>
 
+
+  
 
 
   <!-- KAMAR 2: PUSAT TRANSMISI PROYEK -->
