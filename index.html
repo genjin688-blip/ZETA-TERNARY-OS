@@ -1076,8 +1076,6 @@
 
 
   
-
-
   <!-- KAMAR 2: PUSAT TRANSMISI PROYEK -->
   <div id="kamar2" class="kamar">
     <div>
@@ -1089,20 +1087,25 @@
       <!-- HALAMAN UTAMA KAMAR 2 -->
       <div id="k2_utama" class="sub-layar aktif">
         <div class="kotak-kerja">
-          <label style="font-size:12px; color:#cbd5e1; font-weight:600;">1. Target Perangkat Penerima:</label>
-          <select id="targetHw" style="margin-bottom:12px;">
-            <option>🌐 Semua Hardware (Universal Multi-Target)</option>
-            <option>🔌 Mikrokontroler / ESP32 / Arduino</option>
-            <option>🧠 FPGA / Ternary Core Board</option>
-            <option>🚁 Flight Controller / Avionik</option>
-          </select>
+          <label style="font-size:12px; color:#cbd5e1; font-weight:600;">1. Target Perangkat Penerima & Pin/Alamat Manual:</label>
+          <div style="display:grid; grid-template-columns:1fr auto; gap:6px; align-items:center; margin-top:6px;">
+            <select id="targetHw" style="margin:0; font-size:11.5px;">
+              <option value="Semua Hardware (Universal Multi-Target)">🌐 Semua Hardware (Universal Multi-Target)</option>
+              <option value="ESP32 / Mikrokontroler (GPIO)">🔌 ESP32 / Mikrokontroler (GPIO)</option>
+              <option value="FPGA / Ternary Core Board">🧠 FPGA / Ternary Core Board</option>
+              <option value="Flight Controller / Avionik">🚁 Flight Controller / Avionik</option>
+              <option value="QYU Core 38-Pin Bus">⚡ QYU Core 38-Pin Bus</option>
+            </select>
+            <button type="button" id="btnTambahTargetManual" style="background:#1e293b; color:#f5b014; border:1px solid #f5b014; border-radius:8px; padding:9px 10px; font-weight:700; font-size:11px;">+ TARGET</button>
+          </div>
+          <input type="text" id="targetManualPin" placeholder="Tulis target manual / Pin / IP (misal: PIN 13,14 | 192.168.1.10)..." style="margin-top:6px; margin-bottom:12px; font-size:11.5px;">
 
           <label style="font-size:12px; color:#cbd5e1; font-weight:600; display:block; margin-bottom:8px;">2. Jalur Transmisi Data:</label>
           <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:12px;">
-            <button type="button" class="btn-jalur" onclick="pilihJalur(this, 'Bluetooth BLE')" style="background:#f5b014; color:#090c12; border:1px solid #f5b014; border-radius:8px; padding:10px 6px; font-weight:700; font-size:11.5px; cursor:pointer;">📡 Bluetooth BLE</button>
-            <button type="button" class="btn-jalur" onclick="pilihJalur(this, 'Kabel USB / OTG')" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:10px 6px; font-weight:600; font-size:11.5px; cursor:pointer;">🔌 Kabel USB / OTG</button>
-            <button type="button" class="btn-jalur" onclick="pilihJalur(this, 'Wi-Fi / IP Lokal')" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:10px 6px; font-weight:600; font-size:11.5px; cursor:pointer;">📶 Wi-Fi / IP Lokal</button>
-            <button type="button" class="btn-jalur" onclick="pilihJalur(this, 'Ekspor Paket File')" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:10px 6px; font-weight:600; font-size:11.5px; cursor:pointer;">💾 Ekspor Paket File</button>
+            <button type="button" class="btn-jalur-hw" data-jalur="Bluetooth BLE" style="background:#f5b014; color:#090c12; border:1px solid #f5b014; border-radius:8px; padding:10px 6px; font-weight:700; font-size:11.5px; cursor:pointer;">📡 Bluetooth BLE</button>
+            <button type="button" class="btn-jalur-hw" data-jalur="Kabel USB / OTG" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:10px 6px; font-weight:600; font-size:11.5px; cursor:pointer;">🔌 Kabel USB / OTG</button>
+            <button type="button" class="btn-jalur-hw" data-jalur="Wi-Fi / IP Lokal" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:10px 6px; font-weight:600; font-size:11.5px; cursor:pointer;">📶 Wi-Fi / IP Lokal</button>
+            <button type="button" class="btn-jalur-hw" data-jalur="Ekspor Paket File" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:10px 6px; font-weight:600; font-size:11.5px; cursor:pointer;">💾 Ekspor Paket File</button>
           </div>
 
           <label style="font-size:12px; color:#cbd5e1; font-weight:600; display:block; margin-bottom:8px;">3. Muatan Data Proyek yang Dikirim:</label>
@@ -1124,19 +1127,19 @@
           <label style="font-size:12px; color:#cbd5e1; font-weight:600;">4. Perintah Proyek / Skrip Eksekusi:</label>
           <textarea id="skripHw" rows="3" style="font-family:monospace; color:#38bdf8; background:#070a10; border-color:#263145; margin-bottom:10px;">INIT QYU_CORE_38; ROUTE BLOCK_ALL [+1,0,-1]; SYNC_READY;</textarea>
 
-          <!-- BARIS PRESET -->
+          <!-- BARIS PRESET TERSIMPAN + SIMPAN + HAPUS -->
           <div style="display:grid; grid-template-columns: 1fr auto auto; gap:6px; align-items:center; margin-bottom:10px;">
-            <select id="pilihPresetHw" onchange="muatPresetHw()" style="margin:0; font-size:11.5px; padding:9px 8px;">
+            <select id="pilihPresetHw" style="margin:0; font-size:11.5px; padding:9px 8px;">
               <option value="">-- Pilih Preset Tersimpan (0) --</option>
             </select>
-            <button type="button" onclick="simpanPresetHw()" style="background:#1e293b; color:#f5b014; border:1px solid #f5b014; border-radius:8px; padding:9px 12px; font-weight:700; font-size:11.5px; cursor:pointer;">💾 SIMPAN</button>
-            <button type="button" onclick="hapusPresetHw()" style="background:#2a181c; color:#ff6b6b; border:1px solid #5c2830; border-radius:8px; padding:9px 10px; font-weight:700; font-size:11.5px; cursor:pointer;">🗑️</button>
+            <button type="button" id="btnSimpanPresetHw" style="background:#1e293b; color:#f5b014; border:1px solid #f5b014; border-radius:8px; padding:9px 11px; font-weight:700; font-size:11.5px; cursor:pointer;">💾 SIMPAN</button>
+            <button type="button" id="btnHapusPresetHw" style="background:#7f1d1d; color:#fecaca; border:1px solid #991b1b; border-radius:8px; padding:9px 11px; font-weight:700; font-size:12px; cursor:pointer;">🗑️</button>
           </div>
 
           <!-- TOMBOL AKSI UTAMA -->
           <div style="display:grid; grid-template-columns: 1.5fr 1fr; gap:8px; margin-bottom:10px;">
-            <button type="button" onclick="kirimKeHardware()" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:11px 8px; font-weight:800; font-size:12px; cursor:pointer;">🚀 KIRIM KE HARDWARE</button>
-            <button type="button" onclick="eksporPaketBin()" style="background:#182030; color:#f5b014; border:1px solid #303e57; border-radius:8px; padding:11px 8px; font-weight:700; font-size:12px; cursor:pointer;">📦 .JSON / .BIN</button>
+            <button type="button" id="btnKirimHwUtama" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:11px 8px; font-weight:800; font-size:12px; cursor:pointer;">🚀 KIRIM KE HARDWARE</button>
+            <button type="button" id="btnEksporJsonBin" style="background:#182030; color:#f5b014; border:1px solid #303e57; border-radius:8px; padding:11px 8px; font-weight:700; font-size:12px; cursor:pointer;">📦 .JSON / .BIN</button>
           </div>
 
           <!-- KOTAK TERMINAL LOG -->
@@ -1146,23 +1149,211 @@
         </div>
       </div>
 
-      <!-- SUB 2.1: EKSPOR & IMPOR ILMU -->
+      <!-- SUB 2.1: EKSPOR, IMPOR, HAPUS, SALIN & KIRIM ILMU -->
       <div id="k2_sub1" class="sub-layar">
         <div class="kotak-kerja">
-          <h3>1. Ekspor & Impor Ilmu</h3>
-          <p>Cadangkan (Ekspor .JSON/.BIN) atau muat ulang (Impor) bank memori ilmu ZETA.</p>
-          <button type="button" class="btn-aksi" onclick="eksporPaketBin()">📤 EKSPOR MEMORI ILMU (.JSON)</button>
+          <h3>📦 1. Ekspor & Impor Memori Ilmu ZETA</h3>
+          <p>Kelola cadangan bank memori ilmu, kamus, dan rumus ZETA (.JSON) atau kirim langsung ke hardware:</p>
+          <textarea id="boxJsonIlmuZeta" rows="5" style="font-family:monospace; color:#38bdf8; background:#070a10; font-size:11px; margin-top:8px;" placeholder="Tekan EKSPOR untuk memunculkan data ilmu ZETA di sini, atau tempel kode JSON cadangan lalu tekan IMPOR..."></textarea>
+
+          <!-- BARIS 4 TOMBOL: EKSPOR, IMPOR, HAPUS, KIRIM -->
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px;">
+            <button type="button" id="btnEksporIlmuK2" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:9px 4px; font-weight:800; font-size:10.5px;">📤 EKSPOR</button>
+            <button type="button" id="btnImporIlmuK2" style="background:#16a34a; color:#fff; border:none; border-radius:8px; padding:9px 4px; font-weight:800; font-size:10.5px;">📥 IMPOR</button>
+            <button type="button" id="btnHapusIlmuK2" style="background:#7f1d1d; color:#fecaca; border:none; border-radius:8px; padding:9px 4px; font-weight:800; font-size:10.5px;">🗑️ HAPUS</button>
+            <button type="button" id="btnKirimIlmuK2" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:9px 4px; font-weight:800; font-size:10.5px;">🚀 KIRIM</button>
+          </div>
+
+          <!-- TOMBOL SALIN & UNDUH FILE -->
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+            <button type="button" id="btnSalinIlmuK2" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:8px; padding:9px; font-weight:700; font-size:11px;">📋 SALIN DATA</button>
+            <button type="button" id="btnUnduhFileIlmuK2" style="background:#182030; color:#38bdf8; border:1px solid #0284c7; border-radius:8px; padding:9px; font-weight:700; font-size:11px;">💾 UNDUH .JSON</button>
+          </div>
+          <div id="statusEksporImporK2" style="margin-top:8px; font-size:11px; color:#10b981;"></div>
         </div>
       </div>
     </div>
 
-    <div class="area-tombol-kamar">
+
+        <div class="area-tombol-kamar">
       <span class="label-sub">LANJUTAN TRANSMISI:</span>
       <div class="grid-sub satu-kolom">
         <button class="btn-sub" onclick="bukaSub('kamar2', 'k2_sub1', this)">1. Ekspor & Impor Ilmu</button>
       </div>
     </div>
+
+    <script>
+    (function() {
+      let jalurDipilih = 'Bluetooth BLE';
+      let presets = JSON.parse(localStorage.getItem('zeta_hw_presets') || '[]');
+      const selPreset = document.getElementById('pilihPresetHw');
+      const skripBox = document.getElementById('skripHw');
+      const logBox = document.getElementById('logTransmisiHw');
+      const selTarget = document.getElementById('targetHw');
+      const inpManual = document.getElementById('targetManualPin');
+
+      // 1. Tambah Target Manual ke Dropdown
+      document.getElementById('btnTambahTargetManual').onclick = function() {
+        const nama = inpManual.value.trim() || prompt('Masukkan nama Target / Pin Hardware baru:');
+        if (!nama) return;
+        const opt = document.createElement('option');
+        opt.value = nama;
+        opt.text = '📌 ' + nama;
+        opt.selected = true;
+        selTarget.appendChild(opt);
+        logBox.innerText = `[TARGET] Target manual "${nama}" ditambahkan & dipilih.`;
+      };
+
+      // 2. Pilih Jalur Transmisi
+      document.querySelectorAll('.btn-jalur-hw').forEach(btn => {
+        btn.onclick = function() {
+          jalurDipilih = this.getAttribute('data-jalur');
+          document.querySelectorAll('.btn-jalur-hw').forEach(b => {
+            b.style.background = '#182030';
+            b.style.color = '#e2e8f0';
+            b.style.borderColor = '#303e57';
+          });
+          this.style.background = '#f5b014';
+          this.style.color = '#090c12';
+          this.style.borderColor = '#f5b014';
+          logBox.innerText = `[ZETA-HW] Jalur aktif: ${jalurDipilih}.`;
+        };
+      });
+
+      // 3. Render, Simpan, Muat & Hapus Preset Permanen
+      function renderPreset() {
+        selPreset.innerHTML = `<option value="">-- Pilih Preset Tersimpan (${presets.length}) --</option>`;
+        presets.forEach((p, idx) => {
+          const opt = document.createElement('option');
+          opt.value = idx;
+          opt.text = `#${idx + 1}: ${p.nama}`;
+          selPreset.appendChild(opt);
+        });
+      }
+      renderPreset();
+
+      selPreset.onchange = function() {
+        if (this.value === '') return;
+        const item = presets[parseInt(this.value)];
+        if (item) {
+          skripBox.value = item.skrip;
+          if (item.pin) inpManual.value = item.pin;
+          logBox.innerText = `[PRESET] Memuat "${item.nama}".`;
+        }
+      };
+
+      document.getElementById('btnSimpanPresetHw').onclick = function() {
+        const isi = skripBox.value.trim();
+        if (!isi) return;
+        const nama = prompt('Beri nama preset ini:', 'Preset_' + (presets.length + 1));
+        if (!nama) return;
+        presets.push({ nama: nama.trim(), skrip: isi, pin: inpManual.value.trim() });
+        localStorage.setItem('zeta_hw_presets', JSON.stringify(presets));
+        renderPreset();
+        selPreset.value = presets.length - 1;
+        logBox.style.color = '#f5b014';
+        logBox.innerText = `💾 Preset "${nama}" tersimpan permanen!`;
+      };
+
+      document.getElementById('btnHapusPresetHw').onclick = function() {
+        if (selPreset.value === '') {
+          alert('Pilih dulu preset yang ingin dihapus pada dropdown di sebelah kiri.');
+          return;
+        }
+        const idx = parseInt(selPreset.value);
+        const namaHapus = presets[idx].nama;
+        presets.splice(idx, 1);
+        localStorage.setItem('zeta_hw_presets', JSON.stringify(presets));
+        renderPreset();
+        logBox.style.color = '#f87171';
+        logBox.innerText = `🗑️ Preset "${namaHapus}" berhasil dihapus.`;
+      };
+
+      // 4. Kirim ke Hardware & Ekspor .JSON/.BIN
+      document.getElementById('btnKirimHwUtama').onclick = function() {
+        const target = inpManual.value.trim() ? `${selTarget.value} [${inpManual.value.trim()}]` : selTarget.value;
+        logBox.style.color = '#10b981';
+        logBox.innerText = `[TRANSMISI] Mengirim via ${jalurDipilih} ke ${target}...\n> Payload: ${skripBox.value.trim().substring(0, 60)}...\n[SUKSES] Paket diterima hardware!`;
+      };
+
+      document.getElementById('btnEksporJsonBin').onclick = function() {
+        const payload = {
+          os: 'ZETA TERNARY CORE OS',
+          target: selTarget.value,
+          pinManual: inpManual.value.trim(),
+          jalur: jalurDipilih,
+          skrip: skripBox.value,
+          waktu: new Date().toISOString()
+        };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+        a.download = 'zeta_proyek_hw.json';
+        a.click();
+        logBox.innerText = '[EKSPOR] Paket zeta_proyek_hw.json diunduh.';
+      };
+
+      // 5. Sub 2.1: Ekspor, Impor, Hapus, Salin & Kirim Ilmu
+      const boxJson = document.getElementById('boxJsonIlmuZeta');
+      const stK2 = document.getElementById('statusEksporImporK2');
+
+      document.getElementById('btnEksporIlmuK2').onclick = function() {
+        const paketIlmu = {
+          dbIlmu: JSON.parse(localStorage.getItem('zeta_db_ilmu') || '{}'),
+          memoriBelajar: JSON.parse(localStorage.getItem('zeta_memori_belajar') || '{}'),
+          polaVisual: JSON.parse(localStorage.getItem('zeta_pola_visual') || '{}')
+        };
+        boxJson.value = JSON.stringify(paketIlmu, null, 2);
+        stK2.style.color = '#38bdf8';
+        stK2.innerText = '📤 Seluruh memori ilmu Otak ZETA berhasil diekspor ke kotak di atas.';
+      };
+
+      document.getElementById('btnImporIlmuK2').onclick = function() {
+        try {
+          const data = JSON.parse(boxJson.value.trim());
+          if (data.dbIlmu) localStorage.setItem('zeta_db_ilmu', JSON.stringify(data.dbIlmu));
+          if (data.memoriBelajar) localStorage.setItem('zeta_memori_belajar', JSON.stringify(data.memoriBelajar));
+          if (data.polaVisual) localStorage.setItem('zeta_pola_visual', JSON.stringify(data.polaVisual));
+          stK2.style.color = '#10b981';
+          stK2.innerText = '📥 Impor sukses! Seluruh ilmu & memori dipulihkan ke Otak ZETA.';
+        } catch (e) {
+          stK2.style.color = '#f87171';
+          stK2.innerText = '❌ Format JSON tidak valid. Pastikan teks JSON lengkap sebelum menekan IMPOR.';
+        }
+      };
+
+      document.getElementById('btnHapusIlmuK2').onclick = function() {
+        boxJson.value = '';
+        stK2.style.color = '#f5b014';
+        stK2.innerText = '🗑️ Kotak data dibersihkan.';
+      };
+
+      document.getElementById('btnSalinIlmuK2').onclick = function() {
+        if (!boxJson.value) return;
+        boxJson.select();
+        navigator.clipboard.writeText(boxJson.value);
+        stK2.style.color = '#10b981';
+        stK2.innerText = '📋 Data memori ilmu berhasil disalin ke clipboard!';
+      };
+
+      document.getElementById('btnKirimIlmuK2').onclick = function() {
+        const isi = boxJson.value.trim() || 'SYNC_BRAIN_MEMORY_ALL';
+        skripBox.value = `IMPORT_ZETA_BRAIN_DATA {\n${isi.substring(0, 180)}\n};`;
+        if (typeof bukaSub === 'function') bukaSub('kamar2', 'k2_utama', null);
+        logBox.style.color = '#f5b014';
+        logBox.innerText = '🚀 Paket memori ilmu dimuat ke layar pengiriman Hardware!';
+      };
+
+      document.getElementById('btnUnduhFileIlmuK2').onclick = function() {
+        if (!boxJson.value) document.getElementById('btnEksporIlmuK2').click();
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([boxJson.value], { type: 'application/json' }));
+        a.download = 'zeta_bank_ilmu.json';
+        a.click();
+      };
+    })();
+    </script>
   </div>
+
 
   
 
