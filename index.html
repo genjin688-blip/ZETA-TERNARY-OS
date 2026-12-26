@@ -2175,37 +2175,53 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
       const teksVar = document.getElementById('teksVarianQyu');
       let sudutAliran = 0;
 
-      setInterval(function() {
+
+            setInterval(function() {
         if (!cOv) return;
         cOv.clearRect(0, 0, kOv.width, kOv.height);
-        const cx = kOv.width / 2, cy = kOv.height / 2;
+        const cx = kOv.width / 2, cy = kOv.height / 2 + 4;
         const tameng = jenderalData[5].val;
 
-        pulseRadius += isWirelessMode ? 1.8 : 2.5;
-        if (pulseRadius > 90) pulseRadius = 8;
-        sudutAliran += 0.08;
+        pulseRadius += 1.6;
+        if (pulseRadius > 82) pulseRadius = 10;
+        sudutAliran += 0.05;
 
-        cOv.beginPath();
-        cOv.strokeStyle = tameng === -1
-          ? 'rgba(239, 68, 68, 0.75)'
-          : (isWirelessMode ? 'rgba(245, 176, 20, 0.65)' : 'rgba(56, 189, 248, 0.75)');
-        cOv.lineWidth = 2.5;
-        if (isWirelessMode) cOv.setLineDash([6, 4]); else cOv.setLineDash([]);
-        cOv.arc(cx, cy, pulseRadius, 0, Math.PI * 2);
-        cOv.stroke();
-        cOv.setLineDash([]);
-
-        for (let i = 0; i < 6; i++) {
-          const a = sudutAliran + (i * Math.PI / 3);
-          const rad = isWirelessMode ? 42 : 55;
-          const px = cx + rad * Math.cos(a);
-          const py = cy + rad * Math.sin(a);
-          cOv.fillStyle = tameng === -1 ? '#ef4444' : (isWirelessMode ? '#fde047' : '#38bdf8');
+        if (isWirelessMode) {
           cOv.beginPath();
-          cOv.arc(px, py, 3, 0, Math.PI * 2);
-          cOv.fill();
+          cOv.strokeStyle = tameng === -1 ? 'rgba(239,68,68,0.75)' : 'rgba(245,176,20,0.65)';
+          cOv.lineWidth = 2.2;
+          cOv.setLineDash([6, 4]);
+          cOv.arc(cx, cy, pulseRadius, 0, Math.PI * 2);
+          cOv.stroke();
+          cOv.setLineDash([]);
+        } else {
+          const skalaOkta = pulseRadius * 0.85;
+          cOv.beginPath();
+          for (let s = 0; s <= 8; s++) {
+            const ang = (s * Math.PI / 4) + (Math.PI / 8);
+            const ox = cx + skalaOkta * Math.cos(ang);
+            const oy = cy + skalaOkta * Math.sin(ang);
+            if (s === 0) cOv.moveTo(ox, oy); else cOv.lineTo(ox, oy);
+          }
+          cOv.strokeStyle = tameng === -1 ? 'rgba(239,68,68,0.8)' : 'rgba(56,189,248,0.75)';
+          cOv.lineWidth = 2;
+          cOv.stroke();
+
+          const progres = (pulseRadius - 10) / 72;
+          for (let j = 0; j < 8; j++) {
+            const a = (j * Math.PI / 4) + (Math.PI / 8);
+            const rArus = 12 + progres * 62;
+            const px = cx + rArus * Math.cos(a);
+            const py = cy + rArus * Math.sin(a);
+            cOv.fillStyle = tameng === -1 ? '#ef4444' : '#fde047';
+            cOv.beginPath();
+            cOv.arc(px, py, 2.8, 0, Math.PI * 2);
+            cOv.fill();
+          }
         }
       }, 60);
+
+      
 
       document.getElementById('wadahGambarBlueprintQyu').onclick = function() {
         const modal = document.createElement('div');
