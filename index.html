@@ -1308,6 +1308,56 @@
     document.getElementById('infoHasilGambar').innerText = `✅ Visual "${nama}" [${nilaiLogikaGambar}] tersimpan ke Otak ZETA!`;
   }
 
+    // === PEMULIHAN OTOMATIS KANVAS & TOMBOL GAMBAR ZETA ===
+  setTimeout(function() {
+    const k = document.querySelector('#k1_sub2 canvas') || document.getElementById('kanvasZeta');
+    if (!k) return;
+    const c = k.getContext('2d');
+    let aktifCoret = false;
+
+    // Gambar grid kotak-kotak awal agar terlihat kanvas siap
+    c.fillStyle = '#070a10';
+    c.fillRect(0, 0, k.width, k.height);
+    c.strokeStyle = '#1e293b';
+    c.lineWidth = 1;
+    for (let x = 0; x < k.width; x += 20) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, k.height); c.stroke(); }
+    for (let y = 0; y < k.height; y += 20) { c.beginPath(); c.moveTo(0, y); c.lineTo(k.width, y); c.stroke(); }
+
+    function koor(e) {
+      const r = k.getBoundingClientRect();
+      const p = e.touches ? e.touches[0] : e;
+      return {
+        x: (p.clientX - r.left) * (k.width / r.width),
+        y: (p.clientY - r.top) * (k.height / r.height)
+      };
+    }
+
+    k.ontouchstart = k.onmousedown = function(e) {
+      if (e.cancelable) e.preventDefault();
+      aktifCoret = true;
+      const p = koor(e);
+      c.beginPath();
+      c.strokeStyle = (document.getElementById('warnaKuas') || {value:'#f5b014'}).value;
+      c.lineWidth = parseInt((document.getElementById('ukuranKuas') || {value:'4'}).value);
+      c.lineCap = 'round';
+      c.moveTo(p.x, p.y);
+      const st = document.getElementById('statusKanvas');
+      if (st) st.innerText = 'CORETAN AKTIF';
+    };
+
+    k.ontouchmove = k.onmousemove = function(e) {
+      if (!aktifCoret) return;
+      if (e.cancelable) e.preventDefault();
+      const p = koor(e);
+      c.lineTo(p.x, p.y);
+      c.stroke();
+    };
+
+    k.ontouchend = k.onmouseup = function() {
+      aktifCoret = false;
+    };
+  }, 300);
+
 
   
 </script>
