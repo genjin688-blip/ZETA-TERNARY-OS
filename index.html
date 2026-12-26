@@ -437,6 +437,7 @@
             const c = k.getContext('2d');
             let coret = false;
             let riwayat = [];
+            let modeTumpuk = false;
 
             function gambarGrid() {
               c.fillStyle = '#070a10';
@@ -603,7 +604,7 @@ if (rawSkala.includes(':')) {
             document.querySelector('#k1_sub2 button[onclick*="gambarDariPerintahKata"]').onclick = window.gambarDariPerintahKata;
                document.getElementById('ukuranObjekGambar').onchange = window.gambarDariPerintahKata;
             document.getElementById('warnaKuas').onchange = window.gambarDariPerintahKata;
-            let modeTumpuk = false;
+            
             document.getElementById('btnModeTumpuk').onclick = function() {
             
               modeTumpuk = !modeTumpuk;
