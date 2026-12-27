@@ -3596,46 +3596,6 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
   }, 300);
 
 
-  window.bukaKamar = function(idKamar, labelNav) {
-  document.querySelectorAll('.kamar').forEach(el => { el.classList.remove('aktif'); el.style.display = 'none'; });
-  const target = document.getElementById(idKamar);
-  if (target) { target.classList.add('aktif'); target.style.display = 'flex'; }
-  const subLabel = document.getElementById('subJudulHeader') || document.querySelector('.sub-judul');
-  if (subLabel && labelNav) subLabel.innerText = labelNav;
-};
-
-
-  (function() {
-  const cekKamar2 = document.getElementById('kamar2');
-  if (!cekKamar2) {
-    // Jika Kamar 2-6 terperangkap di dalam tag <script> karena salah satu tag belum tertutup,
-    // ambil ulang teks HTML dari sumber dan suntikkan langsung ke dalam container utama!
-    const wadah = document.getElementById('kamar1') ? document.getElementById('kamar1').parentNode : document.body;
-    document.querySelectorAll('script').forEach(sc => {
-      if (sc.textContent.includes('id="kamar2"')) {
-        const idx = sc.textContent.indexOf('<!-- KAMAR 2:');
-        const potonganHtml = sc.textContent.slice(idx !== -1 ? idx : sc.textContent.indexOf('<div id="kamar2"'));
-        const temp = document.createElement('div');
-        temp.innerHTML = potonganHtml;
-        while (temp.firstChild) {
-          wadah.appendChild(temp.firstChild);
-        }
-        // Jalankan ulang semua script di dalam Kamar 2, 3, 4, 5, 6 yang baru dipulihkan
-        wadah.querySelectorAll('#kamar2 script, #kamar3 script, #kamar4 script, #kamar5 script, #kamar6 script').forEach(oldSc => {
-          const newSc = document.createElement('script');
-          newSc.textContent = oldSc.textContent;
-          oldSc.parentNode.replaceChild(newSc, oldSc);
-        });
-      }
-    });
-  }
-})();
-
-setTimeout(function() {
-  const k2 = document.getElementById('kamar2');
-  alert('CEK KAMAR 2: ' + (k2 ? 'ADA (' + k2.innerHTML.length + ' huruf)' : 'HILANG DARI HTML'));
-}, 600);
-
     
   
 </script>
