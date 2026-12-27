@@ -2830,22 +2830,36 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
   let modeTahan = false;
 
   function renderLayar(item) {
-    document.getElementById('halamanUtama').style.display = 'none';
-    document.querySelectorAll('.kamar').forEach(k => k.classList.remove('aktif'));
+    const halUtama = document.getElementById('halamanUtama');
+    if (halUtama) halUtama.style.display = 'none';
+    document.querySelectorAll('.kamar').forEach(k => {
+      k.classList.remove('aktif');
+      k.style.display = 'none';
+    });
 
     if (item.tipe === 'utama') {
-      document.getElementById('halamanUtama').style.display = 'grid';
-      document.getElementById('statusLayar').innerText = item.label;
+      if (halUtama) halUtama.style.display = 'block';
+      const st = document.getElementById('statusLayar');
+      if (st) st.innerText = 'HALAMAN UTAMA • DENAH RUMAH';
     } else if (item.tipe === 'kamar') {
       const elKamar = document.getElementById(item.id);
-      elKamar.classList.add('aktif');
-      document.getElementById('statusLayar').innerText = item.label;
-      if (item.subId) {
-        elKamar.querySelectorAll('.sub-layar').forEach(s => s.classList.remove('aktif'));
-        document.getElementById(item.subId).classList.add('aktif');
+      if (elKamar) {
+        elKamar.classList.add('aktif');
+        elKamar.style.display = 'flex';
+        elKamar.style.flexDirection = 'column';
+        const st = document.getElementById('statusLayar');
+        if (st) st.innerText = item.label;
+        const semuaSub = elKamar.querySelectorAll('.sub-layar');
+        if (semuaSub.length > 0) {
+          semuaSub.forEach(s => { s.classList.remove('aktif'); s.style.display = 'none'; });
+          const targetSub = (item.subId && document.getElementById(item.subId)) || semuaSub[0];
+          targetSub.classList.add('aktif');
+          targetSub.style.display = 'block';
+        }
       }
     }
   }
+
 
   function bukaKamar(idKamar, labelKamar) {
     if (modeTahan) return;
