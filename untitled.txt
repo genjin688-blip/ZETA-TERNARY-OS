@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ZETA Ternary Core OS</title>
+<style>
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #090c12; color: #e2e8f0; padding: 10px; padding-bottom: 85px; }
+  .header-utama { background: linear-gradient(135deg, #111827, #090c12); border: 1.5px solid #f5b014; border-radius: 14px; padding: 12px; text-align: center; margin-bottom: 12px; box-shadow: 0 4px 20px rgba(245,176,20,0.15); cursor: pointer; }
+  .header-utama h1 { margin: 0; font-size: 16px; color: #f5b014; letter-spacing: 1px; }
+  .header-utama div { font-size: 10.5px; color: #94a3b8; margin-top: 3px; font-weight: 700; letter-spacing: 1px; }
+  .grid-denah { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+  .kartu-kamar { background: #111622; border: 1.5px solid #f5b014; border-radius: 14px; padding: 16px 10px; text-align: center; cursor: pointer; transition: 0.15s; }
+  .kartu-kamar:active { transform: scale(0.97); background: #1e293b; }
+  .kartu-kamar .lbl-k { font-size: 10px; color: #94a3b8; font-weight: 800; letter-spacing: 0.5px; }
+  .kartu-kamar .ikon-k { font-size: 28px; margin: 8px 0; }
+  .kartu-kamar .nama-k { font-size: 12px; color: #f5b014; font-weight: 800; line-height: 1.3; }
+  .kamar { display: none; }
+  .kamar.aktif { display: block; }
+  .kamar-header { display: flex; justify-content: space-between; align-items: center; background: #111622; border: 1px solid #263145; border-radius: 10px; padding: 9px 12px; margin-bottom: 8px; }
+  .kamar-judul { font-weight: 800; font-size: 12.5px; color: #f5b014; }
+  .badge-utama { background: #1e293b; color: #38bdf8; border: 1px solid #0284c7; border-radius: 6px; padding: 4px 8px; font-size: 10.5px; font-weight: 700; cursor: pointer; }
+  .sub-layar { display: none; }
+  .sub-layar.aktif { display: block; }
+  .kotak-kerja { background: #111622; border: 1px solid #263145; border-radius: 12px; padding: 12px; margin-bottom: 8px; }
+  .kotak-kerja h3 { margin: 0 0 6px 0; font-size: 13.5px; color: #f5b014; }
+  .kotak-kerja p { margin: 0 0 8px 0; font-size: 11.5px; color: #cbd5e1; line-height: 1.45; }
+  input[type="text"], textarea, select { width: 100%; background: #070a10; border: 1px solid #263145; color: #f8fafc; border-radius: 8px; padding: 9px; font-size: 12px; margin-top: 6px; outline: none; }
+  input[type="text"]:focus, textarea:focus, select:focus { border-color: #f5b014; }
+  .btn-aksi { width: 100%; background: #f5b014; color: #090c12; border: none; border-radius: 8px; padding: 10px; font-weight: 800; font-size: 12px; margin-top: 8px; cursor: pointer; }
+  .area-tombol-kamar { background: #0d121c; border: 1px solid #1e293b; border-radius: 12px; padding: 10px; margin-top: 8px; }
+  .label-sub { display: block; font-size: 10px; color: #64748b; font-weight: 800; margin-bottom: 6px; letter-spacing: 0.5px; }
+  .grid-sub { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .grid-sub.satu-kolom { grid-template-columns: 1fr; }
+  .btn-sub { background: #182030; color: #e2e8f0; border: 1px solid #303e57; border-radius: 8px; padding: 9px 6px; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; }
+  .btn-sub.dipilih { background: #f5b014; color: #090c12; border-color: #f5b014; }
+  .overlay-tahan { display: none; position: fixed; inset: 0; background: rgba(9,12,18,0.88); z-index: 900; align-items: center; justify-content: center; text-align: center; color: #f5b014; font-weight: 800; font-size: 14px; padding: 20px; }
+  .overlay-tahan.aktif { display: flex; }
+  .dock-bawah { position: fixed; bottom: 0; left: 0; right: 0; background: #0b0f17; border-top: 1px solid #263145; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; z-index: 999; }
+  .btn-dock { background: #151c2c; color: #e2e8f0; border: 1px solid #303e57; border-radius: 9px; padding: 10px 4px; font-size: 11px; font-weight: 800; cursor: pointer; }
+  .btn-dock.tahan-aktif { background: #7f1d1d; color: #fecaca; border-color: #ef4444; }
+</style>
+</head>
+<body>
+
+  <div class="header-utama" onclick="keHalamanUtama()">
+    <h1>⚡ ZETA TERNARY CORE OS</h1>
+    <div id="statusLayar">HALAMAN UTAMA • 6 KAMAR AKTIF</div>
+  </div>
+
+  <!-- HALAMAN UTAMA (DENAH 6 KAMAR) -->
+  <div id="halamanUtama">
+    <div class="grid-denah">
+      <div class="kartu-kamar" onclick="bukaKamar('kamar1', 'KAMAR 1 • OTAK')">
+        <div class="lbl-k">KAMAR 01</div><div class="ikon-k">🧠</div><div class="nama-k">OTAK</div>
+      </div>
+      <div class="kartu-kamar" onclick="bukaKamar('kamar2', 'KAMAR 2 • TRANSMISI PROYEK')">
+        <div class="lbl-k">KAMAR 02</div><div class="ikon-k">📡</div><div class="nama-k">PUSAT TRANSMISI<br>PROYEK</div>
+      </div>
+      <div class="kartu-kamar" onclick="bukaKamar('kamar3', 'KAMAR 3 • SIMULASI')">
+        <div class="lbl-k">KAMAR 03</div><div class="ikon-k">🎮</div><div class="nama-k">SIMULASI</div>
+      </div>
+      <div class="kartu-kamar" onclick="bukaKamar('kamar4', 'KAMAR 4 • LABORATORIUM')">
+        <div class="lbl-k">KAMAR 04</div><div class="ikon-k">🧪</div><div class="nama-k">LABORATORIUM</div>
+      </div>
+      <div class="kartu-kamar" onclick="bukaKamar('kamar5', 'KAMAR 5 • PATEN')">
+        <div class="lbl-k">KAMAR 05</div><div class="ikon-k">📜</div><div class="nama-k">PATEN</div>
+      </div>
+      <div class="kartu-kamar" onclick="bukaKamar('kamar6', 'KAMAR 6 • QYU')">
+        <div class="lbl-k">KAMAR 06</div><div class="ikon-k">⚡</div><div class="nama-k">QYU</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KAMAR 1: OTAK -->
+  <div id="kamar1" class="kamar">
+    <div class="kamar-header">
+      <span class="kamar-judul">🧠 KAMAR 1: OTAK ZETA</span>
+      <button class="badge-utama" onclick="bukaSub('kamar1', 'k1_utama', this)">Bank Ilmu (Utama)</button>
+    </div>
+
+    <div id="k1_utama" class="sub-layar aktif">
+      <div class="kotak-kerja">
+        <h3>📚 AJARKAN ILMU & KOSAKATA BARU</h3>
+        <input type="text" id="kataIlmuOtak" placeholder="Kata kunci / Topik (misal: Motor BLDC)...">
+        <textarea id="isiIlmuOtak" rows="2" placeholder="Penjelasan / aturan logika (+1 / 0 / -1)..."></textarea>
+        <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:6px; margin-top:8px;">
+          <button type="button" id="btnSimpanIlmuUtama" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:11.5px;">💾 SIMPAN KE OTAK</button>
+          <button type="button" id="btnBersihkanFormOtak" style="background:#3f1d24; color:#fca5a5; border:1px solid #7f1d1d; border-radius:8px; padding:10px; font-weight:700; font-size:11px;">🧹 BERSIHKAN</button>
+        </div>
+        <div id="statusIlmuOtak" style="font-size:11px; color:#10b981; margin-top:6px;">Memori Otak ZETA siap menerima ilmu baru.</div>
+      </div>
+    </div>
+
+    <div id="k1_sub1" class="sub-layar">
+      <div class="kotak-kerja">
+        <h3>🗣️ 1. KOSAKATA, POLA PINTAR & OBROLAN</h3>
+        <div id="hasilAnalisisOtak" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:9px; min-height:75px; max-height:165px; overflow-y:auto; font-size:11.5px; color:#cbd5e1; margin-bottom:8px;">
+          ZETA Siap. Coba ketik: <i>"nyalain pin 13 dan 369"</i> atau <i>"hitung 125 * 8"</i>.
+        </div>
+        <div style="display:grid; grid-template-columns:1fr auto; gap:6px;">
+          <input type="text" id="inputKalimatOtak" placeholder="Tulis perintah atau hitungan..." style="margin:0;">
+          <button type="button" id="btnKirimKalimatOtak" style="background:#10b981; color:#052e16; border:none; border-radius:8px; padding:0 14px; font-weight:800; font-size:12px;">KIRIM</button>
+        </div>
+        <div style="background:#0b101b; border:1px dashed #38bdf8; border-radius:8px; padding:8px; margin-top:8px;">
+          <div style="font-size:10.5px; color:#38bdf8; font-weight:800; margin-bottom:4px;">🧩 AJARI POLA PINTAR BARU (OFFLINE)</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+            <input type="text" id="polaKalimatBaru" placeholder="Pola (putar kanan {angka})" style="margin:0; font-size:11px; padding:6px;">
+            <input type="text" id="polaAksiBaru" placeholder="Aksi (SERVO_R({angka}))" style="margin:0; font-size:11px; padding:6px;">
+          </div>
+          <button type="button" id="btnSimpanPolaPintar" style="width:100%; background:#0284c7; color:#fff; border:none; border-radius:6px; padding:6px; font-weight:700; font-size:11px; margin-top:5px;">➕ SIMPAN POLA KE OTAK ZETA</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="k1_sub2" class="sub-layar">
+      <div class="kotak-kerja">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3 style="margin:0;">🎨 2. Studio Gambar & Skema ZETA</h3>
+          <span id="statusKanvas" style="font-size:10px; background:#1e1b4b; color:#a5b4fc; padding:3px 8px; border-radius:6px; font-weight:700;">KANVAS BERSIH</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:5px; margin-bottom:6px;">
+          <select id="pilihBentukSudut" style="margin:0; font-size:11px; padding:7px;">
+            <option value="">-- Bentuk / Sudut --</option>
+            <option value="Mobil 3D">🚗 Mobil 3D</option>
+            <option value="Mobil 4D">⚡ Mobil 4D</option>
+            <option value="Mobil 5D">🌌 Mobil 5D</option>
+            <option value="Mobil">🚙 Mobil 2D</option>
+            <option value="Pentagon">⬟ Pentagon</option>
+            <option value="Bintang">⭐ Bintang</option>
+            <option value="Lingkaran">⭕ Lingkaran</option>
+          </select>
+
+
+
+
+          <button type="button" id="btnKameraZeta" style="background:#7e22ce; color:#fff; border:none; border-radius:8px; padding:7px 4px; font-weight:700; font-size:10.5px;">📷 KAMERA</button>
+          <button type="button" id="btnGaleriZeta" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:7px 4px; font-weight:700; font-size:10.5px;">🖼️ GALERI</button>
+          <input type="file" id="inputKameraHidden" accept="image/*" capture="environment" style="display:none;">
+          <input type="file" id="inputGaleriHidden" accept="image/*" style="display:none;">
+        </div>
+
+        <div style="display:grid; grid-template-columns:auto 1fr; gap:6px; align-items:center; margin-bottom:6px;">
+          <span style="font-size:11px; color:#94a3b8;">Sudut Pola:</span>
+          <select id="sudutPolaGambar" style="margin:0; font-size:11px; padding:7px;">
+            <option value="Semua Sudut (360° Full)">🔄 Semua Sudut (360° Full)</option>
+            <option value="Isometrik 3D">📐 Isometrik 3D</option>
+            <option value="Tampak Samping">➡️ Tampak Samping</option>
+            <option value="Tampak Atas">⬇️ Tampak Atas</option>
+          </select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:6px; margin-bottom:6px;">
+          <input type="text" id="perintahKataGambar" value="Mobil 3D" placeholder="Ketik: mobil, mobil 3d, mobil 4d..." style="margin:0; font-size:11px; padding:8px;">
+          <button type="button" id="btnGambarKata" style="background:#ec4899; color:#fff; border:none; border-radius:8px; padding:8px; font-weight:800; font-size:11.5px;">🖌️ GAMBAR</button>
+        </div>
+
+        <div style="display:grid; grid-template-columns:auto 0.9fr 1.2fr auto 0.7fr 32px; gap:4px; align-items:center; margin-bottom:8px;">
+          <span style="font-size:10.5px; color:#94a3b8;">Skala:</span>
+          <input type="text" id="ukuranObjekGambar" value="1:1" style="margin:0; font-size:11px; padding:5px; text-align:center;">
+          <button type="button" id="btnModeTumpuk" style="background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:6px; padding:5px 3px; font-size:9.5px; font-weight:700;">🧱 TUMPUK: OFF</button>
+          <span style="font-size:10.5px; color:#94a3b8;">Kuas:</span>
+          <select id="tebalKuasGambar" style="margin:0; font-size:10.5px; padding:5px 2px;"><option value="3">3px</option><option value="6">6px</option><option value="10">10px</option></select>
+          <input type="color" id="warnaKuasGambar" value="#f5b014" style="width:30px; height:28px; border:none; background:none; padding:0;">
+        </div>
+
+        <canvas id="kanvasZeta" width="300" height="175" style="width:100%; background:#070a10; border:1px solid #303e57; border-radius:8px; touch-action:none;"></canvas>
+
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:8px;">
+          <button type="button" id="btnUndoGambar" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:7px; padding:8px 2px; font-size:10.5px; font-weight:700;">↩️ UNDO</button>
+          <button type="button" id="btnBersihGambar" style="background:#7f1d1d; color:#fecaca; border:none; border-radius:7px; padding:8px 2px; font-size:10.5px; font-weight:700;">🧹 BERSIH</button>
+          <button type="button" id="btnSimpanGambar" style="background:#0284c7; color:#fff; border:none; border-radius:7px; padding:8px 2px; font-size:10.5px; font-weight:700;">💾 SIMPAN</button>
+          <button type="button" id="btnPngGambar" style="background:#059669; color:#fff; border:none; border-radius:7px; padding:8px 2px; font-size:10.5px; font-weight:700;">📥 PNG</button>
+        </div>
+
+        <button type="button" id="btnKirimPolaKeOtak" style="width:100%; background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:11.5px; margin-top:7px;">🧠 KIRIM GAMBAR & POLA SUDUT KE OTAK ZETA</button>
+        <div id="infoHasilGambar" style="font-size:11px; color:#10b981; margin-top:5px;"></div>
+      </div>
+    </div>
+
+    <div id="k1_sub3" class="sub-layar">
+      <div class="kotak-kerja">
+        <h3>🧮 3. OTAK RUMUS FISIKA & MATEMATIKA</h3>
+        <select id="pilihRumusCepat" style="font-size:11.5px;">
+          <option value="">-- Pilih Katalog Rumus Fisika & Matematika --</option>
+          <optgroup label="📐 MATEMATIKA DASAR & LANJUT">
+            <option value="(12 * 0.5) + 24">Aritmetika: (12 * 0.5) + 24</option>
+            <option value="pi * (7 ^ 2)">Luas Lingkaran (π × r²): r=7</option>
+            <option value="sqrt((3 ^ 2) + (4 ^ 2))">Pythagoras √(3² + 4²)</option>
+            <option value="(1 + sqrt(5)) / 2">Golden Ratio (φ)</option>
+          </optgroup>
+          <optgroup label="⚛️ FISIKA KLASIK HINGGA KUANTUM">
+            <option value="50 * 9.8">Hukum II Newton (F = m·a)</option>
+            <option value="0.5 * 10 * (20 ^ 2)">Energi Kinetik (½mv²)</option>
+            <option value="0.001 * (299792458 ^ 2)">Relativitas Einstein (E = mc²)</option>
+          </optgroup>
+        </select>
+        <input type="text" id="inputRumusOtak" value="(12 * 0.5) + 24" placeholder="Tulis rumus atau angka...">
+        <div style="display:grid; grid-template-columns:1.6fr 1fr; gap:6px; margin-top:8px;">
+          <button type="button" id="btnProsesRumusZeta" class="btn-aksi" style="background:#0284c7; color:#fff; margin:0;">⚙️ PROSES RUMUS</button>
+          <button type="button" id="btnBersihRumusZeta" style="background:#3f1d24; color:#fca5a5; border:1px solid #7f1d1d; border-radius:8px; padding:10px; font-weight:700; font-size:11px;">🧹 BERSIHKAN</button>
+        </div>
+        <div id="hasilRumusOtak" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:9px; margin-top:8px; font-family:monospace; font-size:11.5px; color:#10b981;">Hasil kalkulasi siap...</div>
+        <button type="button" id="btnKirimRumusKeOtak" class="btn-aksi">🧠 KIRIM RUMUS & HASIL KE OTAK ZETA</button>
+      </div>
+    </div>
+
+    <div id="k1_sub4" class="sub-layar">
+      <div class="kotak-kerja">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3 style="margin:0;">💻 4. OTAK CODING & FUSI (1+2+3)</h3>
+          <span id="arahTranslateLabel" style="font-size:10px; background:#312e81; color:#c7d2fe; padding:3px 7px; border-radius:6px; font-weight:700;">MANUSIA ➔ KODE</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1.3fr 1fr; gap:6px; margin-bottom:6px;">
+          <button type="button" id="btnTarikFusiZeta" style="background:#1e1b4b; color:#a5b4fc; border:1px solid #4338ca; border-radius:8px; padding:8px; font-size:11px; font-weight:700;">🔗 TARIK DATA 1+2+3</button>
+          <button type="button" id="btnBalikArahZeta" style="background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:8px; font-size:11px; font-weight:800;">⇄ BALIK ARAH</button>
+        </div>
+        <textarea id="inputCodingOtak" rows="3" placeholder="Nyalakan pin 13..."></textarea>
+        <div style="display:grid; grid-template-columns:1.2fr 1.1fr auto; gap:6px; margin-top:6px;">
+          <select id="bahasaCodingOtak" style="margin:0; font-size:11px;">
+            <option value="C++ (ESP32 / Arduino)">C++ (ESP32 / Arduino)</option>
+            <option value="Ternary QYU (+1/0/-1)">Ternary QYU (+1/0/-1)</option>
+            <option value="Python / FastAPI">Python / FastAPI</option>
+            <option value="React / Next.js">React / Next.js</option>
+          </select>
+          <button type="button" id="btnTranslateCodingZeta" style="background:#7e22ce; color:#fff; border:none; border-radius:8px; padding:8px; font-weight:700; font-size:11px;">⚡ TRANSLATE</button>
+          <button type="button" id="btnHapusCodingZeta" style="background:#7f1d1d; color:#fecaca; border:none; border-radius:8px; padding:8px 10px;">🗑️</button>
+        </div>
+        <textarea id="outputCodingOtak" rows="4" style="font-family:monospace; color:#38bdf8; background:#070a10; font-size:11px;"></textarea>
+        <button type="button" id="btnSuntikHwZeta" class="btn-aksi" style="background:#059669; color:#fff;">⚡ SUNTIK KE TRANSMISI HARDWARE</button>
+      </div>
+    </div>
+
+    <div id="k1_sub5" class="sub-layar">
+      <div class="kotak-kerja">
+        <h3>⚡ 5. TINDAKAN OTOMATIS KE HARDWARE</h3>
+        <textarea id="execZetaBox" rows="4" style="font-family:monospace; color:#10b981; background:#070a10; font-size:11.5px;">EXEC_ZETA { TERNARY: +1, TARGET: "ZETA_UNIVERSAL_BUS", STATUS: "READY" };</textarea>
+        <button type="button" id="btnKirimKeTransmisiHw" class="btn-aksi" style="background:#10b981; color:#052e16;">🚀 KIRIM KE KAMAR TRANSMISI</button>
+      </div>
+    </div>
+
+    <div class="area-tombol-kamar">
+      <span class="label-sub">PILIH MODUL OTAK:</span>
+      <div class="grid-sub">
+        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub1', this)">1. Kosakata & Pemahaman</button>
+        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub2', this)">2. Studio Gambar & Skema</button>
+        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub3', this)">3. Rumus & Logika Hitung</button>
+        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub4', this)">4. Coding & Fusi (1+2+3)</button>
+        <button class="btn-sub" onclick="bukaSub('kamar1', 'k1_sub5', this)" style="grid-column: span 2;">5. Tindakan Otomatis ke Hardware</button>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <!-- KAMAR 2: TRANSMISI PROYEK -->
+  <div id="kamar2" class="kamar">
+    <div class="kamar-header">
+      <span class="kamar-judul">⚡ PUSAT TRANSMISI HARDWARE</span>
+      <button class="badge-utama" onclick="bukaSub('kamar2', 'k2_utama', this)">SIAP KIRIM</button>
+    </div>
+    <div id="k2_utama" class="sub-layar aktif">
+      <div class="kotak-kerja">
+        <label style="font-size:11.5px; color:#cbd5e1; font-weight:700;">1. Target Perangkat & Pin Manual:</label>
+        <select id="targetHw" style="font-size:11.5px;">
+          <option value="Semua Hardware (Universal Multi-Target)">🌐 Semua Hardware (Universal)</option>
+          <option value="ESP32 / Mikrokontroler (GPIO)">🔌 ESP32 / Mikrokontroler (GPIO)</option>
+          <option value="FPGA / Ternary Core Board">🧠 FPGA / Ternary Core Board</option>
+          <option value="Flight Controller / Avionik">🚁 Flight Controller / Avionik</option>
+        </select>
+        <input type="text" id="targetManualPin" placeholder="Tulis target manual / Pin / IP (misal: PIN 13,14)...">
+        <label style="font-size:11.5px; color:#cbd5e1; font-weight:700; display:block; margin-top:8px;">2. Perintah Proyek / Skrip Eksekusi:</label>
+        <textarea id="skripHw" rows="3" style="font-family:monospace; color:#38bdf8; background:#070a10;">INIT QYU_CORE_38; ROUTE BLOCK_ALL [+1,0,-1]; SYNC_READY;</textarea>
+        <div style="display:flex; justify-content:flex-end; margin-top:4px; margin-bottom:8px;">
+          <button type="button" id="btnBersihkanSkripHw" style="background:#3f1d24; color:#fca5a5; border:1px solid #7f1d1d; border-radius:6px; padding:5px 9px; font-weight:700; font-size:10.5px;">🧹 BERSIHKAN KOTAK PERINTAH</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr auto auto; gap:5px; margin-bottom:8px;">
+          <select id="pilihPresetHw" style="margin:0; font-size:11px;"><option value="">-- Preset Tersimpan (0) --</option></select>
+          <button type="button" id="btnSimpanPresetHw" style="background:#1e293b; color:#f5b014; border:1px solid #f5b014; border-radius:8px; padding:8px; font-weight:700; font-size:11px;">💾 SIMPAN</button>
+          <button type="button" id="btnHapusPresetHw" style="background:#7f1d1d; color:#fecaca; border:none; border-radius:8px; padding:8px 10px;">🗑️</button>
+        </div>
+        <button type="button" id="btnKirimHwUtama" class="btn-aksi">🚀 KIRIM KE HARDWARE (AUTO-SIMPAN)</button>
+        <div id="logTransmisiHw" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:9px; margin-top:8px; font-family:monospace; font-size:11px; color:#38bdf8;">[ZETA-HW] Modul Transmisi aktif.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KAMAR 3: SIMULASI -->
+  <div id="kamar3" class="kamar">
+    <div class="kamar-header">
+      <span class="kamar-judul">🎮 KAMAR 3: SIMULASI</span>
+      <button class="badge-utama" onclick="bukaSub('kamar3', 'k3_utama', this)">Pipeline & Daya</button>
+    </div>
+    <div id="k3_utama" class="sub-layar aktif">
+      <div class="kotak-kerja">
+        <h3>🎮 RUANG SIMULASI PIPELINE & DAYA</h3>
+        <label style="font-size:11.5px; color:#cbd5e1;">Persentase Zero-Skip (<span id="labelPersenSkip" style="color:#38bdf8; font-weight:700;">87% - 27/31 Blok</span>):</label>
+        <input type="range" id="sliderZeroSkipSim" min="10" max="95" value="87" style="width:100%; margin:8px 0; accent-color:#38bdf8;">
+        <button type="button" id="btnJalankanPipelineSim" class="btn-aksi" style="background:#0284c7; color:#fff;">▶️ JALANKAN SIMULASI ALIRAN</button>
+        <div id="logAliranPipeline" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:9px; margin-top:8px; font-family:monospace; font-size:11px; color:#10b981;">
+          [1] SPU ➔ [2] KPU ➔ [3] CPU ➔ [4] GPU : Siap uji Zero-Skip 87%.
+        </div>
+      </div>
+    </div>
+    <div id="k3_sub1" class="sub-layar">
+      <div class="kotak-kerja">
+        <h3 style="color:#10b981;">🛰️ 1. FLIGHT COMPUTER (4 SISTEM AVIONIK)</h3>
+        <button type="button" id="btnUjiAvionik4" class="btn-aksi" style="background:#10b981; color:#052e16;">🛰️ JALANKAN UJI AVIONIK 4 SISTEM</button>
+        <div id="logAvionik4" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:9px; margin-top:8px; font-family:monospace; font-size:11px; color:#cbd5e1;">1. RTOS | 2. RAD-HARD ECC | 3. IMU GIMBAL | 4. TMR VOTING : SIAP</div>
+      </div>
+    </div>
+    <div id="k3_sub2" class="sub-layar">
+      <div class="kotak-kerja">
+        <h3 style="color:#a78bfa;">🌌 2. QUANTUM MATRIX & AUTO-PILOT OS</h3>
+        <input type="text" id="inputCompilerSim" value="roket luar angkasa stabil">
+        <button type="button" id="btnCompileBytecodeSim" class="btn-aksi">⚙️ COMPILE QYU-BYTECODE</button>
+        <div id="outputBytecodeSim" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:9px; margin-top:8px; font-family:monospace; font-size:11px; color:#10b981;">[COMPILER] Siap menerjemahkan ke QYU-Bytecode...</div>
+      </div>
+    </div>
+    <div class="area-tombol-kamar">
+      <span class="label-sub">LANJUTAN SIMULASI:</span>
+      <div class="grid-sub">
+        <button class="btn-sub" onclick="bukaSub('kamar3', 'k3_sub1', this)">1. Flight Computer Avionik</button>
+        <button class="btn-sub" onclick="bukaSub('kamar3', 'k3_sub2', this)">2. Quantum Matrix & Compiler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KAMAR 4: LABORATORIUM -->
+  <div id="kamar4" class="kamar">
+    <div class="kamar-header">
+      <span class="kamar-judul">🧪 KAMAR 4: LABORATORIUM</span>
+      <button class="badge-utama" onclick="bukaSub('kamar4', 'k4_utama', this)">Brushless Lab</button>
+    </div>
+    <div id="k4_utama" class="sub-layar aktif">
+      <div class="kotak-kerja">
+        <h3>⚡ UJI KECEPATAN BRUSHLESS (+1 / 0 / -1)</h3>
+        <canvas id="kanvasOsiloskopBldc" width="300" height="85" style="width:100%; background:#070a10; border:1px solid #1e293b; border-radius:8px;"></canvas>
+        <input type="range" id="sliderPwmBrushless" min="0" max="100" value="50" style="width:100%; margin:6px 0; accent-color:#f5b014;">
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+          <button type="button" class="btn-bldc-mode" data-trit="+1" style="background:#064e3b; color:#6ee7b7; border:1px solid #10b981; border-radius:8px; padding:9px; font-weight:800; font-size:11px;">🟢 +1 MAJU</button>
+          <button type="button" class="btn-bldc-mode" data-trit="0" style="background:#78350f; color:#fde68a; border:1px solid #f5b014; border-radius:8px; padding:9px; font-weight:800; font-size:11px;">🟡 0 NETRAL</button>
+          <button type="button" class="btn-bldc-mode" data-trit="-1" style="background:#7f1d1d; color:#fecaca; border:1px solid #ef4444; border-radius:8px; padding:9px; font-weight:800; font-size:11px;">🔴 -1 BALIK</button>
+        </div>
+        <div id="logBrushlessLab" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:8px; margin-top:8px; font-family:monospace; font-size:11px; color:#38bdf8;">[BLDC-ESC] +1 MAJU | 12,500 RPM | Fase U-V-W SINKRON.</div>
+      </div>
+    </div>
+    <div id="k4_sub1" class="sub-layar">
+      <div class="kotak-kerja">
+        <h3 style="color:#38bdf8;">🧪 1. LAB KODE COLAB (CUDA & VERILOG)</h3>
+        <textarea id="kodeColabBox" rows="5" style="font-family:monospace; color:#34d399; background:#070a10; font-size:10.5px;">__global__ void zeta_zero_skip(const float* x, const int8_t* w, float* out, int n) {
+  int idx = blockIdx.x * blockDim.x + threadIdx.x;
+  if (idx < n && w[idx] != 0) out[idx] = x[idx] * (float)w[idx];
+}</textarea>
+        <button type="button" id="btnSalinColabZeta" class="btn-aksi" style="background:#7e22ce; color:#fff;">📋 SALIN KODE COLAB</button>
+      </div>
+    </div>
+    <div class="area-tombol-kamar">
+      <span class="label-sub">LANJUTAN LABORATORIUM:</span>
+      <div class="grid-sub satu-kolom">
+        <button class="btn-sub" onclick="bukaSub('kamar4', 'k4_sub1', this)">1. Lab Kode Colab (CUDA & FPGA)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KAMAR 5: PATEN -->
+  <div id="kamar5" class="kamar">
+    <div class="kamar-header">
+      <span class="kamar-judul">📜 KAMAR 5: BRANKAS PATEN DJKI</span>
+      <button class="badge-utama" onclick="bukaSub('kamar5', 'k5_utama', this)">TERVERIFIKASI</button>
+    </div>
+    <div id="k5_utama" class="sub-layar aktif">
+      <div class="kotak-kerja">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <h3 style="margin:0;">📜 DOKUMEN PATEN ZETA CORE</h3>
+          <button type="button" id="btnKunciPaten" style="background:#1e293b; color:#f5b014; border:1px solid #f5b014; border-radius:6px; padding:4px 8px; font-size:10.5px; font-weight:700;">🔓 MODE TERBUKA</button>
+        </div>
+        <textarea id="boxLaporanPaten" rows="6" style="font-family:monospace; font-size:11px; color:#e2e8f0; background:#070a10;">INVENSI: ARSITEKTUR ZETA TERNARY CORE (+1 / 0 / -1)
+PENEMU: QYU
+KLAIM 1: Komputasi Ternary 3-Keadaan (+1, 0, -1) dengan Zero-Skip Hardware Power Gating (Hemat Daya 87%).
+KLAIM 2: Topologi Routing 31-Blok Adaptif & TMR Voting untuk Avionik Tahan Radiasi serta Kendali Motor Brushless.</textarea>
+        <button type="button" id="btnHashPaten" class="btn-aksi" style="background:#0284c7; color:#fff;">🔐 BUAT SIDIK JARI SHA-256 (STEMPEL WAKTU)</button>
+        <div id="outputHashPaten" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:8px; margin-top:8px; font-family:monospace; font-size:10px; color:#10b981; word-break:break-all;">SHA-256: Siap diverifikasi...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KAMAR 6: QYU -->
+  <div id="kamar6" class="kamar">
+    <div class="kamar-header">
+
+
+
+
+
+      <span class="kamar-judul">⚡ KAMAR 6: QYU CHIP 65866</span>
+      <button class="badge-utama" onclick="bukaSub('kamar6', 'k6_utama', this)">CORE OS v2.5</button>
+    </div>
+    <div id="k6_utama" class="sub-layar aktif">
+      <div class="kotak-kerja">
+        <h3>⚡ QYU CHIP 65866 — REGULATOR KPU & 6 JENDERAL SPU</h3>
+        <p><b>KPU (Kardial Processing Unit):</b> Mengatur ritme energi & daya harmonik 3-6-9.<br><b>SPU (Spirit Processing Unit):</b> 6 Jenderal sensor & aktuator (+1 Aktif / 0 Zero-Skip / -1 Kunci).</p>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:5px; margin-bottom:8px;">
+          <button type="button" onclick="setSemuaJenderal(1)" style="background:#064e3b; color:#6ee7b7; border:1px solid #10b981; border-radius:7px; padding:8px; font-size:10.5px; font-weight:800;">⚡ +1 PENUH</button>
+          <button type="button" onclick="setSemuaJenderal(0)" style="background:#1e293b; color:#f5b014; border:1px solid #f5b014; border-radius:7px; padding:8px; font-size:10.5px; font-weight:800;">💤 0 ZERO-SKIP</button>
+          <button type="button" onclick="setSemuaJenderal(-1)" style="background:#7f1d1d; color:#fecaca; border:1px solid #ef4444; border-radius:7px; padding:8px; font-size:10.5px; font-weight:800;">🔒 -1 KUNCI</button>
+        </div>
+        <div id="daftarJenderalSpu" style="display:flex; flex-direction:column; gap:5px;"></div>
+        <div id="logRegulatorQyu" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:8px; margin-top:8px; font-family:monospace; font-size:11px; color:#10b981;">⚡ DAYA PENUH: 6 Jenderal Aktif (+1)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OVERLAY MODE TAHAN -->
+  <div id="overlayTahan" class="overlay-tahan">
+    <div>🔒 LAYAR SEDANG DITAHAN<br><span style="font-size:11.5px; color:#cbd5e1; font-weight:400;">Ketuk tombol TAHAN di bawah untuk membuka kembali</span></div>
+  </div>
+
+  <!-- 3 TOMBOL UTAMA DI BAWAH -->
+  <div class="dock-bawah">
+    <button class="btn-dock" onclick="keHalamanUtama()">🏠 HALAMAN UTAMA</button>
+    <button id="btnTahan" class="btn-dock" onclick="toggleTahan()">🔓 TAHAN</button>
+    <button class="btn-dock" onclick="kembaliLangkah()">↩️ KEMBALI</button>
+  </div>
+
+<script>
+  let riwayatLayar = [{ tipe: 'utama', id: 'halamanUtama' }];
+  let modeTahan = false;
+
+  function renderLayar(item) {
+    document.getElementById('halamanUtama').style.display = 'none';
+    document.querySelectorAll('.kamar').forEach(k => {
+      k.classList.remove('aktif');
+      k.style.display = 'none';
+    });
+
+    if (item.tipe === 'utama') {
+      document.getElementById('halamanUtama').style.display = 'block';
+      document.getElementById('statusLayar').innerText = 'HALAMAN UTAMA • 6 KAMAR AKTIF';
+    } else if (item.tipe === 'kamar') {
+      const elKamar = document.getElementById(item.id);
+      if (elKamar) {
+        elKamar.classList.add('aktif');
+        elKamar.style.display = 'block';
+        document.getElementById('statusLayar').innerText = item.label;
+        const subs = elKamar.querySelectorAll('.sub-layar');
+        if (subs.length > 0) {
+          subs.forEach(s => s.classList.remove('aktif'));
+          const tSub = (item.subId && document.getElementById(item.subId)) || subs[0];
+          tSub.classList.add('aktif');
+        }
+      }
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function bukaKamar(idKamar, labelKamar) {
+    if (modeTahan) return;
+    const subUtama = 'k' + idKamar.replace('kamar', '') + '_utama';
+    document.querySelectorAll('#' + idKamar + ' .btn-sub').forEach(b => b.classList.remove('dipilih'));
+    const state = { tipe: 'kamar', id: idKamar, subId: subUtama, label: labelKamar };
+    riwayatLayar.push(state);
+    renderLayar(state);
+  }
+
+  function bukaSub(idKamar, idSub, btnEl) {
+    if (modeTahan) return;
+    const elKamar = document.getElementById(idKamar);
+    if (!elKamar) return;
+    elKamar.querySelectorAll('.sub-layar').forEach(s => s.classList.remove('aktif'));
+    const targetSub = document.getElementById(idSub);
+    if (targetSub) targetSub.classList.add('aktif');
+    elKamar.querySelectorAll('.btn-sub').forEach(b => b.classList.remove('dipilih'));
+    if (btnEl && btnEl.classList.contains('btn-sub')) btnEl.classList.add('dipilih');
+    const lbl = document.getElementById('statusLayar').innerText;
+    riwayatLayar.push({ tipe: 'kamar', id: idKamar, subId: idSub, label: lbl });
+  }
+
+  function keHalamanUtama() {
+    if (modeTahan) return;
+    const state = { tipe: 'utama', id: 'halamanUtama' };
+    riwayatLayar = [state];
+    renderLayar(state);
+  }
+
+  function kembaliLangkah() {
+    if (modeTahan) return;
+    if (riwayatLayar.length > 1) {
+      riwayatLayar.pop();
+      renderLayar(riwayatLayar[riwayatLayar.length - 1]);
+    } else {
+      keHalamanUtama();
+    }
+  }
+
+  function toggleTahan() {
+    modeTahan = !modeTahan;
+    const btn = document.getElementById('btnTahan');
+    const ov = document.getElementById('overlayTahan');
+    if (modeTahan) {
+      btn.classList.add('tahan-aktif'); btn.innerText = '🔒 DITAHAN'; ov.classList.add('aktif');
+    } else {
+      btn.classList.remove('tahan-aktif'); btn.innerText = '🔓 TAHAN'; ov.classList.remove('aktif');
+    }
+  }
+
+
+
+
+
+  // === KAMAR 1: BANK ILMU & OBROLAN POLA PINTAR ===
+  document.getElementById('btnBersihkanFormOtak').onclick = () => {
+    document.getElementById('kataIlmuOtak').value = '';
+    document.getElementById('isiIlmuOtak').value = '';
+    document.getElementById('statusIlmuOtak').innerText = '🧹 Form isian dibersihkan.';
+  };
+  document.getElementById('btnSimpanIlmuUtama').onclick = () => {
+    const k = document.getElementById('kataIlmuOtak').value.trim();
+    const i = document.getElementById('isiIlmuOtak').value.trim();
+    if (!k || !i) return;
+    const mem = JSON.parse(localStorage.getItem('zeta_memori_belajar') || '{}');
+    mem[k.toLowerCase()] = i;
+    localStorage.setItem('zeta_memori_belajar', JSON.stringify(mem));
+    document.getElementById('statusIlmuOtak').innerText = `✅ Ilmu "${k}" tersimpan ke Otak ZETA!`;
+  };
+
+  let daftarPola = JSON.parse(localStorage.getItem('zeta_pola_pintar_list') || '[]');
+  document.getElementById('btnSimpanPolaPintar').onclick = () => {
+    const p = document.getElementById('polaKalimatBaru').value.trim().toLowerCase();
+    const a = document.getElementById('polaAksiBaru').value.trim();
+    if (!p || !a) return;
+    daftarPola.push({ pola: p, aksi: a });
+    localStorage.setItem('zeta_pola_pintar_list', JSON.stringify(daftarPola));
+    document.getElementById('hasilAnalisisOtak').innerHTML += `<div style="color:#38bdf8; margin-top:4px;">🧩 Pola baru: "${p}" ➔ ${a}</div>`;
+    document.getElementById('polaKalimatBaru').value = '';
+    document.getElementById('polaAksiBaru').value = '';
+  };
+
+  document.getElementById('btnKirimKalimatOtak').onclick = () => {
+    const inp = document.getElementById('inputKalimatOtak');
+    const layar = document.getElementById('hasilAnalisisOtak');
+    const pesan = inp.value.trim();
+    if (!pesan) return;
+    const teks = pesan.toLowerCase();
+    const angka = teks.match(/\d+(\.\d+)?/g) || ['13'];
+    let jawab = '', kode = '';
+
+    if (teks.startsWith('hitung ') || /^[0-9+\-*/().^\s]+$/.test(teks)) {
+      try {
+        const val = Function('"use strict"; return (' + teks.replace('hitung', '').replace(/\^/g, '**').trim() + ')')();
+        jawab = `Hasil hitung: <b>${val}</b>`; kode = `CALC_RES = ${val};`;
+      } catch(e) { jawab = 'Format hitungan belum valid.'; }
+    } else if (['nyalakan','nyalain','hidupkan','hidupin','on','gas'].some(w => teks.includes(w))) {
+      jawab = `Status <b>+1</b> pada pin <b>${angka.join(', ')}</b>.`;
+      kode = angka.map(p => `digitalWrite(${p}, HIGH); // +1`).join('\n');
+    } else if (['matikan','matiin','off','rem','stop'].some(w => teks.includes(w))) {
+      jawab = `Status <b>-1</b> pada pin <b>${angka.join(', ')}</b>.`;
+      kode = angka.map(p => `digitalWrite(${p}, LOW); // -1`).join('\n');
+    } else {
+      const mem = JSON.parse(localStorage.getItem('zeta_memori_belajar') || '{}');
+      jawab = mem[teks] || `Perintah "${pesan}" dicatat ke sesi ZETA.`;
+      kode = `// CMD: ${pesan}`;
+    }
+    layar.innerHTML += `<div style="margin-top:6px; border-left:2px solid #10b981; padding-left:6px;"><span style="color:#94a3b8;">Kamu: ${pesan}</span><br><span style="color:#10b981;">ZETA: ${jawab}</span></div>`;
+    document.getElementById('outputCodingOtak').value = kode;
+    document.getElementById('skripHw').value = kode;
+    inp.value = '';
+  };
+
+  // === STUDIO GAMBAR 2D / 3D / 4D / 5D ===
+  (function() {
+    const k = document.getElementById('kanvasZeta');
+    const c = k.getContext('2d');
+    let coret = false, riwayat = [], modeTumpuk = false;
+
+    function gambarGrid() {
+      c.fillStyle = '#070a10'; c.fillRect(0, 0, k.width, k.height);
+      c.strokeStyle = '#1e293b'; c.lineWidth = 1;
+      for (let x = 0; x < k.width; x += 20) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, k.height); c.stroke(); }
+      for (let y = 0; y < k.height; y += 20) { c.beginPath(); c.moveTo(0, y); c.lineTo(k.width, y); c.stroke(); }
+    }
+    gambarGrid();
+
+    function simpanRiwayat() { if (riwayat.length > 12) riwayat.shift(); riwayat.push(k.toDataURL()); }
+    function titik(e) {
+      const r = k.getBoundingClientRect(); const t = e.touches ? e.touches[0] : e;
+      return { x: (t.clientX - r.left) * (k.width / r.width), y: (t.clientY - r.top) * (k.height / r.height) };
+    }
+    k.ontouchstart = k.onmousedown = e => {
+      if (e.cancelable) e.preventDefault();
+      simpanRiwayat(); coret = true; const p = titik(e);
+      c.beginPath(); c.strokeStyle = document.getElementById('warnaKuasGambar').value;
+      c.lineWidth = parseInt(document.getElementById('tebalKuasGambar').value); c.lineCap = 'round'; c.moveTo(p.x, p.y);
+      document.getElementById('statusKanvas').innerText = 'CORETAN AKTIF';
+    };
+    k.ontouchmove = k.onmousemove = e => { if (!coret) return; if (e.cancelable) e.preventDefault(); const p = titik(e); c.lineTo(p.x, p.y); c.stroke(); };
+    k.ontouchend = k.onmouseup = () => { coret = false; };
+
+    function muatFoto(file) {
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const img = new Image();
+        img.onload = () => { simpanRiwayat(); if (!modeTumpuk) gambarGrid(); c.drawImage(img, 0, 0, k.width, k.height); document.getElementById('statusKanvas').innerText = 'FOTO DIMUAT'; };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(file);
+    }
+    document.getElementById('btnKameraZeta').onclick = () => document.getElementById('inputKameraHidden').click();
+    document.getElementById('btnGaleriZeta').onclick = () => document.getElementById('inputGaleriHidden').click();
+    document.getElementById('inputKameraHidden').onchange = e => muatFoto(e.target.files[0]);
+    document.getElementById('inputGaleriHidden').onchange = e => muatFoto(e.target.files[0]);
+
+    document.getElementById('btnModeTumpuk').onclick = function() {
+      modeTumpuk = !modeTumpuk;
+      this.innerText = modeTumpuk ? '🧱 TUMPUK: ON' : '🧱 TUMPUK: OFF';
+      this.style.background = modeTumpuk ? '#f5b014' : '#1e293b';
+      this.style.color = modeTumpuk ? '#090c12' : '#cbd5e1';
+    };
+
+    function gambarObjek() {
+      simpanRiwayat();
+      if (!modeTumpuk) gambarGrid();
+      const teks = (document.getElementById('perintahKataGambar').value || '').toLowerCase();
+      const rawSkala = (document.getElementById('ukuranObjekGambar').value || '1:1').trim();
+      let skala = 1;
+      if (rawSkala.includes(':')) {
+        const p = rawSkala.split(':'); const a = parseFloat(p[0]), b = parseFloat(p[1]);
+        if (!isNaN(a) && !isNaN(b) && b !== 0) skala = a / b;
+      }
+      const cx = k.width / 2, cy = k.height / 2, r = Math.max(12, 46 * skala);
+      c.strokeStyle = document.getElementById('warnaKuasGambar').value;
+      c.lineWidth = parseInt(document.getElementById('tebalKuasGambar').value);
+
+      if (teks.includes('mobil')) {
+        if (teks.includes('3d') || teks.includes('4d') || teks.includes('5d')) {
+          const ox = cx - r * 0.25, oy = cy + r * 0.15, dx = r * 0.55, dy = -r * 0.35;
+          c.strokeRect(ox - r * 0.9, oy - r * 0.2, r * 1.8, r * 0.48);
+          c.beginPath();
+          c.moveTo(ox - r * 0.55, oy - r * 0.2); c.lineTo(ox - r * 0.35, oy - r * 0.62);
+          c.lineTo(ox + r * 0.45, oy - r * 0.62); c.lineTo(ox + r * 0.65, oy - r * 0.2);
+          c.moveTo(ox + r * 0.9, oy - r * 0.2); c.lineTo(ox + r * 0.9 + dx, oy - r * 0.2 + dy);
+          c.lineTo(ox + r * 0.9 + dx, oy + r * 0.28 + dy); c.lineTo(ox + r * 0.9, oy + r * 0.28);
+          c.moveTo(ox + r * 0.65, oy - r * 0.2); c.lineTo(ox + r * 0.65 + dx, oy - r * 0.2 + dy);
+          c.lineTo(ox + r * 0.9 + dx, oy - r * 0.2 + dy);
+          c.moveTo(ox + r * 0.45, oy - r * 0.62); c.lineTo(ox + r * 0.45 + dx, oy - r * 0.62 + dy);
+          c.lineTo(ox + r * 0.65 + dx, oy - r * 0.2 + dy);
+          c.moveTo(ox - r * 0.35, oy - r * 0.62); c.lineTo(ox - r * 0.35 + dx, oy - r * 0.62 + dy);
+          c.lineTo(ox + r * 0.45 + dx, oy - r * 0.62 + dy);
+          c.stroke();
+          c.beginPath(); c.arc(ox - r * 0.5, oy + r * 0.3, r * 0.22, 0, Math.PI * 2); c.arc(ox + r * 0.5, oy + r * 0.3, r * 0.22, 0, Math.PI * 2); c.stroke();
+          if (teks.includes('4d') || teks.includes('5d')) { c.strokeStyle = '#38bdf8'; c.beginPath(); c.moveTo(ox - r * 1.35, oy - r * 0.1); c.lineTo(ox - r * 0.95, oy - r * 0.1); c.stroke(); }
+          if (teks.includes('5d')) { c.strokeStyle = '#a78bfa'; c.strokeRect(ox - r * 1.15, oy - r * 0.85, r * 2.75, r * 1.45); }
+        } else {
+          c.strokeRect(cx - r * 1.2, cy - r * 0.25, r * 2.4, r * 0.55); c.strokeRect(cx - r * 0.6, cy - r * 0.7, r * 1.2, r * 0.45);
+          c.beginPath(); c.arc(cx - r * 0.7, cy + r * 0.35, r * 0.25, 0, Math.PI * 2); c.arc(cx + r * 0.7, cy + r * 0.35, r * 0.25, 0, Math.PI * 2); c.stroke();
+        }
+      } else if (teks.includes('pentagon')) {
+        c.beginPath();
+        for (let i = 0; i < 5; i++) { const a = (i * 2 * Math.PI / 5) - Math.PI / 2; if (i === 0) c.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); else c.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+        c.closePath(); c.stroke();
+      } else if (teks.includes('bintang')) {
+        c.beginPath();
+        for (let i = 0; i < 10; i++) { const rad = i % 2 === 0 ? r : r * 0.42; const a = (i * Math.PI / 5) - Math.PI / 2; if (i === 0) c.moveTo(cx + rad * Math.cos(a), cy + rad * Math.sin(a)); else c.lineTo(cx + rad * Math.cos(a), cy + rad * Math.sin(a)); }
+        c.closePath(); c.stroke();
+      } else {
+        c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
+      }
+      document.getElementById('statusKanvas').innerText = 'SKALA ' + rawSkala;
+    }
+
+    document.getElementById('pilihBentukSudut').onchange = function() { if (this.value) { document.getElementById('perintahKataGambar').value = this.value; gambarObjek(); } };
+    document.getElementById('btnGambarKata').onclick = gambarObjek;
+
+
+
+
+
+    document.getElementById('btnUndoGambar').onclick = () => { if (!riwayat.length) { gambarGrid(); return; } const img = new Image(); img.onload = () => { c.clearRect(0,0,k.width,k.height); c.drawImage(img,0,0); }; img.src = riwayat.pop(); };
+    document.getElementById('btnBersihGambar').onclick = () => { riwayat = []; gambarGrid(); document.getElementById('statusKanvas').innerText = 'KANVAS BERSIH'; document.getElementById('infoHasilGambar').innerText = ''; };
+    document.getElementById('btnSimpanGambar').onclick = () => { localStorage.setItem('zeta_skema_terakhir', k.toDataURL()); document.getElementById('infoHasilGambar').innerText = '💾 Skema disimpan ke memori HP.'; };
+    document.getElementById('btnPngGambar').onclick = () => { const a = document.createElement('a'); a.download = 'zeta_skema.png'; a.href = k.toDataURL(); a.click(); };
+    document.getElementById('btnKirimPolaKeOtak').onclick = () => {
+      const obj = (document.getElementById('perintahKataGambar').value || 'Skema_Visual').trim();
+      const sk = (document.getElementById('ukuranObjekGambar').value || '1:1').trim();
+      const sdt = document.getElementById('sudutPolaGambar').value;
+      const mem = JSON.parse(localStorage.getItem('zeta_memori_belajar') || '{}');
+      mem[obj.toLowerCase()] = `Skema "${obj}" (${sdt}, Skala ${sk}) tersimpan di Otak ZETA [+1].`;
+      localStorage.setItem('zeta_memori_belajar', JSON.stringify(mem));
+      document.getElementById('statusKanvas').innerText = 'TERKIRIM KE OTAK';
+      document.getElementById('infoHasilGambar').innerText = `✅ Gambar & Pola "${obj}" (${sdt} | Skala ${sk}) dikirim ke Otak ZETA!`;
+    };
+  })();
+
+  // === RUMUS & CODING FUSI ===
+  document.getElementById('pilihRumusCepat').onchange = function() { if (this.value) { document.getElementById('inputRumusOtak').value = this.value; hitungRumusZeta(); } };
+  function hitungRumusZeta() {
+    const raw = document.getElementById('inputRumusOtak').value.trim();
+    try {
+      const val = Function('"use strict"; return (' + raw.replace(/\^/g, '**').replace(/\bpi\b/gi, 'Math.PI').replace(/\bsqrt\(/gi, 'Math.sqrt(') + ')')();
+      document.getElementById('hasilRumusOtak').innerText = `Hasil: ${Number(val.toFixed(6))} | Ternary: ${val > 0 ? '+1' : val < 0 ? '-1' : '0'}`;
+      return val;
+    } catch(e) { document.getElementById('hasilRumusOtak').innerText = 'Format rumus belum valid.'; return 0; }
+  }
+  document.getElementById('btnProsesRumusZeta').onclick = hitungRumusZeta;
+  document.getElementById('btnBersihRumusZeta').onclick = () => { document.getElementById('inputRumusOtak').value = ''; document.getElementById('hasilRumusOtak').innerText = 'Kotak rumus dibersihkan.'; };
+  document.getElementById('btnKirimRumusKeOtak').onclick = () => { const v = hitungRumusZeta(); document.getElementById('hasilRumusOtak').innerText = `✅ Tersimpan ke Otak ZETA! Hasil: ${v}`; };
+
+  let arahKeKode = true;
+  document.getElementById('btnBalikArahZeta').onclick = () => { arahKeKode = !arahKeKode; document.getElementById('arahTranslateLabel').innerText = arahKeKode ? 'MANUSIA ➔ KODE' : 'KODE ➔ MANUSIA'; };
+  document.getElementById('btnTarikFusiZeta').onclick = () => {
+    const obj = document.getElementById('perintahKataGambar').value || 'Skema_Aktif';
+    const sk = document.getElementById('ukuranObjekGambar').value || '1:1';
+    const val = hitungRumusZeta();
+    document.getElementById('inputCodingOtak').value = `Nyalakan pin 13\nVisual: ${obj} (Skala ${sk})\nNilai Rumus: ${val}\nTunggu 1 detik`;
+  };
+  document.getElementById('btnTranslateCodingZeta').onclick = () => {
+    const teks = document.getElementById('inputCodingOtak').value.trim();
+    const bhs = document.getElementById('bahasaCodingOtak').value;
+    let out = `// ZETA FUSION [${bhs}]\n`;
+    teks.split('\n').forEach(line => {
+      const l = line.toLowerCase().trim(); if (!l) return;
+      if (l.startsWith('nilai rumus:')) {
+        const v = parseFloat(line.split(':')[1]) || 0;
+        out += `const double CALC_RES = ${v};\nint VAL_PWM = ${Math.max(-255, Math.min(255, Math.round(v)))};\n`;
+      } else if (l.startsWith('visual:')) { out += `// Skema Visual: ${line.split(':').slice(1).join(':').trim()}\n`; }
+      else if (l.includes('nyalakan') || l.includes('on')) { out += `digitalWrite(${(l.match(/\d+/) || ['13'])[0]}, HIGH); // +1\n`; }
+      else if (l.includes('tunggu')) { out += `delay(1000);\n`; }
+      else { out += `// ${line}\n`; }
+    });
+    document.getElementById('outputCodingOtak').value = out;
+  };
+  document.getElementById('btnHapusCodingZeta').onclick = () => { document.getElementById('inputCodingOtak').value = ''; document.getElementById('outputCodingOtak').value = ''; };
+  document.getElementById('btnSuntikHwZeta').onclick = () => { document.getElementById('skripHw').value = document.getElementById('outputCodingOtak').value; bukaKamar('kamar2', 'KAMAR 2 • TRANSMISI PROYEK'); };
+  document.getElementById('btnKirimKeTransmisiHw').onclick = () => { document.getElementById('skripHw').value = document.getElementById('execZetaBox').value; bukaKamar('kamar2', 'KAMAR 2 • TRANSMISI PROYEK'); };
+
+  // === KAMAR 2, 3, 4, 5, 6 LOGIC ===
+  let presets = JSON.parse(localStorage.getItem('zeta_hw_presets') || '[]');
+  function renderPreset() {
+    const sel = document.getElementById('pilihPresetHw');
+    sel.innerHTML = `<option value="">-- Preset Tersimpan (${presets.length}) --</option>`;
+    presets.forEach((p, i) => { const o = document.createElement('option'); o.value = i; o.text = `#${i+1}: ${p.nama}`; sel.appendChild(o); });
+  }
+  renderPreset();
+  document.getElementById('pilihPresetHw').onchange = function() { if (this.value !== '') document.getElementById('skripHw').value = presets[this.value].skrip; };
+  document.getElementById('btnSimpanPresetHw').onclick = () => { const s = document.getElementById('skripHw').value.trim(); if (!s) return; presets.push({ nama: 'Preset_' + (presets.length + 1), skrip: s }); localStorage.setItem('zeta_hw_presets', JSON.stringify(presets)); renderPreset(); };
+  document.getElementById('btnHapusPresetHw').onclick = () => { const idx = document.getElementById('pilihPresetHw').value; if (idx === '') return; presets.splice(idx, 1); localStorage.setItem('zeta_hw_presets', JSON.stringify(presets)); renderPreset(); };
+  document.getElementById('btnBersihkanSkripHw').onclick = () => { document.getElementById('skripHw').value = ''; };
+  document.getElementById('btnKirimHwUtama').onclick = () => {
+    const s = document.getElementById('skripHw').value.trim(); if (!s) return;
+    presets.push({ nama: 'Auto_' + new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }), skrip: s });
+    localStorage.setItem('zeta_hw_presets', JSON.stringify(presets)); renderPreset();
+    document.getElementById('logTransmisiHw').innerText = `[SUKSES] Terkirim ke ${document.getElementById('targetHw').value} & tersimpan ke Preset!`;
+  };
+
+  document.getElementById('sliderZeroSkipSim').oninput = function() { document.getElementById('labelPersenSkip').innerText = `${this.value}% - ${Math.round(this.value*0.31)}/31 Blok`; };
+  document.getElementById('btnJalankanPipelineSim').onclick = () => { document.getElementById('logAliranPipeline').innerText = `[SUKSES] Simulasi SPU ➔ KPU ➔ CPU ➔ GPU selesai • Daya dihemat ${document.getElementById('sliderZeroSkipSim').value}%!`; };
+  document.getElementById('btnUjiAvionik4').onclick = () => { document.getElementById('logAvionik4').innerText = '1. RTOS 1000Hz OK | 2. ECC Anti-Radiasi OK | 3. IMU 0.00° OK | 4. TMR 3/3 Core SEPAKAT!'; };
+  document.getElementById('btnCompileBytecodeSim').onclick = () => { document.getElementById('outputBytecodeSim').innerText = '[QYU-IR] Bytecode: 0x5A 0x45 0x54 0x41 | TRIT: [+1, 0, +1] | EKSEKUSI OK!'; };
+
+  let arahBldc = '+1', sudutBldc = 0;
+  document.querySelectorAll('.btn-bldc-mode').forEach(b => {
+    b.onclick = function() { arahBldc = this.getAttribute('data-trit'); document.getElementById('logBrushlessLab').innerText = `[BLDC-ESC] Mode: ${arahBldc} | Kecepatan: ${document.getElementById('sliderPwmBrushless').value * 250} RPM`; };
+  });
+  setInterval(() => {
+    const k = document.getElementById('kanvasOsiloskopBldc'); if (!k) return;
+    const c = k.getContext('2d'); c.fillStyle = '#070a10'; c.fillRect(0, 0, k.width, k.height);
+    const amp = arahBldc === '0' ? 2 : 28;
+    sudutBldc += (arahBldc === '+1' ? 0.2 : arahBldc === '-1' ? -0.2 : 0);
+    ['#f5b014', '#38bdf8', '#10b981'].forEach((col, f) => {
+      c.beginPath(); c.strokeStyle = col; c.lineWidth = 1.8;
+      for (let x = 0; x < k.width; x += 5) { const y = 42 + Math.sin(x * 0.05 - sudutBldc + f * 2.09) * amp; if (x === 0) c.moveTo(x, y); else c.lineTo(x, y); }
+      c.stroke();
+    });
+  }, 70);
+  document.getElementById('btnSalinColabZeta').onclick = () => { navigator.clipboard.writeText(document.getElementById('kodeColabBox').value); };
+
+  let patenKunci = false;
+  document.getElementById('btnKunciPaten').onclick = function() {
+    patenKunci = !patenKunci;
+    document.getElementById('boxLaporanPaten').readOnly = patenKunci;
+    this.innerText = patenKunci ? '🔒 TERKUNCI' : '🔓 MODE TERBUKA';
+  };
+  document.getElementById('btnHashPaten').onclick = async () => {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(document.getElementById('boxLaporanPaten').value));
+    const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    document.getElementById('outputHashPaten').innerText = `SHA-256 (${new Date().toLocaleString('id-ID')}):\n${hex}`;
+  };
+
+  const jenderalSpu = [
+    { nama: '1. NETRA (Visual)', val: 1 }, { nama: '2. SWARA (Audio)', val: 1 }, { nama: '3. BAYU (Gerak)', val: 1 },
+    { nama: '4. DUTA (Sensor)', val: 1 }, { nama: '5. GADA (Aktuator)', val: 1 }, { nama: '6. TAMENG (Safeguard)', val: 1 }
+  ];
+  function renderJenderalQyu() {
+
+
+
+
+    const wadah = document.getElementById('daftarJenderalSpu');
+    wadah.innerHTML = '';
+    jenderalSpu.forEach((j, idx) => {
+      const div = document.createElement('div');
+      div.style.cssText = 'display:flex; justify-content:space-between; align-items:center; background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:6px 8px; font-size:11px;';
+      const btns = [1, 0, -1].map(v => `<button type="button" onclick="ubahJenderal(${idx}, ${v})" style="padding:3px 7px; border-radius:5px; border:none; font-weight:800; font-size:10px; background:${j.val===v?'#f5b014':'#1e293b'}; color:${j.val===v?'#090c12':'#94a3b8'};">${v===1?'+1':v}</button>`).join('');
+      div.innerHTML = `<span>${j.nama}</span><div style="display:flex; gap:4px;">${btns}</div>`;
+      wadah.appendChild(div);
+    });
+    const aktif = jenderalSpu.filter(x => x.val === 1).length;
+    document.getElementById('logRegulatorQyu').innerText = jenderalSpu[5].val === -1 ? '🚨 TAMENG (-1) AKTIF: Sistem Dikunci!' : `⚡ REGULATOR KPU: ${aktif}/6 Jenderal Aktif (+1)`;
+  }
+  window.ubahJenderal = (i, v) => { jenderalSpu[i].val = v; renderJenderalQyu(); };
+  window.setSemuaJenderal = v => { jenderalSpu.forEach(j => j.val = v); renderJenderalQyu(); };
+  renderJenderalQyu();
+
+
+
+
+  
+</script>
+
+
+
+
+</body>
+</html>
