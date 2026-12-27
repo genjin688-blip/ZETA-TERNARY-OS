@@ -340,6 +340,133 @@
             <button type="button" onclick="simpanBelajarGagal()" style="width:100%; background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:8px; font-weight:800; font-size:11.5px; margin-top:6px;">💾 SIMPAN KE MEMORI ZETA</button>
           </div>
         </div>
+                  <!-- KOTAK AJARI POLA PINTAR OFFLINE -->
+          <div style="background:#0b101b; border:1px dashed #38bdf8; border-radius:8px; padding:9px; margin-top:10px;">
+            <div style="font-size:11px; color:#38bdf8; font-weight:800; margin-bottom:5px;">🧩 AJARI POLA PINTAR BARU (OFFLINE)</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px;">
+              <input type="text" id="polaKalimatBaru" placeholder="Pola (mis: putar kanan {angka})" style="margin:0; font-size:11px; padding:6px;">
+              <input type="text" id="polaAksiBaru" placeholder="Aksi (mis: SERVO_R({angka}))" style="margin:0; font-size:11px; padding:6px;">
+            </div>
+            <button type="button" id="btnSimpanPolaPintar" style="width:100%; background:#0284c7; color:#fff; border:none; border-radius:6px; padding:7px; font-weight:700; font-size:11px; margin-top:6px;">
+              ➕ SIMPAN POLA KE OTAK ZETA
+            </button>
+          </div>
+
+        
+        <script>
+        (function() {
+          const sinonimZeta = {
+            positif: ['nyalakan', 'nyalain', 'hidupkan', 'hidupin', 'aktifkan', 'aktifin', 'on', 'gas', 'maju', 'buka', 'jalankan', 'jalanin', 'set'],
+            negatif: ['matikan', 'matiin', 'padamkan', 'padamin', 'off', 'rem', 'hentikan', 'stop', 'tutup', 'mundur', 'balik', 'nonaktifkan'],
+            netral:  ['tahan', 'siaga', 'diam', 'netral', 'standby', 'pause', 'jeda', 'tunggu']
+          };
+
+          let daftarPola = JSON.parse(localStorage.getItem('zeta_pola_pintar_list') || '[]');
+          const layarChat = document.getElementById('hasilAnalisisOtak');
+
+          document.getElementById('btnSimpanPolaPintar').onclick = function() {
+            const p = document.getElementById('polaKalimatBaru').value.trim().toLowerCase();
+            const a = document.getElementById('polaAksiBaru').value.trim();
+            if (!p || !a) {
+              alert('Isi kedua kotak Pola dan Aksi terlebih dahulu!');
+              return;
+            }
+            daftarPola.push({ pola: p, aksi: a });
+            localStorage.setItem('zeta_pola_pintar_list', JSON.stringify(daftarPola));
+            document.getElementById('polaKalimatBaru').value = '';
+            document.getElementById('polaAksiBaru').value = '';
+            if (layarChat) {
+              layarChat.innerHTML += `<div style="color:#38bdf8; margin-top:6px;">🧩 <b>[POLA BARU DIPELAJARI]</b> "${p}" ➔ <code>${a}</code></div>`;
+            }
+          };
+
+          function analisisPolaPintar(kalimat) {
+            const teks = kalimat.toLowerCase().trim();
+            const daftarAngka = teks.match(/\d+(\.\d+)?/g) || [];
+            const angkaUtama = daftarAngka[0] || '13';
+
+            for (let item of daftarPola) {
+              const kataKunci = item.pola.replace('{angka}', '').trim();
+              if (kataKunci && teks.includes(kataKunci)) {
+                const hasilAksi = item.aksi.replace(/\{angka\}/g, angkaUtama);
+                return {
+                  trit: '+1',
+                  jawaban: `Pola dikenali ("${item.pola}") ➔ Mengeksekusi: <b>${hasilAksi}</b>`,
+                  kode: hasilAksi
+                };
+              }
+            }
+
+            if (teks.startsWith('hitung ') || teks.includes('akar ') || /^[0-9+\-*/().^\s]+$/.test(teks)) {
+              try {
+                let rumus = teks.replace('hitung', '').replace(/akar dari|akar/g, 'Math.sqrt').replace(/\^/g, '**').trim();
+                if (/^[0-9+\-*/().\sMathsqrt]+$/.test(rumus)) {
+                  const val = Function('"use strict"; return (' + rumus + ')')();
+                  if (typeof val === 'number' && !isNaN(val)) {
+                    return {
+                      trit: val > 0 ? '+1' : val < 0 ? '-1' : '0',
+                      jawaban: `Hasil kalkulasi otomatis: <b>${Number(val.toFixed(6))}</b>`,
+                      kode: `CALC_RESULT = ${val};`
+                    };
+                  }
+                }
+              } catch (e) {}
+            }
+
+            const isPositif = sinonimZeta.positif.some(k => teks.includes(k));
+            const isNegatif = sinonimZeta.negatif.some(k => teks.includes(k));
+            const isNetral  = sinonimZeta.netral.some(k => teks.includes(k));
+
+            if (isPositif || isNegatif || isNetral) {
+              const trit = isPositif ? '+1' : isNegatif ? '-1' : '0';
+              const level = isPositif ? 'HIGH' : isNegatif ? 'LOW' : 'HOLD';
+              const targetPins = daftarAngka.length > 0 ? daftarAngka : ['13'];
+              const daftarKode = targetPins.map(p => `digitalWrite(${p}, ${level}); // [${trit}]`).join('\n');
+
+              return {
+                trit: trit,
+                jawaban: `Perintah dipahami (Status <b>${trit}</b>) untuk jalur/pin <b>${targetPins.join(', ')}</b>.`,
+                kode: daftarKode
+              };
+            }
+            return null;
+          }
+
+          const inpOtak = document.getElementById('inputKalimatOtak');
+          const btnKirimOtak = document.querySelector('#k1_sub1 button[onclick*="prosesKalimatOtak"], #btnKirimKalimatOtak');
+
+          function jalankanOtakPola() {
+            if (!inpOtak || !inpOtak.value.trim()) return;
+            const pesan = inpOtak.value.trim();
+            const hasilPola = analisisPolaPintar(pesan);
+
+            if (hasilPola && layarChat) {
+              layarChat.innerHTML +=
+                `<div style="margin-top:8px; padding:8px; background:#070a10; border-left:3px solid #10b981; border-radius:6px;">` +
+                `<div style="color:#94a3b8; font-size:10.5px;">🗣️ Kamu: "${pesan}"</div>` +
+                `<div style="color:#10b981; font-size:12px; margin-top:3px;">🧠 <b>ZETA [${hasilPola.trit}]:</b> ${hasilPola.jawaban}</div>` +
+                `<pre style="margin:5px 0 0 0; font-size:10.5px; color:#38bdf8; white-space:pre-wrap;">${hasilPola.kode}</pre>` +
+                `</div>`;
+
+              const boxCode = document.getElementById('outputCodingOtak');
+              const boxSkrip = document.getElementById('skripHw');
+              if (boxCode) boxCode.value = hasilPola.kode;
+              if (boxSkrip) boxSkrip.value = hasilPola.kode;
+              inpOtak.value = '';
+              return;
+            }
+
+            if (typeof window.prosesKalimatOtak === 'function') {
+              window.prosesKalimatOtak();
+            }
+          }
+
+          if (btnKirimOtak) {
+            btnKirimOtak.onclick = jalankanOtakPola;
+          }
+        })();
+        </script>
+
       </div>
 
 
