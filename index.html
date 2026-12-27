@@ -3146,6 +3146,10 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
 
 
     // === MESIN GALERI FOTO & RENDER 3D / 4D / 5D ZETA ===
+  const cvs = document.getElementById('kanvasZeta');
+const ctx = cvs ? cvs.getContext('2d') : null;
+function gambarGridAwal() { if (typeof gambarGrid === 'function') gambarGrid(); else if (ctx) { ctx.fillStyle = '#070a10'; ctx.fillRect(0, 0, cvs.width, cvs.height); } }
+
   let memoriVisualPola = JSON.parse(localStorage.getItem('zeta_pola_visual') || '{}');
   let fotoTerakhirDataUrl = "";
 
@@ -3263,19 +3267,7 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
     fungsiGambarSebelumnya();
   };
 
-  // Simpan foto + sudut pandang ke memori pola visual ZETA
-  const fungsiKirimOtakSebelumnya = kirimGambarKeOtakZeta;
-  kirimGambarKeOtakZeta = function() {
-    const nama = (document.getElementById('perintahKataGambar').value.trim() || 'mobil').toLowerCase();
-    const sudut = document.getElementById('sudutObjekZeta').value;
-    memoriVisualPola[nama] = {
-      sudut: sudut,
-      waktu: new Date().toLocaleDateString('id-ID'),
-      adaFoto: fotoTerakhirDataUrl !== ""
-    };
-    localStorage.setItem('zeta_pola_visual', JSON.stringify(memoriVisualPola));
-    fungsiKirimOtakSebelumnya();
-  };
+  
 
 
     // === MESIN GAMBAR, CORETAN JARI & GEOMETRI ZETA (BERSIH) ===
