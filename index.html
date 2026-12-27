@@ -1349,7 +1349,7 @@
                   else if (bahasa.includes('JS') || bahasa.includes('React')) hasil += `await new Promise(r => setTimeout(r, ${parseInt(dtk)*1000}));\n`;
                   else hasil += `delay(${parseInt(dtk) * 1000});\n`;
                 } else if (l.includes('rumus') || l.includes('kirim')) {
-                  hasil += `// Integrasi nilai rumus ke jalur ${bahasa}\nsendPayload(${angka});\n`;
+               hasil += `// Integrasi nilai rumus ke jalur ${bahasa}\nsendPayload(${(function(){try{return Function('return ('+l.split(':')[1]+')')()}catch(e){return angka}})()});\n`;
                 } else {
                   hasil += `// Instruksi [${bahasa}]: ${baris}\n`;
                 }
