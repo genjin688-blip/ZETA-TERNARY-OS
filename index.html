@@ -1354,14 +1354,19 @@
             }
           };
 
+
                     document.getElementById('btnTarikFusiZeta').onclick = function() {
             const kat = (document.getElementById('inputKalimatOtak') || {value:'Nyalakan pin 13'}).value.trim() || 'Nyalakan pin 13';
-            const skema = (document.getElementById('statusKanvas') || {innerText:'SKEMA AKTIF'}).innerText;
+            const objek = (document.getElementById('perintahKataGambar') || {value:''}).value.trim();
+            const skalaVis = (document.getElementById('ukuranObjekGambar') || {value:'1:1'}).value.trim();
+            const stVis = (document.getElementById('statusKanvas') || {innerText:'SKEMA AKTIF'}).innerText;
+            const infoVis = objek ? `${objek} (Skala ${skalaVis} | ${stVis})` : stVis;
             const hasilTeks = (document.getElementById('hasilRumusOtak') || {innerText:''}).innerText;
             const matchHasil = hasilTeks.match(/Hasil:\s*([0-9eE.+\-]+)/);
             const nilaiFinal = matchHasil ? matchHasil[1] : ((document.getElementById('inputRumusOtak') || {value:'0'}).value.trim());
-            inpCode.value = `// FUSI DATA OTAK (1 + 2 + 3)\nPerintah: ${kat}\nVisual: ${skema}\nNilai Rumus: ${nilaiFinal}\nTunggu 1 detik`;
+            inpCode.value = `// FUSI DATA OTAK (1 + 2 + 3)\nPerintah: ${kat}\nVisual: ${infoVis}\nNilai Rumus: ${nilaiFinal}\nTunggu 1 detik`;
           };
+
 
           document.getElementById('btnTranslateCodingZeta').onclick = function() {
             const teks = inpCode.value.trim();
@@ -1405,8 +1410,9 @@
                   if (bahasa.includes('Python')) hasil += `time.sleep(${dtk})\n`;
                   else if (bahasa.includes('JS') || bahasa.includes('React')) hasil += `await new Promise(r => setTimeout(r, ${parseInt(dtk)*1000}));\n`;
                   else hasil += `delay(${parseInt(dtk) * 1000});\n`;
-                } else if (l.includes('rumus') || l.includes('kirim')) {
-               hasil += `// Integrasi nilai rumus ke jalur ${bahasa}\nsendPayload(${(function(){try{return Function('return ('+l.split(':')[1]+')')()}catch(e){return angka}})()});\n`;
+                                } else if (l.startsWith('visual:')) {
+                  hasil += `// Skema Visual: ${baris.split(':').slice(1).join(':').trim()}\n`;
+
                 } else {
                   hasil += `// Instruksi [${bahasa}]: ${baris}\n`;
                 }
