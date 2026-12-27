@@ -1067,7 +1067,49 @@
         </div>
       </div>
 
+          <script>
+          (function() {
+            const btnKirimPola = document.querySelector('#k1_sub2 button[onclick*="kirim"]');
+            if (btnKirimPola) {
+              btnKirimPola.onclick = function() {
+                const k = document.getElementById('kanvasZeta');
+                const namaObjek = (document.getElementById('perintahKataGambar').value || 'Skema_Visual').trim();
+                const sudut = (document.getElementById('sudutPolaGambar') || {value:'Semua Sudut (360° Full)'}).value;
+                const skala = (document.getElementById('ukuranObjekGambar').value || '1:1').trim();
+                const dataImg = k ? k.toDataURL('image/png') : '';
 
+                // 1. Simpan ke Database Ilmu Folder Otak ZETA
+                const db = JSON.parse(localStorage.getItem('zeta_db_ilmu') || '{"B.IND OBROLAN":[],"FISIKA & AVIONIK":[],"LOGIKA TERNARY":[]}');
+                const folderTarget = Object.keys(db)[0] || 'B.IND OBROLAN';
+                db[folderTarget].push({
+                  kata: namaObjek,
+                  nilai: '+1',
+                  isi: `Skema Visual: ${namaObjek} | Sudut: ${sudut} | Skala: ${skala}`
+                });
+                localStorage.setItem('zeta_db_ilmu', JSON.stringify(db));
+
+                // 2. Simpan ke Memori Visual & Memori Belajar ZETA
+                const polaVis = JSON.parse(localStorage.getItem('zeta_pola_visual') || '{}');
+                polaVis[namaObjek.toLowerCase()] = { nama: namaObjek, sudut: sudut, skala: skala, gambar: dataImg };
+                localStorage.setItem('zeta_pola_visual', JSON.stringify(polaVis));
+
+                const mem = JSON.parse(localStorage.getItem('zeta_memori_belajar') || '{}');
+                mem[namaObjek.toLowerCase()] = `Gambar & Pola "${namaObjek}" (${sudut}, Skala ${skala}) tersimpan di Otak ZETA [+1].`;
+                localStorage.setItem('zeta_memori_belajar', JSON.stringify(mem));
+
+                const st = document.getElementById('statusKanvas');
+                if (st) st.innerText = 'TERKIRIM KE OTAK';
+                const info = document.getElementById('infoHasilGambar');
+                if (info) {
+                  info.style.color = '#10b981';
+                  info.innerText = `✅ Gambar & Pola "${namaObjek}" (${sudut}, Skala ${skala}) berhasil dikirim ke Otak ZETA!`;
+                }
+              };
+            }
+          })();
+          </script>
+
+    
 
             <!-- SUB 1.3: OTAK RUMUS & LOGIKA HITUNG LENGKAP -->
       <div id="k1_sub3" class="sub-layar">
