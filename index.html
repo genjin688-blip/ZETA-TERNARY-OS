@@ -2847,6 +2847,8 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
         elKamar.classList.add('aktif');
         elKamar.style.display = 'flex';
         elKamar.style.flexDirection = 'column';
+        window.scrollTo(0, 0);
+
         const st = document.getElementById('statusLayar');
         if (st) st.innerText = item.label;
         const semuaSub = elKamar.querySelectorAll('.sub-layar');
