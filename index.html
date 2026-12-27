@@ -3595,6 +3595,14 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
   }, 300);
 
 
+  window.bukaKamar = function(idKamar, labelNav) {
+  document.querySelectorAll('.kamar').forEach(el => { el.classList.remove('aktif'); el.style.display = 'none'; });
+  const target = document.getElementById(idKamar);
+  if (target) { target.classList.add('aktif'); target.style.display = 'flex'; }
+  const subLabel = document.getElementById('subJudulHeader') || document.querySelector('.sub-judul');
+  if (subLabel && labelNav) subLabel.innerText = labelNav;
+};
+
   
 </script>
 
