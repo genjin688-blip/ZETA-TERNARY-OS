@@ -772,382 +772,250 @@
 
       
 
-            <!-- SUB 1.2: STUDIO GAMBAR & SKEMA ZETA PINTAR (GALERI + 3D/4D/5D) -->
+            <!-- SUB 1.2: STUDIO GAMBAR & SKEMA ZETA -->
       <div id="k1_sub2" class="sub-layar">
         <div class="kotak-kerja">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
             <h3 style="margin:0;">🎨 Studio Gambar & Skema ZETA</h3>
             <span id="statusKanvas" style="font-size:10px; background:#1e1b4b; color:#a5b4fc; padding:3px 8px; border-radius:6px; font-weight:700;">KANVAS BERSIH</span>
           </div>
 
-          <!-- BARIS 1: PILIH BENTUK / DIMENSI + KAMERA + GALERI -->
-          <div style="display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:5px; margin-bottom:6px;">
-                        <select id="pilihSkemaCepat" onchange="pilihDariDropdownGambar()" style="margin:0; font-size:11px;">
-              <option value="">-- Bentuk / Sudut / Dimensi --</option>
-              <option value="lingkaran">⭕ Lingkaran</option>
-              <option value="bola">🔮 Bola (3D)</option>
-              <option value="kotak">⬜ Kotak / Persegi (4 Sudut)</option>
-              <option value="balok">📦 Balok (3D Perspektif)</option>
-              <option value="kubus">🧊 Kubus (3D)</option>
-              <option value="segitiga">🔺 Segitiga (3 Sudut)</option>
-              <option value="belah ketupat">💠 Belah Ketupat</option>
-              <option value="pentagonal">⬠ Pentagonal (5 Sudut)</option>
-              <option value="heksagonal">⬡ Heksagonal (6 Sudut)</option>
-              <option value="heptagonal">⬢ Heptagonal (7 Sudut)</option>
-              <option value="oktagonal">🛑 Oktagonal (8 Sudut)</option>
-              <option value="bintang">⭐ Bintang (5 Sudut)</option>
-              <option value="mobil 3d">🚗 Mobil 3D</option>
-              <option value="mobil 4d">⏳ Mobil 4D</option>
-              <option value="mobil 5d">🌌 Mobil 5D</option>
-              <option value="manusia tersenyum">😊 Tersenyum (+1)</option>
-              <option value="manusia biasa">😐 Biasa (0)</option>
-              <option value="manusia marah">😠 Marah (-1)</option>
+          <div style="display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:5px; margin-bottom:6px;">
+            <select id="pilihBentukSudut" style="margin:0; font-size:11px; padding:7px;">
+              <option value="">-- Bentuk / Sudut --</option>
+              <option value="Mobil 3D">🚗 Mobil 3D</option>
+              <option value="Mobil 4D">⚡ Mobil 4D</option>
+              <option value="Mobil 5D">🌌 Mobil 5D</option>
+              <option value="Mobil">🚙 Mobil 2D</option>
+              <option value="Pentagon">⬟ Pentagon</option>
+              <option value="Bintang">⭐ Bintang</option>
+              <option value="Lingkaran">⭕ Lingkaran</option>
             </select>
-
-            <button type="button" onclick="document.getElementById('inputKameraZeta').click()" style="background:#7e22ce; color:#fff; border:none; border-radius:8px; padding:8px 4px; font-weight:800; font-size:11px;">📷 KAMERA</button>
-            <button type="button" onclick="document.getElementById('inputGaleriZeta').click()" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:8px 4px; font-weight:800; font-size:11px;">🖼️ GALERI</button>
-            <input type="file" id="inputGaleriZeta" accept="image/*" style="display:none;" onchange="muatFotoKeKanvas(event)">
-            <input type="file" id="inputKameraZeta" accept="image/*" capture="environment" style="display:none;" onchange="muatFotoKeKanvas(event)">
+            <button type="button" id="btnKameraZeta" style="background:#7e22ce; color:#fff; border:none; border-radius:8px; padding:7px 4px; font-weight:700; font-size:10.5px;">📷 KAMERA</button>
+            <button type="button" id="btnGaleriZeta" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:7px 4px; font-weight:700; font-size:10.5px;">🖼️ GALERI</button>
+            <input type="file" id="inputKameraHidden" accept="image/*" capture="environment" style="display:none;">
+            <input type="file" id="inputGaleriHidden" accept="image/*" style="display:none;">
           </div>
 
-          <!-- BARIS 2: PILIH SUDUT PANDANG OBJEK (UNTUK PEMBELAJARAN POLA) -->
           <div style="display:grid; grid-template-columns:auto 1fr; gap:6px; align-items:center; margin-bottom:6px;">
-            <span style="font-size:11px; color:#cbd5e1; font-weight:600;">Sudut Pola:</span>
-            <select id="sudutObjekZeta" style="margin:0; font-size:11px; padding:6px;">
+            <span style="font-size:11px; color:#94a3b8;">Sudut Pola:</span>
+            <select id="sudutPolaGambar" style="margin:0; font-size:11px; padding:7px;">
               <option value="Semua Sudut (360° Full)">🔄 Semua Sudut (360° Full)</option>
-              <option value="Sudut Depan (Front)">⬆️ Sudut Depan (Front)</option>
-              <option value="Sudut Samping (Side)">➡️ Sudut Samping (Side)</option>
-              <option value="Sudut Belakang (Rear)">⬇️ Sudut Belakang (Rear)</option>
-              <option value="Sudut Atas (Top)">🦅 Sudut Atas (Top)</option>
+              <option value="Isometrik 3D">📐 Isometrik 3D</option>
+              <option value="Tampak Samping">➡️ Tampak Samping</option>
+              <option value="Tampak Atas">⬇️ Tampak Atas</option>
             </select>
           </div>
 
-          <!-- BARIS 3: KOLOM PERINTAH KATA GAMBAR -->
-          <div style="display:grid; grid-template-columns:1.6fr 1fr; gap:6px; margin-bottom:6px;">
-            <input type="text" id="perintahKataGambar" placeholder="Ketik: mobil, mobil 3d, mobil 4d, mobil 5d..." style="margin:0; font-size:11.5px;">
-            <button type="button" onclick="gambarDariPerintahKata()" style="background:#ec4899; color:#fff; border:none; border-radius:8px; padding:9px; font-weight:800; font-size:11.5px;">🖌️ GAMBAR</button>
+          <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:6px; margin-bottom:6px;">
+            <input type="text" id="perintahKataGambar" placeholder="Ketik: mobil, mobil 3d, mobil 4d..." style="margin:0; font-size:11px; padding:8px;">
+            <button type="button" id="btnGambarKata" style="background:#ec4899; color:#fff; border:none; border-radius:8px; padding:8px; font-weight:800; font-size:11.5px;">🖌️ GAMBAR</button>
           </div>
 
-          <!-- BARIS 4: SKALA BEBAS, MODE TUMPUK, KUAS & WARNA -->
-          <div style="display:grid; grid-template-columns:auto 56px auto auto 54px 32px; gap:4px; align-items:center; margin-bottom:8px; font-size:10.5px; color:#cbd5e1;">
-            <span>Skala:</span>
-            <input type="text" id="ukuranObjekGambar" value="1:1" placeholder="1:1 / 1.5" style="margin:0; font-size:11px; padding:6px 4px; text-align:center;">
-
-            <button type="button" id="btnModeTumpuk" style="background:#182030; color:#94a3b8; border:1px solid #303e57; border-radius:6px; padding:6px 6px; font-size:10px; font-weight:800;">🧱 TUMPUK: OFF</button>
-            <span>Kuas:</span>
-            <select id="ukuranKuas" style="margin:0; font-size:10.5px; padding:6px 2px;">
-              <option value="2">2px</option>
-              <option value="3" selected>3px</option>
-              <option value="5">5px</option>
-              <option value="8">8px</option>
+          <div style="display:grid; grid-template-columns:auto 0.9fr 1.2fr auto 0.7fr 32px; gap:4px; align-items:center; margin-bottom:8px;">
+            <span style="font-size:10.5px; color:#94a3b8;">Skala:</span>
+            <input type="text" id="ukuranObjekGambar" value="1:1" style="margin:0; font-size:11px; padding:5px; text-align:center;">
+            <button type="button" id="btnModeTumpuk" style="background:#1e293b; color:#cbd5e1; border:1px solid #334155; border-radius:6px; padding:5px 3px; font-size:9.5px; font-weight:700;">🧱 TUMPUK: OFF</button>
+            <span style="font-size:10.5px; color:#94a3b8;">Kuas:</span>
+            <select id="tebalKuasGambar" style="margin:0; font-size:10.5px; padding:5px 2px;">
+              <option value="3">3px</option>
+              <option value="6">6px</option>
+              <option value="10">10px</option>
             </select>
-            <input type="color" id="warnaKuas" value="#f5b014" style="margin:0; padding:0; width:30px; height:28px; border:none; border-radius:6px; background:none;">
+            <input type="color" id="warnaKuasGambar" value="#f5b014" style="width:30px; height:28px; border:none; background:none; padding:0;">
           </div>
 
+          <canvas id="kanvasZeta" width="300" height="175" style="width:100%; background:#070a10; border:1px solid #303e57; border-radius:8px; touch-action:none;"></canvas>
 
-
-
-          <!-- KANVAS GAMBAR -->
-          <canvas id="kanvasZeta" width="320" height="205" style="width:100%; background:#070a10; border:1px solid #334155; border-radius:8px; touch-action:none;"></canvas>
-
-          <!-- BARIS 5: UNDO, BERSIH, SIMPAN MEMORI, UNDUH PNG -->
-          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:8px;">
-            <button type="button" id="btnUndoZeta" style="background:#1e293b; color:#f5b014; border:1px solid #334155; border-radius:8px; padding:8px 4px; font-size:10.5px; font-weight:700;">↩️ UNDO</button>
-            <button type="button" id="btnBersihZeta" style="background:#7f1d1d; color:#fecaca; border:none; border-radius:8px; padding:8px 4px; font-size:10.5px; font-weight:700;">🧹 BERSIH</button>
-            <button type="button" id="btnSimpanZeta" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:8px 4px; font-size:10.5px; font-weight:700;">💾 SIMPAN</button>
-            <button type="button" id="btnPngZeta" style="background:#10b981; color:#052e16; border:none; border-radius:8px; padding:8px 4px; font-size:10.5px; font-weight:700;">📥 PNG</button>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin-top:8px;">
+            <button type="button" id="btnUndoGambar" style="background:#1e293b; color:#e2e8f0; border:1px solid #334155; border-radius:7px; padding:8px 2px; font-size:10.5px; font-weight:700;">↩️ UNDO</button>
+            <button type="button" id="btnBersihGambar" style="background:#7f1d1d; color:#fecaca; border:none; border-radius:7px; padding:8px 2px; font-size:10.5px; font-weight:700;">🧹 BERSIH</button>
+            <button type="button" id="btnSimpanGambar" style="background:#0284c7; color:#fff; border:none; border-radius:7px; padding:8px 2px; font-size:10.5px; font-weight:700;">💾 SIMPAN</button>
+            <button type="button" id="btnPngGambar" style="background:#059669; color:#fff; border:none; border-radius:7px; padding:8px 2px; font-size:10.5px; font-weight:700;">📥 PNG</button>
           </div>
 
-          <script>
-          (function() {
-            const k = document.getElementById('kanvasZeta');
-            const c = k.getContext('2d');
-            let coret = false;
-            let riwayat = [];
-            let modeTumpuk = false;
-
-            function gambarGrid() {
-              c.fillStyle = '#070a10';
-              c.fillRect(0, 0, k.width, k.height);
-              c.strokeStyle = '#1e293b';
-              c.lineWidth = 1;
-              for (let x = 0; x < k.width; x += 20) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, k.height); c.stroke(); }
-              for (let y = 0; y < k.height; y += 20) { c.beginPath(); c.moveTo(0, y); c.lineTo(k.width, y); c.stroke(); }
-            }
-            gambarGrid();
-
-            function titik(e) {
-              const r = k.getBoundingClientRect();
-              const t = e.touches ? e.touches[0] : e;
-              return { x: (t.clientX - r.left) * (k.width / r.width), y: (t.clientY - r.top) * (k.height / r.height) };
-            }
-
-            k.addEventListener('touchstart', function(e) {
-              e.preventDefault();
-              if (riwayat.length > 15) riwayat.shift();
-              riwayat.push(k.toDataURL());
-              coret = true;
-              const p = titik(e);
-              c.beginPath();
-              c.strokeStyle = (document.getElementById('warnaKuas') || {value:'#f5b014'}).value;
-              c.lineWidth = parseInt((document.getElementById('ukuranKuas') || {value:'4'}).value);
-              c.lineCap = 'round';
-              c.moveTo(p.x, p.y);
-              document.getElementById('statusKanvas').innerText = 'CORETAN AKTIF';
-            }, { passive: false });
-
-            k.addEventListener('touchmove', function(e) {
-              if (!coret) return;
-              e.preventDefault();
-              const p = titik(e);
-              c.lineTo(p.x, p.y);
-              c.stroke();
-            }, { passive: false });
-
-            k.addEventListener('touchend', function() { coret = false; });
-
-            document.getElementById('btnUndoZeta').onclick = function() {
-              if (riwayat.length === 0) {
-                gambarGrid();
-                document.getElementById('statusKanvas').innerText = 'KANVAS BERSIH';
-                return;
-              }
-              const prev = riwayat.pop();
-              const img = new Image();
-              img.onload = function() { c.clearRect(0, 0, k.width, k.height); c.drawImage(img, 0, 0); };
-              img.src = prev;
-              document.getElementById('statusKanvas').innerText = 'UNDO (' + riwayat.length + ')';
-            };
-
-            document.getElementById('btnBersihZeta').onclick = function() {
-              riwayat = [];
-              gambarGrid();
-              document.getElementById('statusKanvas').innerText = 'KANVAS BERSIH';
-              const info = document.getElementById('infoHasilGambar');
-              if (info) info.innerText = '';
-            };
-
-            document.getElementById('btnSimpanZeta').onclick = function() {
-              alert('✅ Skema gambar disimpan ke memori ZETA.');
-            };
-
-            document.getElementById('btnPngZeta').onclick = function() {
-              const a = document.createElement('a');
-              a.download = 'zeta_skema.png';
-              a.href = k.toDataURL();
-              a.click();
-            };
-                        window.pilihDariDropdownGambar = function() {
-              const v = document.getElementById('pilihSkemaCepat').value;
-              if (v) {
-                document.getElementById('perintahKataGambar').value = v;
-                window.gambarDariPerintahKata();
-              }
-            };
-
-
-                        window.gambarDariPerintahKata = function() {
-              if (riwayat.length > 15) riwayat.shift();
-              riwayat.push(k.toDataURL());
-              if (!modeTumpuk) gambarGrid();
-
-              const teks = (document.getElementById('perintahKataGambar').value || '').toLowerCase().trim();
-              const rawSkala = (document.getElementById('ukuranObjekGambar').value || '1:1').trim();
-              let skala = 1;
-              if (rawSkala.includes(':')) {
-                const p = rawSkala.split(':');
-                const a = parseFloat(p[0]), b = parseFloat(p[1]);
-                if (!isNaN(a) && !isNaN(b) && b !== 0) skala = a / b;
-              } else {
-                const v = parseFloat(rawSkala);
-                if (!isNaN(v) && v > 0) skala = v;
-              }
-
-              const warna = document.getElementById('warnaKuas').value || '#f5b014';
-              const cx = k.width / 2, cy = k.height / 2;
-              const r = Math.max(10, 55 * skala);
-
-              c.strokeStyle = warna;
-              c.lineWidth = parseInt(document.getElementById('ukuranKuas').value || '3');
-
-              function poligon(sisi) {
-                c.beginPath();
-                for (let i = 0; i < sisi; i++) {
-                  const a = (i * 2 * Math.PI / sisi) - Math.PI / 2;
-                  const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
-                  if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
-                }
-                c.closePath(); c.stroke();
-              }
-
-              if (teks.includes('senyum') || teks.includes('+1')) {
-                c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
-                c.beginPath(); c.arc(cx, cy + r * 0.12, r * 0.45, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke();
-              } else if (teks.includes('marah') || teks.includes('-1')) {
-                c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
-                c.beginPath(); c.arc(cx, cy + r * 0.52, r * 0.42, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke();
-              } else if (teks.includes('biasa') || teks === '0') {
-                c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
-                c.beginPath(); c.moveTo(cx - r * 0.38, cy + r * 0.28); c.lineTo(cx + r * 0.38, cy + r * 0.28); c.stroke();
-              } else if (teks.includes('bola')) {
-                const g = c.createRadialGradient(cx - r * 0.3, cy - r * 0.3, r * 0.1, cx, cy, r);
-                g.addColorStop(0, '#fff'); g.addColorStop(0.4, warna); g.addColorStop(1, '#090c12');
-                c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
-              } else if (teks.includes('lingkaran')) {
-                c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
-              } else if (teks.includes('kotak')) {
-                c.strokeRect(cx - r * 0.8, cy - r * 0.8, r * 1.6, r * 1.6);
-              } else if (teks.includes('balok') || teks.includes('kubus')) {
-                const w = teks.includes('balok') ? r * 1.8 : r * 1.3, h = r * 1.2, d = 20 * skala;
-                c.strokeRect(cx - w / 2, cy - h / 2 + d / 2, w, h);
-                c.strokeRect(cx - w / 2 + d, cy - h / 2 - d / 2, w, h);
-                c.beginPath();
-                c.moveTo(cx - w / 2, cy - h / 2 + d / 2); c.lineTo(cx - w / 2 + d, cy - h / 2 - d / 2);
-                c.moveTo(cx + w / 2, cy - h / 2 + d / 2); c.lineTo(cx + w / 2 + d, cy - h / 2 - d / 2);
-                c.moveTo(cx - w / 2, cy + h / 2 + d / 2); c.lineTo(cx - w / 2 + d, cy + h / 2 - d / 2);
-                c.moveTo(cx + w / 2, cy + h / 2 + d / 2); c.lineTo(cx + w / 2 + d, cy + h / 2 - d / 2);
-                c.stroke();
-              } else if (teks.includes('segitiga')) { poligon(3);
-              } else if (teks.includes('belah')) { poligon(4);
-              } else if (teks.includes('pentagon')) { poligon(5);
-              } else if (teks.includes('heksagon')) { poligon(6);
-              } else if (teks.includes('heptagon')) { poligon(7);
-              } else if (teks.includes('oktagon')) { poligon(8);
-              } else if (teks.includes('bintang')) {
-                c.beginPath();
-                for (let i = 0; i < 10; i++) {
-                  const rad = i % 2 === 0 ? r * 1.15 : r * 0.5;
-                  const a = (i * Math.PI / 5) - Math.PI / 2;
-                  const x = cx + rad * Math.cos(a), y = cy + rad * Math.sin(a);
-                  if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
-                }
-                c.closePath(); c.stroke();
-
-                              } else if (teks.includes('mobil')) {
-                if (teks.includes('3d') || teks.includes('4d') || teks.includes('5d')) {
-                  const ox = cx - r * 0.25, oy = cy + r * 0.15;
-                  const dx = r * 0.55, dy = -r * 0.35;
-                  c.strokeRect(ox - r * 0.9, oy - r * 0.2, r * 1.8, r * 0.48);
-                  c.beginPath();
-                  c.moveTo(ox - r * 0.55, oy - r * 0.2); c.lineTo(ox - r * 0.35, oy - r * 0.62);
-                  c.lineTo(ox + r * 0.45, oy - r * 0.62); c.lineTo(ox + r * 0.65, oy - r * 0.2);
-                  c.stroke();
-                  c.beginPath();
-                  c.moveTo(ox + r * 0.9, oy - r * 0.2); c.lineTo(ox + r * 0.9 + dx, oy - r * 0.2 + dy);
-                  c.lineTo(ox + r * 0.9 + dx, oy + r * 0.28 + dy); c.lineTo(ox + r * 0.9, oy + r * 0.28);
-                  c.moveTo(ox + r * 0.65, oy - r * 0.2); c.lineTo(ox + r * 0.65 + dx, oy - r * 0.2 + dy);
-                  c.lineTo(ox + r * 0.9 + dx, oy - r * 0.2 + dy);
-                  c.moveTo(ox + r * 0.45, oy - r * 0.62); c.lineTo(ox + r * 0.45 + dx, oy - r * 0.62 + dy);
-                  c.lineTo(ox + r * 0.65 + dx, oy - r * 0.2 + dy);
-                  c.moveTo(ox - r * 0.35, oy - r * 0.62); c.lineTo(ox - r * 0.35 + dx, oy - r * 0.62 + dy);
-                  c.lineTo(ox + r * 0.45 + dx, oy - r * 0.62 + dy);
-                  c.stroke();
-                  c.beginPath();
-                  c.arc(ox - r * 0.5, oy + r * 0.3, r * 0.22, 0, Math.PI * 2);
-                  c.arc(ox + r * 0.5, oy + r * 0.3, r * 0.22, 0, Math.PI * 2);
-                  c.arc(ox + r * 0.5 + dx * 0.85, oy + r * 0.3 + dy * 0.85, r * 0.2, -0.5, Math.PI * 1.1);
-                  c.stroke();
-                  if (teks.includes('4d') || teks.includes('5d')) {
-                    c.strokeStyle = '#38bdf8';
-                    c.beginPath();
-                    c.moveTo(ox - r * 1.35, oy - r * 0.1); c.lineTo(ox - r * 0.95, oy - r * 0.1);
-                    c.moveTo(ox - r * 1.25, oy - r * 0.4); c.lineTo(ox - r * 0.75, oy - r * 0.4);
-                    c.stroke();
-                  }
-                  if (teks.includes('5d')) {
-                    c.strokeStyle = '#a78bfa';
-                    c.strokeRect(ox - r * 1.15, oy - r * 0.85, r * 2.75, r * 1.45);
-                  }
-                } else {
-                  c.strokeRect(cx - r * 1.2, cy - r * 0.25, r * 2.4, r * 0.55);
-                  c.strokeRect(cx - r * 0.6, cy - r * 0.7, r * 1.2, r * 0.45);
-                  c.beginPath(); c.arc(cx - r * 0.7, cy + r * 0.35, r * 0.25, 0, Math.PI * 2); c.arc(cx + r * 0.7, cy + r * 0.35, r * 0.25, 0, Math.PI * 2); c.stroke();
-                }
-              }
-
-
-                          
-              document.getElementById('statusKanvas').innerText = 'SKALA ' + rawSkala;
-            };
-
-            
-
-                     document.getElementById('pilihSkemaCepat').onchange = window.pilihDariDropdownGambar;
-            document.querySelector('#k1_sub2 button[onclick*="gambarDariPerintahKata"]').onclick = window.gambarDariPerintahKata;
-               document.getElementById('ukuranObjekGambar').onchange = window.gambarDariPerintahKata;
-            document.getElementById('warnaKuas').onchange = window.gambarDariPerintahKata;
-            
-            document.getElementById('btnModeTumpuk').onclick = function() {
-            
-              modeTumpuk = !modeTumpuk;
-              if (modeTumpuk) {
-                this.style.background = '#f5b014';
-                this.style.color = '#090c12';
-                this.style.borderColor = '#f5b014';
-                this.innerText = '🧱 TUMPUK: ON';
-              } else {
-                this.style.background = '#182030';
-                this.style.color = '#94a3b8';
-                this.style.borderColor = '#303e57';
-                this.innerText = '🧱 TUMPUK: OFF';
-              }
-            };
-            document.getElementById('ukuranObjekGambar').oninput = window.gambarDariPerintahKata;
-
-          })();
-          </script>
-
-
-
-          <!-- BARIS 6: TOMBOL KIRIM KE OTAK ZETA -->
-          <button type="button" onclick="kirimGambarKeOtakZeta()" style="width:100%; background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:12px; margin-top:8px; cursor:pointer;">
-            🧠 KIRIM GAMBAR & POLA SUDUT KE OTAK ZETA
-          </button>
-          <div id="infoHasilGambar" style="margin-top:6px; font-size:11px; color:#38bdf8; line-height:1.4;"></div>
+          <button type="button" id="btnKirimPolaKeOtak" style="width:100%; background:#f5b014; color:#090c12; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:11.5px; margin-top:7px;">🧠 KIRIM GAMBAR & POLA SUDUT KE OTAK ZETA</button>
+          <div id="infoHasilGambar" style="font-size:11px; color:#10b981; margin-top:5px;"></div>
         </div>
+
+                <script>
+        (function() {
+          const k = document.getElementById('kanvasZeta');
+          if (!k) return;
+          const c = k.getContext('2d');
+          let coret = false, riwayat = [], modeTumpuk = false;
+
+          function gambarGrid() {
+            c.fillStyle = '#070a10'; c.fillRect(0, 0, k.width, k.height);
+            c.strokeStyle = '#1e293b'; c.lineWidth = 1;
+            for (let x = 0; x < k.width; x += 20) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, k.height); c.stroke(); }
+            for (let y = 0; y < k.height; y += 20) { c.beginPath(); c.moveTo(0, y); c.lineTo(k.width, y); c.stroke(); }
+          }
+          gambarGrid();
+
+          function simpanRiwayat() {
+            if (riwayat.length > 12) riwayat.shift();
+            riwayat.push(k.toDataURL());
+          }
+
+          function titik(e) {
+            const r = k.getBoundingClientRect();
+            const t = e.touches ? e.touches[0] : e;
+            return { x: (t.clientX - r.left) * (k.width / r.width), y: (t.clientY - r.top) * (k.height / r.height) };
+          }
+          k.ontouchstart = k.onmousedown = function(e) {
+            if (e.cancelable) e.preventDefault();
+            simpanRiwayat(); coret = true;
+            const p = titik(e);
+            c.beginPath();
+            c.strokeStyle = document.getElementById('warnaKuasGambar').value;
+            c.lineWidth = parseInt(document.getElementById('tebalKuasGambar').value);
+            c.lineCap = 'round'; c.moveTo(p.x, p.y);
+            document.getElementById('statusKanvas').innerText = 'CORETAN AKTIF';
+          };
+          k.ontouchmove = k.onmousemove = function(e) {
+            if (!coret) return;
+            if (e.cancelable) e.preventDefault();
+            const p = titik(e); c.lineTo(p.x, p.y); c.stroke();
+          };
+          k.ontouchend = k.onmouseup = function() { coret = false; };
+
+          function muatFotoKeKanvas(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+              const img = new Image();
+              img.onload = function() {
+                simpanRiwayat();
+                if (!modeTumpuk) gambarGrid();
+                c.drawImage(img, 0, 0, k.width, k.height);
+                document.getElementById('statusKanvas').innerText = 'FOTO DIMUAT';
+              };
+              img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+          }
+          document.getElementById('btnKameraZeta').onclick = () => document.getElementById('inputKameraHidden').click();
+          document.getElementById('btnGaleriZeta').onclick = () => document.getElementById('inputGaleriHidden').click();
+          document.getElementById('inputKameraHidden').onchange = e => muatFotoKeKanvas(e.target.files[0]);
+          document.getElementById('inputGaleriHidden').onchange = e => muatFotoKeKanvas(e.target.files[0]);
+
+          document.getElementById('btnModeTumpuk').onclick = function() {
+            modeTumpuk = !modeTumpuk;
+            this.innerText = modeTumpuk ? '🧱 TUMPUK: ON' : '🧱 TUMPUK: OFF';
+            this.style.background = modeTumpuk ? '#f5b014' : '#1e293b';
+            this.style.color = modeTumpuk ? '#090c12' : '#cbd5e1';
+          };
+
+          window.gambarDariPerintahKata = function() {
+            simpanRiwayat();
+            if (!modeTumpuk) gambarGrid();
+            const teks = (document.getElementById('perintahKataGambar').value || '').toLowerCase();
+            const rawSkala = (document.getElementById('ukuranObjekGambar').value || '1:1').trim();
+            let skala = 1;
+            if (rawSkala.includes(':')) {
+              const p = rawSkala.split(':');
+              const a = parseFloat(p[0]), b = parseFloat(p[1]);
+              if (!isNaN(a) && !isNaN(b) && b !== 0) skala = a / b;
+            }
+            const cx = k.width / 2, cy = k.height / 2, r = Math.max(12, 46 * skala);
+            c.strokeStyle = document.getElementById('warnaKuasGambar').value;
+            c.lineWidth = parseInt(document.getElementById('tebalKuasGambar').value);
+
+            if (teks.includes('mobil')) {
+              if (teks.includes('3d') || teks.includes('4d') || teks.includes('5d')) {
+                const ox = cx - r * 0.25, oy = cy + r * 0.15, dx = r * 0.55, dy = -r * 0.35;
+                c.strokeRect(ox - r * 0.9, oy - r * 0.2, r * 1.8, r * 0.48);
+                c.beginPath();
+                c.moveTo(ox - r * 0.55, oy - r * 0.2); c.lineTo(ox - r * 0.35, oy - r * 0.62);
+                c.lineTo(ox + r * 0.45, oy - r * 0.62); c.lineTo(ox + r * 0.65, oy - r * 0.2);
+                c.moveTo(ox + r * 0.9, oy - r * 0.2); c.lineTo(ox + r * 0.9 + dx, oy - r * 0.2 + dy);
+                c.lineTo(ox + r * 0.9 + dx, oy + r * 0.28 + dy); c.lineTo(ox + r * 0.9, oy + r * 0.28);
+                c.moveTo(ox + r * 0.65, oy - r * 0.2); c.lineTo(ox + r * 0.65 + dx, oy - r * 0.2 + dy);
+                c.lineTo(ox + r * 0.9 + dx, oy - r * 0.2 + dy);
+                c.moveTo(ox + r * 0.45, oy - r * 0.62); c.lineTo(ox + r * 0.45 + dx, oy - r * 0.62 + dy);
+                c.lineTo(ox + r * 0.65 + dx, oy - r * 0.2 + dy);
+                c.moveTo(ox - r * 0.35, oy - r * 0.62); c.lineTo(ox - r * 0.35 + dx, oy - r * 0.62 + dy);
+                c.lineTo(ox + r * 0.45 + dx, oy - r * 0.62 + dy);
+                c.stroke();
+                c.beginPath();
+                c.arc(ox - r * 0.5, oy + r * 0.3, r * 0.22, 0, Math.PI * 2);
+                c.arc(ox + r * 0.5, oy + r * 0.3, r * 0.22, 0, Math.PI * 2);
+                c.stroke();
+                if (teks.includes('4d') || teks.includes('5d')) {
+                  c.strokeStyle = '#38bdf8';
+                  c.beginPath(); c.moveTo(ox - r * 1.35, oy - r * 0.1); c.lineTo(ox - r * 0.95, oy - r * 0.1); c.stroke();
+                }
+                if (teks.includes('5d')) {
+                  c.strokeStyle = '#a78bfa'; c.strokeRect(ox - r * 1.15, oy - r * 0.85, r * 2.75, r * 1.45);
+                }
+              } else {
+                c.strokeRect(cx - r * 1.2, cy - r * 0.25, r * 2.4, r * 0.55);
+                c.strokeRect(cx - r * 0.6, cy - r * 0.7, r * 1.2, r * 0.45);
+                c.beginPath(); c.arc(cx - r * 0.7, cy + r * 0.35, r * 0.25, 0, Math.PI * 2); c.arc(cx + r * 0.7, cy + r * 0.35, r * 0.25, 0, Math.PI * 2); c.stroke();
+              }
+            } else if (teks.includes('pentagon')) {
+              c.beginPath();
+              for (let i = 0; i < 5; i++) {
+                const a = (i * 2 * Math.PI / 5) - Math.PI / 2;
+                if (i === 0) c.moveTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+                else c.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a));
+              }
+              c.closePath(); c.stroke();
+            } else if (teks.includes('bintang')) {
+              c.beginPath();
+              for (let i = 0; i < 10; i++) {
+                const rad = i % 2 === 0 ? r : r * 0.42;
+                const a = (i * Math.PI / 5) - Math.PI / 2;
+                if (i === 0) c.moveTo(cx + rad * Math.cos(a), cy + rad * Math.sin(a));
+                else c.lineTo(cx + rad * Math.cos(a), cy + rad * Math.sin(a));
+              }
+              c.closePath(); c.stroke();
+            } else {
+              c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
+            }
+            document.getElementById('statusKanvas').innerText = 'SKALA ' + rawSkala;
+          };
+
+          document.getElementById('pilihBentukSudut').onchange = function() {
+            if (this.value) { document.getElementById('perintahKataGambar').value = this.value; window.gambarDariPerintahKata(); }
+          };
+          document.getElementById('btnGambarKata').onclick = window.gambarDariPerintahKata;
+          document.getElementById('btnUndoGambar').onclick = function() {
+            if (riwayat.length === 0) { gambarGrid(); return; }
+            const img = new Image();
+            img.onload = () => { c.clearRect(0,0,k.width,k.height); c.drawImage(img,0,0); };
+            img.src = riwayat.pop();
+          };
+          document.getElementById('btnBersihGambar').onclick = function() {
+            riwayat = []; gambarGrid();
+            document.getElementById('statusKanvas').innerText = 'KANVAS BERSIH';
+            document.getElementById('infoHasilGambar').innerText = '';
+          };
+          document.getElementById('btnSimpanGambar').onclick = function() {
+            localStorage.setItem('zeta_skema_terakhir', k.toDataURL());
+            document.getElementById('infoHasilGambar').innerText = '💾 Skema disimpan ke memori HP.';
+          };
+          document.getElementById('btnPngGambar').onclick = function() {
+            const a = document.createElement('a'); a.download = 'zeta_skema.png'; a.href = k.toDataURL(); a.click();
+          };
+          document.getElementById('btnKirimPolaKeOtak').onclick = function() {
+            const obj = (document.getElementById('perintahKataGambar').value || 'Skema_Visual').trim();
+            const sk = (document.getElementById('ukuranObjekGambar').value || '1:1').trim();
+            const sdt = document.getElementById('sudutPolaGambar').value;
+            const mem = JSON.parse(localStorage.getItem('zeta_memori_belajar') || '{}');
+            mem[obj.toLowerCase()] = `Skema "${obj}" (${sdt}, Skala ${sk}) tersimpan di Otak ZETA [+1].`;
+            localStorage.setItem('zeta_memori_belajar', JSON.stringify(mem));
+            document.getElementById('statusKanvas').innerText = 'TERKIRIM KE OTAK';
+            document.getElementById('infoHasilGambar').innerText = `✅ Gambar & Pola "${obj}" (${sdt} | Skala ${sk}) dikirim ke Otak ZETA!`;
+          };
+        })();
+        </script>
       </div>
 
-          <script>
-          (function() {
-            const btnKirimPola = document.querySelector('#k1_sub2 button[onclick*="kirim"]');
-            if (btnKirimPola) {
-              btnKirimPola.onclick = function() {
-                const k = document.getElementById('kanvasZeta');
-                const namaObjek = (document.getElementById('perintahKataGambar').value || 'Skema_Visual').trim();
-                const sudut = (document.getElementById('sudutPolaGambar') || {value:'Semua Sudut (360° Full)'}).value;
-                const skala = (document.getElementById('ukuranObjekGambar').value || '1:1').trim();
-                const dataImg = k ? k.toDataURL('image/png') : '';
 
-                // 1. Simpan ke Database Ilmu Folder Otak ZETA
-                const db = JSON.parse(localStorage.getItem('zeta_db_ilmu') || '{"B.IND OBROLAN":[],"FISIKA & AVIONIK":[],"LOGIKA TERNARY":[]}');
-                const folderTarget = Object.keys(db)[0] || 'B.IND OBROLAN';
-                db[folderTarget].push({
-                  kata: namaObjek,
-                  nilai: '+1',
-                  isi: `Skema Visual: ${namaObjek} | Sudut: ${sudut} | Skala: ${skala}`
-                });
-                localStorage.setItem('zeta_db_ilmu', JSON.stringify(db));
 
-                // 2. Simpan ke Memori Visual & Memori Belajar ZETA
-                const polaVis = JSON.parse(localStorage.getItem('zeta_pola_visual') || '{}');
-                polaVis[namaObjek.toLowerCase()] = { nama: namaObjek, sudut: sudut, skala: skala, gambar: dataImg };
-                localStorage.setItem('zeta_pola_visual', JSON.stringify(polaVis));
-
-                const mem = JSON.parse(localStorage.getItem('zeta_memori_belajar') || '{}');
-                mem[namaObjek.toLowerCase()] = `Gambar & Pola "${namaObjek}" (${sudut}, Skala ${skala}) tersimpan di Otak ZETA [+1].`;
-                localStorage.setItem('zeta_memori_belajar', JSON.stringify(mem));
-
-                const st = document.getElementById('statusKanvas');
-                if (st) st.innerText = 'TERKIRIM KE OTAK';
-                const info = document.getElementById('infoHasilGambar');
-                if (info) {
-                  info.style.color = '#10b981';
-                  info.innerText = `✅ Gambar & Pola "${namaObjek}" (${sudut}, Skala ${skala}) berhasil dikirim ke Otak ZETA!`;
-                }
-              };
-            }
-          })();
-          </script>
+      
 
     
 
