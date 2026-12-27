@@ -1333,7 +1333,9 @@
                 if (!l || l.startsWith('//')) return;
 
                 if (l.startsWith('nilai rumus:') || l.startsWith('rumus:')) {
-                  const valNum = parseFloat((baris.split(':')[1] || '0').trim()) || 0;
+                                  const ekspresiRumus = (baris.split(':')[1] || '0').replace(/\^/g, '**').trim();
+                const valNum = (() => { try { return Number(Function('"use strict"; return (' + ekspresiRumus + ')')()); } catch(e) { return parseFloat(ekspresiRumus) || 0; } })();
+
                   const pwmAman = Math.max(-255, Math.min(255, Math.round(valNum)));
                   hasil += `const double CALC_RES = ${valNum}; // Hasil murni\n`;
                   hasil += `int VAL_PWM = ${pwmAman}; // Batas aman aktuator (-255..255)\n`;
