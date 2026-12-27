@@ -1312,11 +1312,13 @@
             }
           };
 
-          document.getElementById('btnTarikFusiZeta').onclick = function() {
+                    document.getElementById('btnTarikFusiZeta').onclick = function() {
             const kat = (document.getElementById('inputKalimatOtak') || {value:'Nyalakan pin 13'}).value.trim() || 'Nyalakan pin 13';
             const skema = (document.getElementById('statusKanvas') || {innerText:'SKEMA AKTIF'}).innerText;
-            const rumus = (document.getElementById('inputRumusOtak') || {value:'30'}).value.trim();
-            inpCode.value = `// FUSI DATA OTAK (1 + 2 + 3)\nPerintah: ${kat}\nVisual: ${skema}\nRumus: ${rumus}\nTunggu 1 detik`;
+            const hasilTeks = (document.getElementById('hasilRumusOtak') || {innerText:''}).innerText;
+            const matchHasil = hasilTeks.match(/Hasil:\s*([0-9eE.+\-]+)/);
+            const nilaiFinal = matchHasil ? matchHasil[1] : ((document.getElementById('inputRumusOtak') || {value:'0'}).value.trim());
+            inpCode.value = `// FUSI DATA OTAK (1 + 2 + 3)\nPerintah: ${kat}\nVisual: ${skema}\nNilai Rumus: ${nilaiFinal}\nTunggu 1 detik`;
           };
 
           document.getElementById('btnTranslateCodingZeta').onclick = function() {
@@ -1329,6 +1331,15 @@
               teks.split('\n').forEach(baris => {
                 const l = baris.toLowerCase().trim();
                 if (!l || l.startsWith('//')) return;
+
+                if (l.startsWith('nilai rumus:') || l.startsWith('rumus:')) {
+                  const valNum = parseFloat((baris.split(':')[1] || '0').trim()) || 0;
+                  const pwmAman = Math.max(-255, Math.min(255, Math.round(valNum)));
+                  hasil += `const double CALC_RES = ${valNum}; // Hasil murni\n`;
+                  hasil += `int VAL_PWM = ${pwmAman}; // Batas aman aktuator (-255..255)\n`;
+                  return;
+                }
+
                 const angka = (l.match(/\d+/) || ['13'])[0];
 
                 if (l.includes('nyalakan') || l.includes('hidupkan') || l.includes('on') || l.includes('+1')) {
@@ -1343,6 +1354,8 @@
                   else if (bahasa.includes('React') || bahasa.includes('JS')) hasil += `setPinState(${angka}, false); // -1\n`;
                   else if (bahasa.includes('SQL')) hasil += `UPDATE hardware_pins SET state = -1 WHERE pin = ${angka};\n`;
                   else hasil += `digitalWrite(${angka}, LOW); // -1\n`;
+
+                  
                 } else if (l.includes('tunggu') || l.includes('delay')) {
                   const dtk = (l.match(/\d+/) || ['1'])[0];
                   if (bahasa.includes('Python')) hasil += `time.sleep(${dtk})\n`;
