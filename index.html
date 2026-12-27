@@ -285,7 +285,11 @@
           </div>
 
           <!-- TOMBOL SIMPAN KE OTAK DI BAWAH TANAM SEMUA SEKALIGUS -->
-          <button type="button" class="btn-aksi" onclick="simpanSemuaKeOtak()" style="background:#0284c7; color:#fff; margin-top:8px;">💾 SIMPAN KE OTAK</button>
+                    <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:6px; margin-top:8px;">
+            <button type="button" id="btnSimpanIlmuUtama" onclick="simpanIlmuKeOtak()" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:10px; font-weight:800; font-size:11.5px; cursor:pointer;">💾 SIMPAN KE OTAK</button>
+            <button type="button" id="btnBersihkanFormOtak" style="background:#3f1d24; color:#fca5a5; border:1px solid #7f1d1d; border-radius:8px; padding:10px; font-weight:700; font-size:11px; cursor:pointer;">🧹 BERSIHKAN</button>
+          </div>
+
 
           <!-- DAFTAR ISI FOLDER + EDIT + HAPUS -->
           <div style="display:grid; grid-template-columns:1fr auto auto; gap:6px; align-items:center; margin-top:10px; padding-top:10px; border-top:1px solid #1e293b;">
@@ -301,7 +305,21 @@
       </div>
 
 
+            <script>
+      (function() {
+        const btnBersih = document.getElementById('btnBersihkanFormOtak');
+        if (btnBersih) {
+          btnBersih.onclick = function() {
+            document.querySelectorAll('#k1_utama input[type="text"], #k1_utama textarea').forEach(el => el.value = '');
+            const info = document.getElementById('statusIlmuOtak');
+            if (info) info.innerText = '🧹 Form isian dibersihkan.';
+          };
+        }
+      })();
+      </script>
 
+
+      
             <!-- SUB 1.1: MESIN KOSAKATA & PEMAHAMAN (4 MESIN CERDAS) -->
       <div id="k1_sub1" class="sub-layar">
         <div class="kotak-kerja">
