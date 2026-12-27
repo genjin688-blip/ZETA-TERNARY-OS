@@ -464,6 +464,72 @@
           if (btnKirimOtak) {
             btnKirimOtak.onclick = jalankanOtakPola;
           }
+
+
+                    // === JEMBATAN HYBRID AI ONLINE (GEMINI API OPSIONAL) ===
+          let geminiKey = localStorage.getItem('zeta_gemini_api_key') || '';
+          const kotakAjari = document.getElementById('btnSimpanPolaPintar');
+          if (kotakAjari && kotakAjari.parentNode) {
+            const divApi = document.createElement('div');
+            divApi.style.cssText = 'margin-top:8px; padding-top:8px; border-top:1px solid #1e293b; display:grid; grid-template-columns:1fr auto; gap:5px;';
+            divApi.innerHTML = `
+              <input type="password" id="inpGeminiKeyZeta" value="${geminiKey}" placeholder="Tempel API Key Gemini (opsional untuk AI Online)..." style="margin:0; font-size:10.5px; padding:6px;">
+              <button type="button" id="btnSimpanKeyZeta" style="background:#7e22ce; color:#fff; border:none; border-radius:6px; padding:6px 10px; font-weight:700; font-size:10.5px;">🔑 SIMPAN KEY</button>
+            `;
+            kotakAjari.parentNode.appendChild(divApi);
+
+            document.getElementById('btnSimpanKeyZeta').onclick = function() {
+              geminiKey = document.getElementById('inpGeminiKeyZeta').value.trim();
+              localStorage.setItem('zeta_gemini_api_key', geminiKey);
+              alert(geminiKey ? '✅ API Key tersimpan! ZETA kini bisa memakai AI Online saat internet aktif.' : '🔒 API Key dihapus (Mode Offline penuh).');
+            };
+          }
+
+          async function tanyaAiOnlineZeta(pesanUser) {
+            if (!geminiKey) {
+              layarChat.innerHTML += `<div style="color:#f5b014; font-size:11px; margin-top:6px;">⚠️ [MODE OFFLINE] Pertanyaan ini belum ada di memori lokal. Isi API Key Gemini di bawah jika ingin ZETA menjawab lewat internet.</div>`;
+              return;
+            }
+            layarChat.innerHTML += `<div id="loadingAiZeta" style="color:#a78bfa; font-size:11px; margin-top:6px;">🌐 Menghubungkan ke AI Online...</div>`;
+            try {
+              const res = await fetch(`https://googleapis.com{geminiKey}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  contents: [{ parts: [{ text: "Kamu adalah ZETA Ternary Core OS, asisten cerdas berbasis logika +1/0/-1. Jawab ringkas, jelas, dan membantu dalam bahasa Indonesia: " + pesanUser }] }]
+                })
+              });
+              const data = await res.json();
+              const loadEl = document.getElementById('loadingAiZeta');
+              if (loadEl) loadEl.remove();
+
+              const balasan = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Tidak ada respons dari server AI.';
+              layarChat.innerHTML +=
+                `<div style="margin-top:8px; padding:8px; background:#0f172a; border-left:3px solid #a78bfa; border-radius:6px;">` +
+                `<div style="color:#94a3b8; font-size:10.5px;">🗣️ Kamu: "${pesanUser}"</div>` +
+                `<div style="color:#e2e8f0; font-size:12px; margin-top:4px; line-height:1.45;">🌐 <b>ZETA [AI ONLINE]:</b><br>${balasan.replace(/\n/g, '<br>')}</div>` +
+                `</div>`;
+            } catch (err) {
+              const loadEl = document.getElementById('loadingAiZeta');
+              if (loadEl) loadEl.innerText = '❌ Gagal terhubung ke internet. Periksa koneksi atau API Key.';
+            }
+          }
+
+          if (btnKirimOtak) {
+            btnKirimOtak.onclick = function() {
+              if (!inpOtak || !inpOtak.value.trim()) return;
+              const pesan = inpOtak.value.trim();
+              const hasilPola = analisisPolaPintar(pesan);
+              if (hasilPola) {
+                jalankanOtakPola();
+              } else {
+                inpOtak.value = '';
+                tanyaAiOnlineZeta(pesan);
+              }
+            };
+          }
+
+          
         })();
         </script>
 
