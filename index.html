@@ -3066,7 +3066,14 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
     keHalamanUtama();
   }
 
-  renderDropdownJudul();
+  try {
+  if (typeof renderDropdownJudul === 'function') {
+    renderDropdownJudul();
+  }
+} catch (e) {
+  console.warn('Info dropdown:', e);
+}
+
 
 
   // === 4 MESIN KECERDASAN OTAK ZETA ===
