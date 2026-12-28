@@ -661,6 +661,7 @@
             if (apiKeyZeta) {
               try {
                 const urlGemini = 'https://googleapis.com' + apiKeyZeta;
+
                 const res = await fetch(urlGemini, {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json' },
