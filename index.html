@@ -513,6 +513,7 @@
             layarChat.innerHTML += `<div id="loadingAiZeta" style="color:#a78bfa; font-size:11px; margin-top:6px;">🌐 Menghubungkan ke AI Online...</div>`;
             try {
               const res = await fetch(`https://googleapis.com{geminiKey}`, {
+
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
