@@ -2841,10 +2841,11 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
       k.style.display = 'none';
     });
 
-    if (item.tipe === 'utama') {
-      if (halUtama) halUtama.style.display = 'block';
-      const st = document.getElementById('statusLayar');
-      if (st) st.innerText = 'HALAMAN UTAMA • DENAH RUMAH';
+      if (item.tipe === 'utama') {
+    if (halUtama) halUtama.style.display = 'grid';
+    const st = document.getElementById('statusLayar');
+    if (st) st.innerText = 'HALAMAN UTAMA • 6 KAMAR AKTIF';
+
     } else if (item.tipe === 'kamar') {
       const elKamar = document.getElementById(item.id);
       if (elKamar) {
