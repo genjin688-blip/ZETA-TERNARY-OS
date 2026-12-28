@@ -1521,6 +1521,8 @@
             <button type="button" class="btn-jalur-hw" data-jalur="Kabel USB / OTG" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:10px 6px; font-weight:600; font-size:11.5px; cursor:pointer;">🔌 Kabel USB / OTG</button>
             <button type="button" class="btn-jalur-hw" data-jalur="Wi-Fi / IP Lokal" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:10px 6px; font-weight:600; font-size:11.5px; cursor:pointer;">📶 Wi-Fi / IP Lokal</button>
             <button type="button" class="btn-jalur-hw" data-jalur="Ekspor Paket File" style="background:#182030; color:#e2e8f0; border:1px solid #303e57; border-radius:8px; padding:10px 6px; font-weight:600; font-size:11.5px; cursor:pointer;">💾 Ekspor Paket File</button>
+                     <button type="button" class="btn-jalur-hw" data-jalur="Termux / VPS Lokal (HTTP)" style="grid-column: span 2; background:#182030; color:#38bdf8; border:1px solid #0284c7; border-radius:8px; padding:10px 6px; font-weight:700; font-size:11.5px; cursor:pointer;">🐧 Termux / VPS Lokal (Port 8080)</button>
+
           </div>
 
           <label style="font-size:12px; color:#cbd5e1; font-weight:600; display:block; margin-bottom:8px;">3. Muatan Data Proyek yang Dikirim:</label>
@@ -1592,15 +1594,45 @@
           <div id="statusEksporImporK2" style="margin-top:8px; font-size:11px; color:#10b981;"></div>
         </div>
       </div>
+            <!-- SUB 2.2: KONTROL SERVER TERMUX & VPS LOKAL -->
+      <div id="k2_sub2" class="sub-layar">
+        <div class="kotak-kerja">
+          <h3>🐧 2. Bridge & Server Termux (Android VPS)</h3>
+          <p>Hubungkan ZETA OS ke server lokal Termux (localhost:8080), Cloudflare Tunnel, atau salin perintah terminal siap pakai:</p>
+
+          <input type="text" id="urlTermuxServer" value="http://127.0.0" placeholder="URL Server Termux atau Link Cloudflare Tunnel...">
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:8px;">
+            <button type="button" id="btnPingTermux" style="background:#0284c7; color:#fff; border:none; border-radius:8px; padding:9px; font-weight:800; font-size:11px; cursor:pointer;">📡 CEK KONEKSI</button>
+            <button type="button" id="btnKirimKeTermux" style="background:#10b981; color:#052e16; border:none; border-radius:8px; padding:9px; font-weight:800; font-size:11px; cursor:pointer;">🚀 KIRIM PAYLOAD</button>
+          </div>
+
+          <label style="font-size:11px; color:#f5b014; font-weight:700; display:block; margin-top:10px;">PERINTAH CEPAT TERMUX (KETUK UNTUK SALIN):</label>
+          <select id="pilihPerintahTermux" style="margin-top:4px; font-size:11.5px;">
+            <option value="python -m http.server 8080">1. Jalankan Web Server ZETA (Port 8080)</option>
+            <option value="cloudflared tunnel --url http://localhost:8080">2. Online-kan via Cloudflare Tunnel</option>
+            <option value="git add . && git commit -m 'Update ZETA OS' && git push">3. Simpan & Push Otomatis ke GitHub</option>
+            <option value="pkg update && pkg upgrade -y && pkg install python git cloudflared -y">4. Instal Paket Lengkap Termux</option>
+          </select>
+
+          <button type="button" id="btnSalinCmdTermux" class="btn-aksi" style="background:#f5b014; color:#090c12; margin-top:8px;">📋 SALIN PERINTAH TERMUX</button>
+          <div id="statusTermuxK2" style="background:#070a10; border:1px solid #1e293b; border-radius:8px; padding:9px; margin-top:8px; font-family:monospace; font-size:11px; color:#38bdf8; line-height:1.45;">
+            [TERMUX-BRIDGE] Siap terhubung ke localhost:8080 atau Cloudflare Tunnel.
+          </div>
+        </div>
+      </div>
+
     </div>
 
 
-        <div class="area-tombol-kamar">
+            <div class="area-tombol-kamar">
       <span class="label-sub">LANJUTAN TRANSMISI:</span>
-      <div class="grid-sub satu-kolom">
+      <div class="grid-sub">
         <button class="btn-sub" onclick="bukaSub('kamar2', 'k2_sub1', this)">1. Ekspor & Impor Ilmu</button>
+        <button class="btn-sub" onclick="bukaSub('kamar2', 'k2_sub2', this)">2. Server & Bridge Termux</button>
       </div>
     </div>
+
 
     <script>
     (function() {
@@ -1825,6 +1857,61 @@ a.download = namaFile;
         }
       };
 
+
+            // 6. Sub 2.2: Bridge & Perintah Cepat Termux
+      const stTermux = document.getElementById('statusTermuxK2');
+      const urlTermux = document.getElementById('urlTermuxServer');
+
+      const btnSalinCmd = document.getElementById('btnSalinCmdTermux');
+      if (btnSalinCmd) {
+        btnSalinCmd.onclick = function() {
+          const cmd = document.getElementById('pilihPerintahTermux').value;
+          navigator.clipboard.writeText(cmd);
+          stTermux.style.color = '#f5b014';
+          stTermux.innerText = `📋 Perintah disalin! Buka Termux lalu tempel:\n$ ${cmd}`;
+        };
+      }
+
+      const btnPingTmx = document.getElementById('btnPingTermux');
+      if (btnPingTmx) {
+        btnPingTmx.onclick = async function() {
+          const targetUrl = urlTermux.value.trim();
+          stTermux.style.color = '#38bdf8';
+          stTermux.innerText = `⏳ Menghubungi ${targetUrl}...`;
+          try {
+            const res = await fetch(targetUrl, { method: 'GET' });
+            stTermux.style.color = '#10b981';
+            stTermux.innerText = `✅ TERHUBUNG! Server Termux aktif (HTTP ${res.status}).`;
+          } catch (e) {
+            stTermux.style.color = '#f87171';
+            stTermux.innerText = `⚠️ Server belum merespons. Pastikan server Python/Node sudah jalan di Termux.`;
+          }
+        };
+      }
+
+      const btnKirimTmx = document.getElementById('btnKirimKeTermux');
+      if (btnKirimTmx) {
+        btnKirimTmx.onclick = async function() {
+          const targetUrl = urlTermux.value.trim();
+          const payload = {
+            os: 'ZETA TERNARY CORE OS',
+            skrip: skripBox.value,
+            waktu: new Date().toISOString()
+          };
+          try {
+            const res = await fetch(targetUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            stTermux.style.color = '#10b981';
+            stTermux.innerText = `🚀 Payload berhasil dikirim ke Termux (Status ${res.status})!`;
+          } catch (e) {
+            stTermux.style.color = '#f5b014';
+            stTermux.innerText = `ℹ️ Mode Offline: Jalankan server penerima di Termux untuk menerima POST JSON ini.`;
+          }
+        };
+      }
 
       
     })();
