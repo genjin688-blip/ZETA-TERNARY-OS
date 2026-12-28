@@ -2879,8 +2879,16 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
   function bukaSub(idKamar, idSub, btnEl) {
     if (modeTahan) return;
     const elKamar = document.getElementById(idKamar);
-    elKamar.querySelectorAll('.sub-layar').forEach(s => s.classList.remove('aktif'));
-    document.getElementById(idSub).classList.add('aktif');
+    if (!elKamar) return;
+    elKamar.querySelectorAll('.sub-layar').forEach(s => {
+      s.classList.remove('aktif');
+      s.style.display = 'none';
+    });
+    const targetSub = document.getElementById(idSub);
+    if (targetSub) {
+      targetSub.classList.add('aktif');
+      targetSub.style.display = 'block';
+    }
     elKamar.querySelectorAll('.btn-sub').forEach(b => b.classList.remove('dipilih'));
     if (btnEl && btnEl.classList.contains('btn-sub')) {
       btnEl.classList.add('dipilih');
@@ -2888,6 +2896,7 @@ __global__ void cuda_std_kernel(const float* x, const int8_t* w, float* out, int
     const labelSekarang = document.getElementById('statusLayar').innerText;
     riwayatLayar.push({ tipe: 'kamar', id: idKamar, subId: idSub, label: labelSekarang });
   }
+
 
   function keHalamanUtama() {
     if (modeTahan) return;
